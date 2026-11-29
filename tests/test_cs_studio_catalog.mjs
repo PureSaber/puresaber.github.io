@@ -57,6 +57,19 @@ function check(catalog,studio,exists){
   for(const [id,req] of [["cs.digital-logic.representation",[]],["cs.programming.control",[]],["cs.programming.bits",["cs.programming.control","cs.digital-logic.representation"]],["cs.arch.isa",["cs.digital-logic.representation"]],["cs.arch.encoding",["cs.arch.isa","cs.programming.bits"]],["cs.os.address-space",["cs.digital-logic.representation"]],["cs.os.paging",["cs.os.address-space"]],["cs.os.files",[]],["cs.net.routing",["cs.net.forwarding"]]])ok(JSON.stringify(nodes.get(id).required)===JSON.stringify(req),"research prerequisites "+id);
   for(const id of ["cs.arch.encoding","cs.os.paging","cs.os.files","cs.net.routing"])ok(nodes.get(id).practice.length&&nodes.get(id).review.length,"integrated practice and review "+id);
   for(const id of ["res.ostep.v1-10","res.cs50x.2026.w1"])ok(res.get(id).audio_grade==="U"&&!res.get(id).scenes.includes("audio_only"),"source audio U "+id);
+  // V-019: reviewed TLB trace and CPU datapath/edge integration.
+  for(const [id,req] of [["cs.arch.datapath",["cs.arch.isa","cs.digital-logic.combinational"]],["cs.arch.single-cycle",["cs.arch.datapath","cs.digital-logic.sequential","cs.digital-logic.timing"]]]) {
+    ok(JSON.stringify(nodes.get(id).required)===JSON.stringify(req),"architecture hard prerequisites "+id);
+    ok(nodes.get(id).practice.length===1&&nodes.get(id).review.length===1,"architecture learning items "+id);
+    for(const p of req)ok(nodes.get(p).next_refs.includes(id),"architecture next link "+p+" "+id);
+  }
+  for(const id of ["practice.os.paging.tlb-lru","practice.arch.datapath.alu-add-sub","practice.arch.single-cycle.edge-commit"])ok(labFiles[id]==="lab-arch-tlb-v015.js","v015 lab mapping "+id);
+  const tlb=practiceById.get("practice.os.paging.tlb-lru");
+  ok(tlb.prompt.includes("序列三")&&tlb.solution.includes("LRU→MRU")&&tlb.solution.includes("累计1,2"),"TLB complete trace");
+  ok(!tlb.prompt.includes("12288,12289")&&!tlb.completion_criteria.join(" ").includes("查表6次"),"TLB answer separated");
+  ok(nodes.get("cs.os.paging").review.some(q=>q.id==="review.os.paging.tlb-miss"),"TLB review");
+  for(const [id,next] of [["cs.net.layering",["cs.net.reliability","cs.net.forwarding"]],["cs.net.reliability",["cs.net.tcp"]],["cs.net.tcp",["cs.net.congestion"]]])ok(JSON.stringify(nodes.get(id).next_refs)===JSON.stringify(next),"network next navigation "+id);
+  ok(res.get("res.cs50x.2026.w1").resolved_url==="https://cs50.harvard.edu/x/weeks/1/","CS50 resolved URL");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }

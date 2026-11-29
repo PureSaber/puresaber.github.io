@@ -109,7 +109,8 @@
         }
       ],
       "next_refs": [
-        "cs.digital-logic.sequential"
+        "cs.digital-logic.sequential",
+        "cs.arch.datapath"
       ],
       "next_notes": [
         "后续可学习 CPU 组合数据通路。"
@@ -169,7 +170,8 @@
       ],
       "next_refs": [
         "cs.digital-logic.timing",
-        "cs.digital-logic.fsm"
+        "cs.digital-logic.fsm",
+        "cs.arch.single-cycle"
       ],
       "next_notes": [
         "可并行学习时序约束与有限状态机。"
@@ -226,7 +228,9 @@
           ]
         }
       ],
-      "next_refs": [],
+      "next_refs": [
+        "cs.arch.single-cycle"
+      ],
       "next_notes": [
         "后续：时序 CPU；本练习非真实 STA。"
       ]
@@ -371,10 +375,14 @@
           ]
         }
       ],
-      "next_refs": [],
+      "next_refs": [
+        "cs.net.reliability",
+        "cs.net.forwarding"
+      ],
       "next_notes": [
         "CS144 week2 Mon（目录定位）",
-        "画应用到链路的封装关系。"
+        "画应用到链路的封装关系。",
+        "传输主线：可靠传输；网络主线：分组转发。"
       ]
     },
     {
@@ -428,10 +436,13 @@
           ]
         }
       ],
-      "next_refs": [],
+      "next_refs": [
+        "cs.net.tcp"
+      ],
       "next_notes": [
         "CS144 week2 Wed（目录定位）",
-        "模拟一次丢包后超时重传。"
+        "模拟一次丢包后超时重传。",
+        "将可靠传输机制迁移到 TCP 字节流。"
       ]
     },
     {
@@ -481,10 +492,13 @@
           ]
         }
       ],
-      "next_refs": [],
+      "next_refs": [
+        "cs.net.congestion"
+      ],
       "next_notes": [
         "CS144 week3–4（目录定位）",
-        "画丢失字节段后的累计确认。"
+        "画丢失字节段后的累计确认。",
+        "继续区分接收方流量限制与网络拥塞限制。"
       ]
     },
     {
@@ -1048,7 +1062,8 @@
       "practice": [],
       "review": [],
       "next_refs": [
-        "cs.arch.encoding"
+        "cs.arch.encoding",
+        "cs.arch.datapath"
       ],
       "next_notes": [
         "CS61C Chapter 4（目录定位）"
@@ -1174,6 +1189,20 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf"
           ]
+        },
+        {
+          "id": "practice.os.paging.tlb-lru",
+          "title": "两项 TLB：命中、替换与地址空间标识",
+          "prompt": "每组TLB初始为空，两项全相联LRU，键为(ASID,VPN)，未映射项不缓存。4KiB页，A页0/1/2→帧3/7/9，B页0→帧5，其余未映射。地址均为十进制字节。(ASID,VA)序列一：(A,0),(A,1),(B,1),(A,4096),(B,2),(A,0),(A,8192),(A,12288)；序列二：(A,0),(A,4096),(A,1),(A,8192),(A,2),(A,4096)；序列三：(A,12288),(A,12288)。逐步记命中、物理地址或未映射、缓存顺序和累计查表次数。",
+          "completion_criteria": [
+            "完成三组访问轨迹并统计查表次数",
+            "展示命中更新LRU与淘汰过程",
+            "解释ASID和未映射项处理"
+          ],
+          "solution": "核验：序列一状态 miss,hit,miss,miss,hit,miss,miss,unmapped，物理地址12288,12289,20481,28672,20482,12288,36864,无，查表6次；序列二 miss,miss,hit,miss,hit,miss，物理地址12288,28672,12289,36864,12290,28672，查表4次；序列三两次未映射，查表2次。\n运行 tlb 段；仅两项全相联LRU、不可变映射、ASID不复用、单核抽象模型；不模拟权限、真实页故障、TLB shootdown或时延。\n逐步核验（LRU→MRU，A0表示ASID A、VPN 0）：序列一 A0；A0；A0,B0；B0,A1；A1,B0；B0,A0；A0,A2；A0,A2，累计查表1,1,2,3,3,4,5,6。序列二 A0；A0,A1；A1,A0；A0,A2；A2,A0；A0,A1，累计1,2,2,3,3,4。序列三均为空，累计1,2。运行本轮独立trace脚本tlb段核验每步状态、物理地址、缓存顺序、累计查表。原v0.13脚本保留。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf"
+          ]
         }
       ],
       "review": [
@@ -1184,11 +1213,20 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf"
           ]
+        },
+        {
+          "id": "review.os.paging.tlb-miss",
+          "prompt": "TLB未命中是否必然需要从磁盘加载页面？",
+          "answer": "否；驻留页表可能已有有效映射，TLB只缓存地址转换。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf"
+          ]
         }
       ],
       "next_refs": [],
       "next_notes": [
-        "OSTEP Chapters 18–20；§18.1 页表地址转换"
+        "OSTEP Chapters 18–20；§18.1 页表地址转换",
+        "OSTEP 第19章 §19.1、§19.5、§19.6：TLB、ASID 与替换"
       ]
     },
     {
@@ -1297,6 +1335,119 @@
       "next_notes": [
         "CS144 week7（目录定位）；Dordal §13.5、§13.5.1"
       ]
+    },
+    {
+      "id": "cs.arch.datapath",
+      "title": "CPU 组合数据通路",
+      "objectives": [
+        "解释组合 ALU、选择器与数据路径"
+      ],
+      "concepts": [
+        "ALU",
+        "多路选择器",
+        "组合数据路径"
+      ],
+      "required": [
+        "cs.arch.isa",
+        "cs.digital-logic.combinational"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.arch.datapath.alu-add-sub",
+          "title": "32位组合 ALU 加减选择",
+          "prompt": "将输入视为32位无符号位模式，输出只保留低32位。分别计算 ADD(7,5)、SUB(7,5)、ADD(0xffffffff,1)、SUB(0,1)，记录结果；解释组合逻辑是否需要保存旧输出。",
+          "completion_criteria": [
+            "计算四组输出",
+            "说明高位截断与回绕",
+            "区分组合输出和寄存器写回"
+          ],
+          "solution": "结果12、2、0、0xffffffff（4294967295）。组合ALU无需保存旧输出。运行lab的alu段；仅ADD/SUB和低32位，不模拟门延迟或完整ALU。",
+          "sources": [
+            "https://notes.cs61c.org/content/datapath/r-type/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.arch.datapath.alu-state",
+          "prompt": "ADD的组合输出稳定后，目标寄存器是否已经更新？",
+          "answer": "不一定；组合输出与受时钟及控制约束的状态写回是不同步骤。",
+          "sources": [
+            "https://notes.cs61c.org/content/datapath/",
+            "https://notes.cs61c.org/content/datapath/r-type/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.arch.single-cycle"
+      ],
+      "next_notes": [
+        "CS61C Datapath §2–3；R-type §2–4"
+      ]
+    },
+    {
+      "id": "cs.arch.single-cycle",
+      "title": "单周期处理器",
+      "objectives": [
+        "解释 PC、寄存器写回及控制时序"
+      ],
+      "concepts": [
+        "PC",
+        "寄存器写回",
+        "控制信号",
+        "时钟沿"
+      ],
+      "required": [
+        "cs.arch.datapath",
+        "cs.digital-logic.sequential",
+        "cs.digital-logic.timing"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.arch.single-cycle.edge-commit",
+          "title": "R型指令组合计算与时钟沿写回",
+          "prompt": "初态 PC=100、x1=7、x2=5、其余寄存器0。依次执行 add x1,x1,x2；sub x3,x1,x2；add x0,x3,x2；add x4,x0,x3。逐条记录沿前PC、ALU输出、沿后PC及x0至x4。每指令一周期，无分支、异常、数据存储器操作。",
+          "completion_criteria": [
+            "区分沿前旧状态与组合值",
+            "逐条填写沿后PC及寄存器",
+            "解释同一寄存器读写和x0"
+          ],
+          "solution": "沿前PC 100、104、108、112；ALU输出12、7、12、7；沿后PC104、108、112、116；沿后x0..x4为[0,12,5,0,0]、[0,12,5,7,0]、[0,12,5,7,0]、[0,12,5,7,7]。x0写入忽略。运行lab的edge段；已解码ADD/SUB，prepare不修改旧状态，edge返回新状态，不模拟取指、门级时序或完整CPU。",
+          "sources": [
+            "https://notes.cs61c.org/content/datapath/",
+            "https://notes.cs61c.org/content/datapath/r-type/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.arch.single-cycle.old-state",
+          "prompt": "add x1,x1,x2 的组合运算读取旧x1还是本指令即将写入的新x1？",
+          "answer": "旧值；结果在下一有效沿更新，随后指令才读到新值。",
+          "sources": [
+            "https://notes.cs61c.org/content/datapath/",
+            "https://notes.cs61c.org/content/datapath/r-type/"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "CS61C Datapath §2–3；R-type §2–4"
+      ]
     }
   ],
   "resources": [
@@ -1338,7 +1489,7 @@
       "resolved_url": null,
       "observed_version": null,
       "checked_at": "2026-11-29",
-      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。 R-006 v0.2 / V-014：直接映射缓存 §2/3.1/4、R-type §1/2；https://notes.cs61c.org/content/caches-ii/direct-mapped/ 与 https://notes.cs61c.org/content/rv-isa-formats-i/r-type/。 R-008 v0.12 / V-016：Logic Gates §1–2，https://notes.cs61c.org/content/sds-combinational-logic/。 R-008 v0.11 / V-015：I-type §2–4，https://notes.cs61c.org/content/rv-isa-formats-i/i-type/。",
+      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。 R-006 v0.2 / V-014：直接映射缓存 §2/3.1/4、R-type §1/2；https://notes.cs61c.org/content/caches-ii/direct-mapped/ 与 https://notes.cs61c.org/content/rv-isa-formats-i/r-type/。 R-008 v0.12 / V-016：Logic Gates §1–2，https://notes.cs61c.org/content/sds-combinational-logic/。 R-008 v0.11 / V-015：I-type §2–4，https://notes.cs61c.org/content/rv-isa-formats-i/i-type/。 R-008 v0.15 / V-019：Datapath §2–3、R-type §2–4；https://notes.cs61c.org/content/datapath/ 与 https://notes.cs61c.org/content/datapath/r-type/。",
       "type": "course_container",
       "difficulty": "本科",
       "language": "英语",
@@ -1546,7 +1697,7 @@
       "resolved_url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
       "observed_version": "v1.10 (2023-11)",
       "checked_at": "2026-11-29",
-      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。",
+      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。",
       "type": "book",
       "difficulty": "本科",
       "language": "英语",
@@ -1569,10 +1720,10 @@
       ],
       "institution": "Harvard University",
       "requested_url": "https://cs50.harvard.edu/x/2026/weeks/1/",
-      "resolved_url": null,
+      "resolved_url": "https://cs50.harvard.edu/x/weeks/1/",
       "observed_version": "2026",
-      "checked_at": "2026-11-25",
-      "evidence": "R-004 v0.1/v0.3：编译、控制流、类型及练习入口；位运算仅背景关联。",
+      "checked_at": "2026-11-29",
+      "evidence": "R-004 v0.1/v0.3：编译、控制流、类型及练习入口；位运算仅背景关联。 V-019：核实 Week 1 页面重定向及类型、变量、循环、条件。",
       "type": "course_container",
       "difficulty": "入门",
       "language": "英语",
@@ -1621,13 +1772,19 @@
     },
     {
       "id": "route.arch.core",
-      "title": "计算机组成：表示、位运算与指令编码",
+      "title": "计算机组成：表示、指令与处理器",
       "node_refs": [
         "cs.digital-logic.representation",
         "cs.programming.control",
         "cs.programming.bits",
         "cs.arch.isa",
-        "cs.arch.encoding"
+        "cs.arch.encoding",
+        "cs.digital-logic.gates",
+        "cs.digital-logic.combinational",
+        "cs.digital-logic.sequential",
+        "cs.digital-logic.timing",
+        "cs.arch.datapath",
+        "cs.arch.single-cycle"
       ]
     },
     {
