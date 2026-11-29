@@ -618,7 +618,9 @@
           ]
         }
       ],
-      "next_refs": [],
+      "next_refs": [
+        "cs.net.routing"
+      ],
       "next_notes": [
         "CS144 week4 Wed（目录定位）",
         "给定前缀表选择最长匹配。"
@@ -916,6 +918,385 @@
       "next_notes": [
         "Ethernet II 帧字段先阅读 §2.1.1；交换机练习不验证真实帧编码或 CRC。"
       ]
+    },
+    {
+      "id": "cs.digital-logic.representation",
+      "title": "二进制与补码",
+      "objectives": [
+        "转换二进制与十六进制，解释补码和位宽"
+      ],
+      "concepts": [
+        "二进制",
+        "十六进制",
+        "补码",
+        "位宽"
+      ],
+      "required": [],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.mit.6004.2017",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [],
+      "review": [],
+      "next_refs": [
+        "cs.programming.bits",
+        "cs.arch.isa",
+        "cs.os.address-space"
+      ],
+      "next_notes": [
+        "CS61C Chapter 1；MIT 6.004 Unit 2（背景）"
+      ]
+    },
+    {
+      "id": "cs.programming.control",
+      "title": "程序控制流",
+      "objectives": [
+        "用变量、类型、分支、循环表达算法"
+      ],
+      "concepts": [
+        "变量",
+        "类型",
+        "条件分支",
+        "循环"
+      ],
+      "required": [],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.cs50x.2026.w1",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [],
+      "review": [],
+      "next_refs": [
+        "cs.programming.bits"
+      ],
+      "next_notes": [
+        "CS50x Week 1 C；CS61C Chapter 2（背景）"
+      ]
+    },
+    {
+      "id": "cs.programming.bits",
+      "title": "位运算",
+      "objectives": [
+        "用无符号整数进行掩码、移位和位测试"
+      ],
+      "concepts": [
+        "无符号整数",
+        "掩码",
+        "移位",
+        "按位运算"
+      ],
+      "required": [
+        "cs.programming.control",
+        "cs.digital-logic.representation"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.cs50x.2026.w1",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [],
+      "review": [],
+      "next_refs": [
+        "cs.arch.encoding"
+      ],
+      "next_notes": [
+        "CS61C Chapters 1–2；CS50x Week 1（背景）"
+      ]
+    },
+    {
+      "id": "cs.arch.isa",
+      "title": "RISC-V 指令集基础",
+      "objectives": [
+        "读 RV32I 寄存器与算术指令"
+      ],
+      "concepts": [
+        "RV32I",
+        "寄存器",
+        "x0",
+        "算术指令"
+      ],
+      "required": [
+        "cs.digital-logic.representation"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        }
+      ],
+      "practice": [],
+      "review": [],
+      "next_refs": [
+        "cs.arch.encoding"
+      ],
+      "next_notes": [
+        "CS61C Chapter 4（目录定位）"
+      ]
+    },
+    {
+      "id": "cs.arch.encoding",
+      "title": "RISC-V 指令编码",
+      "objectives": [
+        "解码 RV32I 指令字段"
+      ],
+      "concepts": [
+        "I 型指令",
+        "opcode",
+        "寄存器字段",
+        "符号扩展"
+      ],
+      "required": [
+        "cs.arch.isa",
+        "cs.programming.bits"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.arch.encoding.addi-roundtrip",
+          "title": "ADDI 编解码与立即数边界",
+          "prompt": "RV32I ADDI：opcode=0x13、funct3=0；立即数字段位31–20、rs1位19–15、rd位11–7。依次编码(rd,rs1,imm)：(1,0,1)、(31,31,-1)、(0,0,-2048)、(2,3,2047)，再解码；检查(32,0,0)、(0,-1,0)、(0,0,-2049)、(0,0,2048)。",
+          "completion_criteria": [
+            "填写四组32位机器码并往返解码",
+            "处理四组越界输入",
+            "说明负立即数的符号扩展"
+          ],
+          "solution": "核验：0x00100093、0xffff8f93、0x80000013、0x7ff18113；解码恢复各自输入；四组越界均拒绝。运行下方 lab.py ADDI 段，12 个检查。整数输入；只处理 RV32I ADDI，不实现其他 I 型指令或执行语义。",
+          "sources": [
+            "https://notes.cs61c.org/content/rv-isa-formats-i/i-type/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.arch.encoding.addi-range",
+          "prompt": "RV32I ADDI 的12位有符号立即数可以表示 +2048 吗？",
+          "answer": "不能；范围为 -2048 至 2047。",
+          "sources": [
+            "https://notes.cs61c.org/content/rv-isa-formats-i/i-type/"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "CS61C Chapter 5；I-type §2–4"
+      ]
+    },
+    {
+      "id": "cs.os.address-space",
+      "title": "虚拟地址空间",
+      "objectives": [
+        "解释虚拟地址空间与地址转换"
+      ],
+      "concepts": [
+        "虚拟地址",
+        "物理地址",
+        "地址转换"
+      ],
+      "required": [
+        "cs.digital-logic.representation"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.ostep.v1-10",
+          "role": "primary"
+        }
+      ],
+      "practice": [],
+      "review": [],
+      "next_refs": [
+        "cs.os.paging"
+      ],
+      "next_notes": [
+        "OSTEP Chapters 13–15（目录定位）"
+      ]
+    },
+    {
+      "id": "cs.os.paging",
+      "title": "分页与页表",
+      "objectives": [
+        "解释页、页表和 TLB"
+      ],
+      "concepts": [
+        "页号",
+        "页内偏移",
+        "页表",
+        "TLB"
+      ],
+      "required": [
+        "cs.os.address-space"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.ostep.v1-10",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.os.paging.translate",
+          "title": "页表地址转换与独立地址空间",
+          "prompt": "4 KiB 页，进程 A 的 VPN 0→PFN 3、1→7，进程 B 的 VPN 1→PFN 2；分别计算 A 的 0、4095、4096、4097、8191、8192 和 B 的4097，记录VPN、offset及物理地址或无映射。",
+          "completion_criteria": [
+            "正确拆分 VPN 与 offset",
+            "记录全部七次转换及未映射结果",
+            "解释两进程同一虚拟地址可能映射不同帧"
+          ],
+          "solution": "核验：A依次12288、16383、28672、28673、32767、无映射；B为8193。运行 lab.py Paging 段，7 个检查。输入为非负整数虚拟地址和合法驻留页表；None 仅代表模型无映射，不模拟实际异常处理、换页、权限或 TLB。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.os.paging.offset",
+          "prompt": "4 KiB 页，VPN 1 映射到 PFN 7，虚拟地址4097对应什么物理地址？",
+          "answer": "28673，即7×4096+1；偏移不变。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "OSTEP Chapters 18–20；§18.1 页表地址转换"
+      ]
+    },
+    {
+      "id": "cs.os.files",
+      "title": "文件、目录与持久化",
+      "objectives": [
+        "解释文件、目录与持久化"
+      ],
+      "concepts": [
+        "文件",
+        "目录",
+        "持久化",
+        "redo 日志"
+      ],
+      "required": [],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.ostep.v1-10",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.os.files.redo-crash",
+          "title": "单事务 redo 日志与崩溃切点",
+          "prompt": "初态 allocated=referenced=0，目标都为1。写日志两项→持久提交标记→写两个 home 项→清日志。预测每个操作之前及全部完成后崩溃的恢复结果，再运行7个切点。",
+          "completion_criteria": [
+            "逐个填写七个崩溃切点恢复后的两个字段",
+            "解释提交标记和清日志时机",
+            "区分日志模型与实际掉电验证"
+          ],
+          "solution": "核验：按完成0至6个操作划分切点，0–2恢复(0,0)，3–6恢复(1,1)。运行 lab.py Redo 段，7 个切点。单事务、原子且有序持久写、完整提交标记，恢复过程本身不发生崩溃；不模拟设备缓存、撕裂写、真实 ext4、并发事务或文件系统 API。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.os.files.redo-commit",
+          "prompt": "日志完整并持久提交后，home 只写完第一项即崩溃，恢复应得到什么？",
+          "answer": "重放完整已提交日志，使两个 home 字段均为1，而不是保留部分更新。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "OSTEP Chapters 36–42；§42.3 数据日志"
+      ]
+    },
+    {
+      "id": "cs.net.routing",
+      "title": "路由计算",
+      "objectives": [
+        "区分路由计算与逐包转发"
+      ],
+      "concepts": [
+        "链路状态图",
+        "最短路径",
+        "下一跳"
+      ],
+      "required": [
+        "cs.net.forwarding"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.stanford.cs144.2026fall",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.dordal.networks.2.0.11",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.routing.spf",
+          "title": "链路状态图与最短路径重算",
+          "prompt": "无向正权边A-B=1、B-D=2、A-D=7、A-C=2、C-D=3。分别计算原图、仅删除B-D、仅保留A-B三种独立拓扑下A到D的最短路径、成本及下一跳。",
+          "completion_criteria": [
+            "写出三个拓扑的可达性及最短路径结果",
+            "说明选中的下一跳和成本",
+            "解释控制面重算与数据面查表的差别"
+          ],
+          "solution": "核验：原图A-B-D，成本3，下一跳B；删B-D后A-C-D，成本5，下一跳C；仅保留A-B时D不可达，距离无穷，无路径。\n运行 routing 段；静态一致拓扑、正权、无ECMP、无真实OSPF消息传播、收敛或BGP；排序仅用于确定性教学。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/routing.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.routing.spf",
+          "prompt": "最短路径算法在每个IP包到达时都必须重新计算整张拓扑吗？",
+          "answer": "不必。控制面可预先生成下一跳，数据面逐包查询转发表。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/routing.html"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "CS144 week7（目录定位）；Dordal §13.5、§13.5.1"
+      ]
     }
   ],
   "resources": [
@@ -957,7 +1338,7 @@
       "resolved_url": null,
       "observed_version": null,
       "checked_at": "2026-11-29",
-      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。 R-006 v0.2 / V-014：直接映射缓存 §2/3.1/4、R-type §1/2；https://notes.cs61c.org/content/caches-ii/direct-mapped/ 与 https://notes.cs61c.org/content/rv-isa-formats-i/r-type/（计组节点尚未接入）。 R-008 v0.12 / V-016：Logic Gates §1–2，https://notes.cs61c.org/content/sds-combinational-logic/。",
+      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。 R-006 v0.2 / V-014：直接映射缓存 §2/3.1/4、R-type §1/2；https://notes.cs61c.org/content/caches-ii/direct-mapped/ 与 https://notes.cs61c.org/content/rv-isa-formats-i/r-type/。 R-008 v0.12 / V-016：Logic Gates §1–2，https://notes.cs61c.org/content/sds-combinational-logic/。 R-008 v0.11 / V-015：I-type §2–4，https://notes.cs61c.org/content/rv-isa-formats-i/i-type/。",
       "type": "course_container",
       "difficulty": "本科",
       "language": "英语",
@@ -1111,7 +1492,7 @@
       "resolved_url": "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/index.html",
       "observed_version": "desktop edition 2.0.11",
       "checked_at": "2026-11-29",
-      "evidence": "目录显示作者与版本；Chapter 2 Ethernet Basics 正文：https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ethernet1.html，§2.1.1 普通 Ethernet II 字段，§2.4.1 源学习、未知目的泛洪及同端口过滤。仅采用这些小节，不采用历史速率描述作现况。 R-008 v0.12 / V-016：§1.1、1.3 https://intronetworks.cs.luc.edu/current2/ComputerNetworks/intro.html；§8.1、8.1.1 https://intronetworks.cs.luc.edu/current2/html/slidingwindows.html；§9.5、9.5.1 https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html。",
+      "evidence": "目录显示作者与版本；Chapter 2 Ethernet Basics 正文：https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ethernet1.html，§2.1.1 普通 Ethernet II 字段，§2.4.1 源学习、未知目的泛洪及同端口过滤。仅采用这些小节，不采用历史速率描述作现况。 R-008 v0.12 / V-016：§1.1、1.3 https://intronetworks.cs.luc.edu/current2/ComputerNetworks/intro.html；§8.1、8.1.1 https://intronetworks.cs.luc.edu/current2/html/slidingwindows.html；§9.5、9.5.1 https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html。 R-008 v0.13 / V-017：§13.5、§13.5.1，https://intronetworks.cs.luc.edu/current2/ComputerNetworks/routing.html。",
       "type": "book",
       "difficulty": "进阶",
       "language": "英语",
@@ -1152,6 +1533,60 @@
       "audio_grade": "U",
       "audio_evidence": null,
       "parent_id": null
+    },
+    {
+      "id": "res.ostep.v1-10",
+      "title": "Operating Systems: Three Easy Pieces",
+      "authors": [
+        "Remzi H. Arpaci-Dusseau",
+        "Andrea C. Arpaci-Dusseau"
+      ],
+      "institution": "University of Wisconsin–Madison",
+      "requested_url": "https://ostep.org/",
+      "resolved_url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "observed_version": "v1.10 (2023-11)",
+      "checked_at": "2026-11-29",
+      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。",
+      "type": "book",
+      "difficulty": "本科",
+      "language": "英语",
+      "fee": "分章 PDF 免费阅读",
+      "duration_minutes": null,
+      "recommendation": "按节点阅读对应章节，配合原创模型。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cs50x.2026.w1",
+      "title": "CS50x 2026 Week 1: C",
+      "authors": [
+        "David J. Malan"
+      ],
+      "institution": "Harvard University",
+      "requested_url": "https://cs50.harvard.edu/x/2026/weeks/1/",
+      "resolved_url": null,
+      "observed_version": "2026",
+      "checked_at": "2026-11-25",
+      "evidence": "R-004 v0.1/v0.3：编译、控制流、类型及练习入口；位运算仅背景关联。",
+      "type": "course_container",
+      "difficulty": "入门",
+      "language": "英语",
+      "fee": "公开页面免费",
+      "duration_minutes": null,
+      "recommendation": "从变量与控制流开始。",
+      "scenes": [
+        "focused_reading",
+        "hands_on",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
     }
   ],
   "routes": [
@@ -1159,6 +1594,7 @@
       "id": "route.digital-logic.core",
       "title": "数字逻辑：组合到时序",
       "node_refs": [
+        "cs.digital-logic.representation",
         "cs.digital-logic.gates",
         "cs.digital-logic.combinational",
         "cs.digital-logic.sequential",
@@ -1179,7 +1615,29 @@
         "cs.net.dns",
         "cs.net.http",
         "cs.net.link",
-        "cs.net.ethernet"
+        "cs.net.ethernet",
+        "cs.net.routing"
+      ]
+    },
+    {
+      "id": "route.arch.core",
+      "title": "计算机组成：表示、位运算与指令编码",
+      "node_refs": [
+        "cs.digital-logic.representation",
+        "cs.programming.control",
+        "cs.programming.bits",
+        "cs.arch.isa",
+        "cs.arch.encoding"
+      ]
+    },
+    {
+      "id": "route.os.core",
+      "title": "操作系统：地址空间、分页与文件",
+      "node_refs": [
+        "cs.digital-logic.representation",
+        "cs.os.address-space",
+        "cs.os.paging",
+        "cs.os.files"
       ]
     }
   ],
