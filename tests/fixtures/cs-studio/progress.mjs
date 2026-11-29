@@ -3,6 +3,8 @@ function progressAPI() {
   const kinds = {nodes:"cs.", practice:"practice.", review:"review."};
   const intervals = [1,3,7,14,30];
   const day = 86400000;
+  // ECMAScript TimeClip limit, not Number.MAX_SAFE_INTEGER.
+  const maxDate = 8640000000000000;
   const own = (obj,key) => Object.prototype.hasOwnProperty.call(obj,key);
   const plain = x => x !== null && typeof x === "object" && !Array.isArray(x) && (Object.getPrototypeOf(x)===Object.prototype || Object.getPrototypeOf(x)===null);
   const idOk = (id,prefix) => typeof id==="string" && id.startsWith(prefix) && /^[a-z][a-z0-9-]*(\.[a-z0-9-]+)+$/.test(id);
@@ -12,7 +14,7 @@ function progressAPI() {
   function record(kind,v) {
     if(kind==="nodes"){check(exact(v,["status"]) && ["learning","completed"].includes(v.status),"Invalid node status");return {status:v.status};}
     if(kind==="practice"){check(exact(v,["completed"]) && v.completed===true,"Invalid practice status");return {completed:true};}
-    check(exact(v,["level","due","attempts"]) && Number.isInteger(v.level) && v.level>=0 && v.level<=intervals.length && Number.isSafeInteger(v.due) && v.due>=0 && Number.isSafeInteger(v.attempts) && v.attempts>=1 && v.attempts>=v.level,"Invalid review record");
+    check(exact(v,["level","due","attempts"]) && Number.isInteger(v.level) && v.level>=0 && v.level<=intervals.length && Number.isSafeInteger(v.due) && v.due>=0 && v.due<=maxDate && Number.isSafeInteger(v.attempts) && v.attempts>=1 && v.attempts>=v.level,"Invalid review record");
     return {level:v.level,due:v.due,attempts:v.attempts};
   }
   function index(catalog) {
@@ -58,27 +60,51 @@ function progressAPI() {
     check(typeof text==="string"&&text.length<=2000000,"Invalid or oversized progress file");
     return normalize(JSON.parse(text),catalog);
   }
-  function open(storage,key,catalog) {
-    let current=empty();
-    const initial=storage.getItem(key);
-    if(initial!==null)current=importText(initial,catalog);
-    function save(next){
-      const clean=normalize(next,catalog);
-      storage.setItem(key,JSON.stringify(clean));
-      current=clean;
-      return snapshot();
+  // All cooperating tabs use the same origin-scoped exclusive Web Lock.
+  // No read/modify/write fallback: without Web Locks the store is read-only.
+  function open(storage,key,catalog,locks=null) {
+    const live=index(catalog);
+    const writable=typeof locks?.request==="function";
+    const token=()=>storage.getItem(key);
+    const read=raw=>raw===null?empty():importText(raw,catalog);
+    read(token()); // Fail before exposing a corrupt store; never overwrite it.
+    const snapshot=()=>read(token());
+    async function mutate(transform){
+      check(writable,"Progress writes require Web Locks");
+      return locks.request("cs-learning.progress:"+key,{mode:"exclusive"},()=>{
+        const raw=token(),current=read(raw);
+        const clean=normalize(transform(current,raw),catalog);
+        storage.setItem(key,JSON.stringify(clean));
+        return clean;
+      });
     }
-    function snapshot(){return JSON.parse(JSON.stringify(current));}
-    return {snapshot,exportText:()=>JSON.stringify(current,null,2),replace:text=>save(importText(text,catalog)),
-      node(id,status){const next=snapshot();next.nodes[id]={status};return save(next);},
-      practice(id){const next=snapshot();next.practice[id]={completed:true};return save(next);},
-      review(id,recalled,now=Date.now()){
-        check(typeof recalled==="boolean"&&Number.isSafeInteger(now)&&now>=0&&now<=Number.MAX_SAFE_INTEGER-30*day,"Invalid review input");
-        const next=snapshot(),prior=next.review[id];
+    function checkId(kind,id){check(live[kind].has(id),"Unknown progress ID: "+id);}
+    return {writable,snapshot,token,exportText:()=>JSON.stringify(snapshot(),null,2),
+      // Replacement is deliberate, but never silently replaces a changed baseline.
+      async replace(text,expected=token()){
+        const imported=importText(text,catalog);
+        return mutate((current,raw)=>{check(raw===expected,"Progress changed in another tab; retry import");return imported;});
+      },
+      node(id,status){return mutate(next=>{
+        checkId("nodes",id);
+        if(status==="")delete next.nodes[id];else next.nodes[id]={status};
+        return next;
+      });},
+      practice(id,completed=true){return mutate(next=>{
+        checkId("practice",id);check(typeof completed==="boolean","Invalid practice status");
+        if(completed)next.practice[id]={completed:true};else delete next.practice[id];
+        return next;
+      });},
+      review(id,recalled,now=Date.now()){return mutate(next=>{
+        checkId("review",id);
+        check(typeof recalled==="boolean"&&Number.isSafeInteger(now)&&now>=0&&now<=maxDate,"Invalid review input");
+        const prior=next.review[id];
         const level=recalled?Math.min((prior?.level||0)+1,intervals.length):0;
-        next.review[id]={level,due:now+(level?intervals[level-1]:0)*day,attempts:(prior?.attempts||0)+1};
-        return save(next);
-      }
+        const due=now+(level?intervals[level-1]:0)*day;
+        check(Number.isSafeInteger(due)&&due<=maxDate,"Invalid next review date");
+        next.review[id]={level,due,attempts:(prior?.attempts||0)+1};
+        return next;
+      });}
     };
   }
   function due(record,now=Date.now()){return !record || record.due<=now;}

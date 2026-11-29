@@ -21,9 +21,15 @@ async function boot(){
   const nodes=new Map(catalog.nodes.map(n=>[n.id,n])),resources=new Map(catalog.resources.map(r=>[r.id,r]));
   const nodeLink=id=>link(nodes.get(id).title,nodeHref(id));
   let store=null;
-  try{store=progress.open(localStorage,storageKey,catalog);}catch(e){notice("无法读取本地进度。原记录未覆盖。");}
+  try{store=progress.open(localStorage,storageKey,catalog,navigator.locks);}catch(e){notice("无法读取本地进度。原记录未覆盖。");}
   const snapshot=()=>store?store.snapshot():progress.empty();
-  const act=(fn,render,focus)=>{if(!store){notice("本地进度不可用。");return;}try{fn();render();if(focus)$(focus)?.focus();notice("进度已保存。");}catch(e){notice("保存未完成，原进度保留："+e.message);}};
+  const canWrite=()=>!!store?.writable;
+  if(store&&!canWrite())notice("此浏览器暂不支持进度写入，仍可查看和导出记录。");
+  const act=async(fn,render,focus)=>{
+    if(!canWrite())return;
+    try{await fn();render();if(focus)$(focus)?.focus();notice("进度已保存。");}
+    catch(e){notice("保存未完成："+e.message);}
+  };
   function renderRoadmap(){
     $("routes").replaceChildren();
     for(const route of catalog.routes){
@@ -45,7 +51,7 @@ async function boot(){
       const status=el("select");status.id="status-"+node.id;status.setAttribute("aria-label",node.title+"学习状态");
       status.add(new Option("未开始",""));status.add(new Option("学习中","learning"));status.add(new Option("已完成","completed"));status.value=state.nodes[node.id]?.status||"";
       const save=button("保存状态",()=>act(()=>store.node(node.id,status.value),()=>{renderNodes();renderProgress();},save.id),"save-"+node.id);
-      save.disabled=!store||!status.value;status.addEventListener("change",()=>{save.disabled=!store||!status.value;});
+      save.disabled=!canWrite();
       const actions=el("div",undefined,"actions");actions.append(status,save);x.append(actions);$("nodes").append(x);
     }
   }
@@ -85,8 +91,9 @@ async function boot(){
       const reveal=el("details");reveal.append(el("summary","查看参考解答"),el("p",p.solution,"answer"));
       if(labFiles[p.id]){const run=link("下载原创 Python 验证脚本","./"+labFiles[p.id]);run.download=labFiles[p.id];reveal.append(run);}
       reveal.append(list(p.sources.map((u,i)=>link("来源 "+(i+1),safeURL(u)))));x.append(reveal);
-      const complete=button(state.practice[p.id]?"已完成":"标记完成",()=>act(()=>store.practice(p.id),()=>{renderPractice();renderProgress();},"done-"+p.id),"done-"+p.id);
-      complete.disabled=!store||!!state.practice[p.id];x.append(complete);$("labs").append(x);
+      const completed=!!state.practice[p.id];
+      const complete=button(completed?"取消完成":"标记完成",()=>act(()=>store.practice(p.id,!completed),()=>{renderPractice();renderProgress();},"done-"+p.id),"done-"+p.id);
+      complete.disabled=!canWrite();x.append(complete);$("labs").append(x);
     }
   }
   function renderProgress(){
@@ -104,16 +111,17 @@ async function boot(){
       const reveal=el("details");reveal.append(el("summary","回忆后查看答案"),el("p",q.answer,"answer"));
       const actions=el("div",undefined,"actions");
       for(const [label,correct] of [["没想起来",false],["独立答对",true]]){
-        const b=button(label,()=>act(()=>store.review(q.id,correct),()=>{renderReview();renderProgress();},"due-only"));b.disabled=!store;actions.append(b);
+        const b=button(label,()=>act(()=>store.review(q.id,correct),()=>{renderReview();renderProgress();},"due-only"));b.disabled=!canWrite();actions.append(b);
       }
       reveal.append(actions);x.append(reveal);$("cards").append(x);
     }
     if(!$("cards").children.length)$("cards").append(el("p","当前没有到期题目。"));
   }
   $("due-only").addEventListener("change",renderReview);
-  $("export").disabled=!store;$("import").disabled=!store;
-  $("export").addEventListener("click",()=>{const url=URL.createObjectURL(new Blob([store.exportText()],{type:"application/json"}));const a=link("下载",url);a.download="cs-progress.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);});
-  $("import").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2000000)throw Error("文件过大");const value=await f.text();store.replace(value);renderNodes();renderPractice();renderProgress();renderReview();notice("进度已导入。");}catch(err){notice("导入未完成，原进度保留："+err.message);}finally{e.target.value="";}});
+  $("export").disabled=!store;$("import").disabled=!canWrite();
+  $("export").addEventListener("click",()=>{try{const url=URL.createObjectURL(new Blob([store.exportText()],{type:"application/json"}));const a=link("下载",url);a.download="cs-progress.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(err){notice("导出未完成："+err.message);}});
+  $("import").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2000000)throw Error("文件过大");const expected=store.token();const value=await f.text();await store.replace(value,expected);renderNodes();renderPractice();renderProgress();renderReview();notice("进度已导入。");}catch(err){notice("导入未完成，原进度保留："+err.message);}finally{e.target.value="";}});
+  window.addEventListener("storage",e=>{if(e.storageArea!==localStorage||(e.key!==storageKey&&e.key!==null))return;try{renderNodes();renderPractice();renderProgress();renderReview();notice("进度已同步。");}catch(err){notice("无法同步本地进度："+err.message);}});
   renderRoadmap();renderNodes();renderLibrary();renderPractice();renderProgress();renderReview();
 }
 boot().catch(e=>notice("学习数据暂时无法加载："+e.message));

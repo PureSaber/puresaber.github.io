@@ -203,7 +203,7 @@
       "review": [
         {
           "id": "review.digital-logic.hold",
-          "prompt": "将上述周期延长到 9000ps，hold slack 改变吗？",
+          "prompt": "零时钟偏斜、单路径，最小 clk-to-Q 200ps、最小路径延迟 100ps、hold 要求 500ps。将周期从 7000ps 延长到 9000ps，hold slack 改变吗？",
           "answer": "不变，仍为 -200ps。",
           "sources": [
             "https://notes.cs61c.org/content/sds-state/timing-synchronous-system/"
