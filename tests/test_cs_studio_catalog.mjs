@@ -70,6 +70,15 @@ function check(catalog,studio,exists){
   ok(nodes.get("cs.os.paging").review.some(q=>q.id==="review.os.paging.tlb-miss"),"TLB review");
   for(const [id,next] of [["cs.net.layering",["cs.net.reliability","cs.net.forwarding"]],["cs.net.reliability",["cs.net.tcp"]],["cs.net.tcp",["cs.net.congestion"]]])ok(JSON.stringify(nodes.get(id).next_refs)===JSON.stringify(next),"network next navigation "+id);
   ok(res.get("res.cs50x.2026.w1").resolved_url==="https://cs50.harvard.edu/x/weeks/1/","CS50 resolved URL");
+  // V-020: all current candidate nodes have active practice and review coverage.
+  for(const n of catalog.nodes)ok(n.practice.length>0&&n.review.length>0,"learning coverage "+n.id);
+  for(const [nodeId,practiceId,reviewId] of [["cs.digital-logic.representation","practice.representation.fixed-width","review.representation.signed"],["cs.programming.control","practice.control.even-sum","review.control.empty-loop"],["cs.programming.bits","practice.bits.flags","review.bits.clear"],["cs.arch.isa","practice.isa.register-trace","review.isa.zero"],["cs.os.address-space","practice.address-space.relocation","review.address-space.same-va"]]){
+    const n=nodes.get(nodeId);
+    ok(n.practice.some(p=>p.id===practiceId)&&n.review.some(q=>q.id===reviewId),"v016 item ownership "+nodeId);
+    ok(labFiles[practiceId]==="lab-foundations-v016.js","v016 lab mapping "+practiceId);
+  }
+  ok(practiceById.get("practice.control.even-sum").completion_criteria.includes("正确处理 n=0 边界")&&!practiceById.get("practice.control.even-sum").completion_criteria.join(" ").includes("循环零次"),"V-020-01 control no answer cue");
+  ok(practiceById.get("practice.isa.register-trace").completion_criteria.includes("区分源寄存器和目标寄存器，解释 x0 写入行为")&&!practiceById.get("practice.isa.register-trace").completion_criteria.join(" ").includes("x0 保持0"),"V-020-01 ISA no answer cue");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }

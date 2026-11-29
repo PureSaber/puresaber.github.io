@@ -957,8 +957,34 @@
           "role": "supplementary"
         }
       ],
-      "practice": [],
-      "review": [],
+      "practice": [
+        {
+          "id": "practice.representation.fixed-width",
+          "title": "八位数的两种解释",
+          "prompt": "给定整数 0、127、128、255、256、−5。先按模256取低8位，再写8位二进制、两位十六进制、无符号值和补码有符号值四列；解释 127 与 128 的分界。",
+          "completion_criteria": [
+            "六行均正确",
+            "解释相同位串在两种解释下的数值差异",
+            "说明截断不是数学整数运算的等价替换"
+          ],
+          "solution": "依次为 00000000/00/0/0，01111111/7f/127/127，10000000/80/128/−128，11111111/ff/255/−1，00000000/00/0/0，11111011/fb/251/−5。最高位为1时有符号值=无符号值−256。仅为固定位宽模型，不代表C有符号溢出语义。",
+          "sources": [
+            "https://notes.cs61c.org/content/number-rep/binary-decimal-hex/",
+            "https://notes.cs61c.org/content/number-rep/integer-representations/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.representation.signed",
+          "prompt": "8位位串 11111110 按无符号和补码解释分别是多少？",
+          "answer": "254 与 −2。",
+          "sources": [
+            "https://notes.cs61c.org/content/number-rep/binary-decimal-hex/",
+            "https://notes.cs61c.org/content/number-rep/integer-representations/"
+          ]
+        }
+      ],
       "next_refs": [
         "cs.programming.bits",
         "cs.arch.isa",
@@ -992,8 +1018,32 @@
           "role": "supplementary"
         }
       ],
-      "practice": [],
-      "review": [],
+      "practice": [
+        {
+          "id": "practice.control.even-sum",
+          "title": "循环、条件与边界",
+          "prompt": "对非负小整数 n，用整数变量 sum 和 count，从1到n逐个检查偶数；若为偶数则累加并计数。先手算 n=0、1、2、5、6 的 (sum,count)，再用 C 或熟悉的语言实现；n=5 时记录每轮状态。",
+          "completion_criteria": [
+            "五组输入均正确",
+            "正确处理 n=0 边界",
+            "解释循环边界及分支为何不改变奇数轮的累加值"
+          ],
+          "solution": "结果依次 (0,0),(0,0),(2,1),(6,2),(12,3)。n=5 的每轮状态为 (0,0),(2,1),(2,1),(6,2),(6,2)。实现：初始化两变量为0，for i=1..n，若 i%2==0 则 sum+=i 且 count++。参考 JS 验证算法，不是 C 编译测试。",
+          "sources": [
+            "https://cs50.harvard.edu/x/notes/1/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.control.empty-loop",
+          "prompt": "n=0 时条件 i<=n（初始 i=1）是否执行循环体？",
+          "answer": "否，初次条件即为假。",
+          "sources": [
+            "https://cs50.harvard.edu/x/notes/1/"
+          ]
+        }
+      ],
       "next_refs": [
         "cs.programming.bits"
       ],
@@ -1028,8 +1078,32 @@
           "role": "supplementary"
         }
       ],
-      "practice": [],
-      "review": [],
+      "practice": [
+        {
+          "id": "practice.bits.flags",
+          "title": "标志位掩码与移位",
+          "prompt": "对8位无符号输入 0x9D、0x00、0xFF，依次置位 bit1、清除 bit3、翻转 bit0（bit0 为最低位）。记录每步十六进制值、最终 bit1 是否为1，以及最终高4位的数值。另算 0x96 左移和逻辑右移1位的8位结果。",
+          "completion_criteria": [
+            "三组逐步结果正确",
+            "清位不误伤其他位",
+            "明确左移丢弃超出8位的位、逻辑右移补0"
+          ],
+          "solution": "三组依次是 (9F,97,96,true,9)、(02,02,03,true,0)、(FF,F7,F6,true,15)。掩码分别 OR 02、AND F7、XOR 01，最终 (x>>4)&0xF；0x96 左移截断=2C，逻辑右移=4B。固定8位教学模型。",
+          "sources": [
+            "https://notes.cs61c.org/content/c-odds-and-ends/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.bits.clear",
+          "prompt": "要只清除8位数的 bit5，应与什么十六进制掩码做 AND？",
+          "answer": "0xDF（仅 bit5 为0）。",
+          "sources": [
+            "https://notes.cs61c.org/content/c-odds-and-ends/"
+          ]
+        }
+      ],
       "next_refs": [
         "cs.arch.encoding"
       ],
@@ -1059,8 +1133,32 @@
           "role": "primary"
         }
       ],
-      "practice": [],
-      "review": [],
+      "practice": [
+        {
+          "id": "practice.isa.register-trace",
+          "title": "RV32I 算术寄存器跟踪",
+          "prompt": "初始 x1=9,x2=4，其他寄存器为0。顺序执行 add x3,x1,x2；sub x1,x3,x2；addi x2,x2,-5；add x0,x3,x1；add x4,x0,x2。每一步列出 x0..x4 的低32位无符号值；说明 x0 写入行为。无需手工编码。",
+          "completion_criteria": [
+            "五行寄存器状态正确",
+            "解释负结果的低32位表示",
+            "区分源寄存器和目标寄存器，解释 x0 写入行为"
+          ],
+          "solution": "五行分别 [0,9,4,13,0]、[0,9,4,13,0]、[0,9,4294967295,13,0]、[0,9,4294967295,13,0]、[0,9,4294967295,13,4294967295]。x0 写入被忽略，算术结果取低32位。仅算术语义，不模拟译码、时序或异常。",
+          "sources": [
+            "https://notes.cs61c.org/content/rv-intro/rv-arithmetic/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.isa.zero",
+          "prompt": "执行 add x0,x1,x2 会改变 x0 吗？",
+          "answer": "不会，x0 始终为0。",
+          "sources": [
+            "https://notes.cs61c.org/content/rv-intro/rv-arithmetic/"
+          ]
+        }
+      ],
       "next_refs": [
         "cs.arch.encoding",
         "cs.arch.datapath"
@@ -1144,8 +1242,32 @@
           "role": "primary"
         }
       ],
-      "practice": [],
-      "review": [],
+      "practice": [
+        {
+          "id": "practice.address-space.relocation",
+          "title": "两个进程的同一虚拟地址",
+          "prompt": "简化连续重定位模型：进程 A 的物理基址1000，B 的基址3000；各自虚拟字节地址有效范围0..255。求 A:0、A:40、B:40、B:255、A:256、B:-1 的物理地址或无效。解释同一虚拟地址为何可指向不同物理位置。",
+          "completion_criteria": [
+            "六组结果正确",
+            "越界地址不得转换",
+            "区分地址空间抽象与真实页表/权限机制"
+          ],
+          "solution": "1000、1040、3040、3255、无效、无效。先检查 0≤v<256，再计算基址+v。仅为连续重定位示意，不代表现代OS实际内存布局、权限或分页。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.address-space.same-va",
+          "prompt": "两个进程都使用虚拟地址40，是否必然访问同一物理字节？",
+          "answer": "否，取决于各自的地址映射；本模型中分别1040与3040。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf"
+          ]
+        }
+      ],
       "next_refs": [
         "cs.os.paging"
       ],
@@ -1489,7 +1611,7 @@
       "resolved_url": null,
       "observed_version": null,
       "checked_at": "2026-11-29",
-      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。 R-006 v0.2 / V-014：直接映射缓存 §2/3.1/4、R-type §1/2；https://notes.cs61c.org/content/caches-ii/direct-mapped/ 与 https://notes.cs61c.org/content/rv-isa-formats-i/r-type/。 R-008 v0.12 / V-016：Logic Gates §1–2，https://notes.cs61c.org/content/sds-combinational-logic/。 R-008 v0.11 / V-015：I-type §2–4，https://notes.cs61c.org/content/rv-isa-formats-i/i-type/。 R-008 v0.15 / V-019：Datapath §2–3、R-type §2–4；https://notes.cs61c.org/content/datapath/ 与 https://notes.cs61c.org/content/datapath/r-type/。",
+      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。 R-006 v0.2 / V-014：直接映射缓存 §2/3.1/4、R-type §1/2；https://notes.cs61c.org/content/caches-ii/direct-mapped/ 与 https://notes.cs61c.org/content/rv-isa-formats-i/r-type/。 R-008 v0.12 / V-016：Logic Gates §1–2，https://notes.cs61c.org/content/sds-combinational-logic/。 R-008 v0.11 / V-015：I-type §2–4，https://notes.cs61c.org/content/rv-isa-formats-i/i-type/。 R-008 v0.15 / V-019：Datapath §2–3、R-type §2–4；https://notes.cs61c.org/content/datapath/ 与 https://notes.cs61c.org/content/datapath/r-type/。 R-008 v0.16 / V-020：数制、补码 §7、位运算 §2/4/5、RV 算术 §2–4；https://notes.cs61c.org/content/number-rep/binary-decimal-hex/；https://notes.cs61c.org/content/number-rep/integer-representations/；https://notes.cs61c.org/content/c-odds-and-ends/（正文公开，walkthrough视频需Berkeley登录）；https://notes.cs61c.org/content/rv-intro/rv-arithmetic/。",
       "type": "course_container",
       "difficulty": "本科",
       "language": "英语",
@@ -1697,7 +1819,7 @@
       "resolved_url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
       "observed_version": "v1.10 (2023-11)",
       "checked_at": "2026-11-29",
-      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。",
+      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。",
       "type": "book",
       "difficulty": "本科",
       "language": "英语",
@@ -1723,7 +1845,7 @@
       "resolved_url": "https://cs50.harvard.edu/x/weeks/1/",
       "observed_version": "2026",
       "checked_at": "2026-11-29",
-      "evidence": "R-004 v0.1/v0.3：编译、控制流、类型及练习入口；位运算仅背景关联。 V-019：核实 Week 1 页面重定向及类型、变量、循环、条件。",
+      "evidence": "R-004 v0.1/v0.3：编译、控制流、类型及练习入口；位运算仅背景关联。 V-019：核实 Week 1 页面重定向及类型、变量、循环、条件。 R-008 v0.16 / V-020：Conditionals、Loops and meow.c；https://cs50.harvard.edu/x/notes/1/。",
       "type": "course_container",
       "difficulty": "入门",
       "language": "英语",
