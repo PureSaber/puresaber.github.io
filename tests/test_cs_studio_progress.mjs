@@ -78,6 +78,65 @@ async function suite(api) {
   await store.node("cs.fixture.one","learning");eq(peer.snapshot().nodes["cs.fixture.one"].status,"learning");
   await rejects(()=>api.normalize(api.empty(),{...catalog,migrations:{"cs.fixture.old":"practice.fixture.one"}}));
   await rejects(()=>api.open({getItem:()=>"{",setItem:()=>{throw Error("must not write")}},"bad",catalog,locks));
+  // V-015-01: exact UTF-8 budget shared by file, storage and compact export.
+  const limit=api.maxBytes;
+  const makeNear=(size)=>{
+    const value=api.empty(),entry={kind:"nodes",record:{status:"completed"}};
+    value.retired["cs.retired.a"]=entry;
+    const delta=size-JSON.stringify(value).length;
+    delete value.retired["cs.retired.a"];
+    value.retired["cs.retired.a"+"x".repeat(delta)]=entry;
+    return JSON.stringify(value);
+  };
+  const boundary=makeNear(limit);
+  eq(boundary.length,limit);
+  await store.replace(boundary);
+  eq(store.exportText()===boundary,true);
+  eq(api.open(storage,"test",catalog,locks).exportText()===boundary,true);
+  await peer.replace(store.exportText());eq(disk.get("test")===boundary,true);
+  await rejects(()=>store.node("cs.fixture.one","completed"));eq(disk.get("test")===boundary,true);
+  await rejects(()=>store.practice("practice.fixture.one"));eq(disk.get("test")===boundary,true);
+  await rejects(()=>store.review("review.fixture.one",true,1000));eq(disk.get("test")===boundary,true);
+  await rejects(()=>store.replace(boundary+" "));eq(disk.get("test")===boundary,true);
+  // Many valid short retired IDs, not just an unusually long identifier.
+  const many=api.empty();
+  for(let i=0;i<22000;i++)many.retired["cs.retired."+i.toString(36)]={kind:"nodes",record:{status:"completed"}};
+  const remain=limit-10-JSON.stringify(many).length;
+  const padding=api.empty();padding.retired["cs.retired.a"]={kind:"nodes",record:{status:"completed"}};
+  const overhead=JSON.stringify(padding).length-JSON.stringify(api.empty()).length+1;
+  many.retired["cs.retired.a"+"x".repeat(remain-overhead)]={kind:"nodes",record:{status:"completed"}};
+  const manyRaw=JSON.stringify(many);
+  eq(manyRaw.length,limit-10);
+  await store.replace(manyRaw);
+  await rejects(()=>peer.node("cs.fixture.one","completed"));eq(disk.get("test")===manyRaw,true);
+  // Migration into the archive adds wrapper fields; preflight normalized size too.
+  const old="cs.fixture.old";
+  const retiring={...catalog,migrations:{...catalog.migrations,[old]:null}};
+  const migration=JSON.parse(makeNear(limit-100));
+  migration.nodes[old]={status:"completed"};
+  const migrateRaw=JSON.stringify(migration);
+  const migratedRaw=JSON.stringify(api.normalize(migration,retiring));
+  const extra=limit-migrateRaw.length;
+  const oldKey=Object.keys(migration.retired)[0],entry=migration.retired[oldKey];
+  delete migration.retired[oldKey];migration.retired[oldKey+"x".repeat(extra)]=entry;
+  const tooLargeAfterMigration=JSON.stringify(migration);
+  eq(tooLargeAfterMigration.length,limit);eq(migratedRaw.length>migrateRaw.length,true);
+  const migrationStore=api.open(storage,"migration",retiring,locks);
+  await migrationStore.node("cs.fixture.one","learning");
+  const migrationBefore=migrationStore.token();
+  await rejects(()=>migrationStore.replace(tooLargeAfterMigration));
+  eq(migrationStore.token()===migrationBefore,true);
+  await migrationStore.replace(migrateRaw);
+  eq(migrationStore.snapshot().retired[old],{kind:"nodes",record:{status:"completed"}});
+  await migrationStore.replace(migrationStore.exportText());
+  eq(migrationStore.snapshot().retired[old].record.status,"completed");
+  // Unicode whitespace is invalid JSON; Unicode inside a valid record is invalid ID.
+  // A valid JSON object with an overwritten Unicode property still must obey input byte budget.
+  const small=JSON.stringify(api.empty());
+  const unicode='{"nodes":{"ignored":"'+"😀".repeat(500000)+'"},'+small.slice(1);
+  eq(unicode.length<limit,true);
+  await rejects(()=>store.replace(unicode));eq(disk.get("test")===manyRaw,true);
+  await store.replace(small);eq(store.snapshot(),api.empty());
   return n;
 }
 console.log("progress assertions passed:",await suite(progress));

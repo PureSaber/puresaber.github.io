@@ -56,9 +56,26 @@ function progressAPI() {
     }
     return out;
   }
+  // One UTF-8 byte budget for input files, stored JSON and compact exports.
+  const maxBytes = 2000000;
+  function byteLength(text) {
+    let n=0;
+    for(const ch of text){
+      const cp=ch.codePointAt(0);
+      n+=cp<=0x7f?1:cp<=0x7ff?2:cp<=0xffff?3:4;
+      if(n>maxBytes)return n;
+    }
+    return n;
+  }
+  function budget(text) {
+    check(typeof text==="string"&&text.length<=maxBytes&&byteLength(text)<=maxBytes,"Invalid or oversized progress file");
+    return text;
+  }
+  function serialize(value){return budget(JSON.stringify(value));}
   function importText(text,catalog) {
-    check(typeof text==="string"&&text.length<=2000000,"Invalid or oversized progress file");
-    return normalize(JSON.parse(text),catalog);
+    const clean=normalize(JSON.parse(budget(text)),catalog);
+    serialize(clean); // Migration can enlarge otherwise valid input.
+    return clean;
   }
   // All cooperating tabs use the same origin-scoped exclusive Web Lock.
   // No read/modify/write fallback: without Web Locks the store is read-only.
@@ -74,12 +91,13 @@ function progressAPI() {
       return locks.request("cs-learning.progress:"+key,{mode:"exclusive"},()=>{
         const raw=token(),current=read(raw);
         const clean=normalize(transform(current,raw),catalog);
-        storage.setItem(key,JSON.stringify(clean));
+        const serialized=serialize(clean); // Preflight under the lock; preserve raw on failure.
+        storage.setItem(key,serialized);
         return clean;
       });
     }
     function checkId(kind,id){check(live[kind].has(id),"Unknown progress ID: "+id);}
-    return {writable,snapshot,token,exportText:()=>JSON.stringify(snapshot(),null,2),
+    return {writable,snapshot,token,exportText:()=>serialize(snapshot()),
       // Replacement is deliberate, but never silently replaces a changed baseline.
       async replace(text,expected=token()){
         const imported=importText(text,catalog);
@@ -108,6 +126,6 @@ function progressAPI() {
     };
   }
   function due(record,now=Date.now()){return !record || record.due<=now;}
-  return {empty,normalize,importText,open,due};
+  return {empty,normalize,importText,open,due,maxBytes};
 }
 export const progress = progressAPI();

@@ -124,7 +124,7 @@ async function boot(){
   $("due-only").addEventListener("change",renderReview);
   $("export").disabled=!store;$("import").disabled=!canWrite();
   $("export").addEventListener("click",()=>{try{const url=URL.createObjectURL(new Blob([store.exportText()],{type:"application/json"}));const a=link("下载",url);a.download="cs-progress.json";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(err){notice("导出未完成："+err.message);}});
-  $("import").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>2000000)throw Error("文件过大");const expected=store.token();const value=await f.text();await store.replace(value,expected);renderNodes();renderPractice();renderProgress();renderReview();notice("进度已导入。");}catch(err){notice("导入未完成，原进度保留："+err.message);}finally{e.target.value="";}});
+  $("import").addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>progress.maxBytes)throw Error("文件过大");const expected=store.token();const value=await f.text();await store.replace(value,expected);renderNodes();renderPractice();renderProgress();renderReview();notice("进度已导入。");}catch(err){notice("导入未完成，原进度保留："+err.message);}finally{e.target.value="";}});
   window.addEventListener("storage",e=>{if(e.storageArea!==localStorage||(e.key!==storageKey&&e.key!==null))return;try{renderNodes();renderPractice();renderProgress();renderReview();notice("进度已同步。");}catch(err){notice("无法同步本地进度："+err.message);}});
   renderRoadmap();renderNodes();renderLibrary();renderPractice();renderProgress();renderReview();
 }
