@@ -1284,13 +1284,23 @@
       "id": "cs.os.paging",
       "title": "分页与页表",
       "objectives": [
-        "解释页、页表和 TLB"
+        "解释页、页表和 TLB",
+        "给定有效虚拟页访问序列和有限物理页框，逐步记录驻留集、缺页、淘汰及 FIFO/LRU 置换结果",
+        "区分 TLB 未命中、有效页不驻留引起的缺页及非法地址或权限异常；说明 FIFO 可能出现 Belady 异常而 LRU 具有栈性质"
       ],
       "concepts": [
         "页号",
         "页内偏移",
         "页表",
-        "TLB"
+        "TLB",
+        "物理页框",
+        "驻留集",
+        "缺页",
+        "页面置换",
+        "FIFO",
+        "LRU",
+        "Belady 异常",
+        "栈性质"
       ],
       "required": [
         "cs.os.address-space"
@@ -1330,6 +1340,20 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf"
           ]
+        },
+        {
+          "id": "practice.os.paging.frame-replacement",
+          "title": "物理页框替换：FIFO 与 LRU",
+          "prompt": "单进程模型，初始驻留集为空，访问虚拟页序列 2,4,2,7,4,9,2,4；先用3个物理页框，再用4个。所有页均合法可读、缺页时立即载入，不模拟脏页、I/O时延或TLB。FIFO：命中不改变进入顺序；LRU：命中更新最近使用顺序；满时按各自策略淘汰。记录3页框下每次命中/缺页、被淘汰页及队列（最旧→最新），比较两种策略的缺页总数；4页框时再计算总数。",
+          "completion_criteria": [
+            "逐步列出两种策略在3页框时的状态及淘汰",
+            "比较两种容量下缺页次数",
+            "区分驻留页缺页与TLB未命中"
+          ],
+          "solution": "FIFO 三帧：M M H M H M M M；队列 [2];[2,4];[2,4];[2,4,7];[2,4,7];[4,7,9];[7,9,2];[9,2,4]，后三次分别淘汰2、4、7，共6次缺页。LRU：M M H M H M M H；队列 [2];[2,4];[4,2];[4,2,7];[2,7,4];[7,4,9];[4,9,2];[9,2,4]，第6、7次淘汰2、7，共5次。四帧两策略均4次缺页。FIFO 在其他序列可能出现增加容量反而增加缺页的 Belady 异常；LRU 具有栈性质。本例不展示异常，也不把缺页模型等同实际磁盘访问或TLB查表。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+          ]
         }
       ],
       "review": [
@@ -1348,12 +1372,21 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf"
           ]
+        },
+        {
+          "id": "review.os.paging.fifo-lru-hit",
+          "prompt": "同一驻留页再次被访问，FIFO 和 LRU 是否都会把它移到队尾？",
+          "answer": "FIFO 不改变进入顺序；LRU 将它标记为最近使用。此处队尾代表最新进入或最近使用，含义随策略不同。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+          ]
         }
       ],
       "next_refs": [],
       "next_notes": [
         "OSTEP Chapters 18–20；§18.1 页表地址转换",
-        "OSTEP 第19章 §19.1、§19.5、§19.6：TLB、ASID 与替换"
+        "OSTEP 第19章 §19.1、§19.5、§19.6：TLB、ASID 与替换",
+        "OSTEP 第22章 §22.1–22.5，图22.2及 Belady 异常旁注；先区分页表与 TLB，再做有限物理页框替换实验。这里的缺页模型只处理有效页不驻留，不覆盖权限异常、写回或真实内核。"
       ]
     },
     {
@@ -1821,7 +1854,9 @@
       "title": "CPU 调度与响应时间",
       "objectives": [
         "根据同一负载画出 FCFS 与 RR 时间轴",
-        "计算响应时间、周转时间、等待时间并比较取舍"
+        "计算响应时间、周转时间、等待时间并比较取舍",
+        "给定优先级、时间片与各级累计 CPU 配额，画 MLFQ 调度轨迹并判断降级时刻",
+        "解释累计配额为何跨主动让出保留，以及优先级提升缓解饥饿的目的"
       ],
       "concepts": [
         "FCFS",
@@ -1829,7 +1864,13 @@
         "时间片",
         "抢占",
         "响应时间",
-        "周转时间"
+        "周转时间",
+        "MLFQ",
+        "优先级队列",
+        "累计 CPU 配额",
+        "降级",
+        "优先级提升",
+        "饥饿"
       ],
       "required": [
         "cs.os.process"
@@ -1857,6 +1898,20 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf"
           ]
+        },
+        {
+          "id": "practice.os.scheduling.mlfq-two-level",
+          "title": "两级反馈队列：降级与累计 CPU 配额",
+          "prompt": "单核，两级 QH（高）和 QL（低）；A/B/C 均在 t=0 到达，顺序 A,B,C，CPU需求6、3、1。QH 时间片与总配额均为2；耗尽且未完成者进入 QL 队尾，QL 时间片4，未完成者回到 QL 队尾；总是优先执行非空高队列，队内 FIFO/RR。无 I/O、后续到达、优先级提升或切换成本。画每个执行区间及队列层级，求每个任务首次运行和结束时间。另作独立配额题：某高优先级任务的总配额4，依次使用 CPU 1、1、2 单位（前两段后主动让出），无优先级提升，写出前两段的累计使用量以及何时降级。",
+          "completion_criteria": [
+            "给出完整的执行区间与所在队列",
+            "正确计算每个任务首次运行及完成时间",
+            "区分累计配额与单次时间片，解释让出CPU的影响"
+          ],
+          "solution": "时间轴：A/QH[0,2), B/QH[2,4), C/QH[4,5), A/QL[5,9), B/QL[9,10)。首次运行 A/B/C=0/2/4，完成=9/10/5。另题累计1、2、4，第三段结束降级；主动让出不重置该级配额。周期性提升可缓解低优先级任务长期得不到服务，但本实验没有实现提升、I/O、新到达抢占或真实内核；不声称该调度器适用于全部工作负载。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf"
+          ]
         }
       ],
       "review": [
@@ -1867,11 +1922,20 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf"
           ]
+        },
+        {
+          "id": "review.os.scheduling.mlfq-accounting",
+          "prompt": "为什么 MLFQ 应按某一优先级累计 CPU 使用量，而不是每次进程主动让出就重置配额？",
+          "answer": "否则任务可能通过频繁提前让出 CPU 长期保持较高优先级；累计使用量达到配额后仍应降级。周期性提升是另一个处理长期等待及行为变化的机制。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf"
+          ]
         }
       ],
       "next_refs": [],
       "next_notes": [
-        "OSTEP 7.2、7.3、7.6、7.7；后续学习 SJF/STCF、MLFQ 和真实调度"
+        "OSTEP 7.2、7.3、7.6、7.7；后续学习 SJF/STCF、MLFQ 和真实调度",
+        "OSTEP 第8章 §8.1、§8.3–8.5，图8.5及累计配额规则；先掌握 FCFS/RR，再做两级反馈队列实验；优先级提升为阅读目标，不在本实验模型中。"
       ]
     },
     {
@@ -2228,7 +2292,7 @@
       "resolved_url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
       "observed_version": "v1.10 (2023-11)",
       "checked_at": "2026-11-29",
-      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.\nR-008 v0.19 / V-023 (2026-11-29): Ch5 §§5.1–5.3 Fig5.1 PDF p2 v1.10; Ch30 §30.1, §30.2 and Fig30.3 PDF p3, v1.10; Ch32 §32.3, Fig32.7 PDF p6 and conditions text p7, chapter footer VERSION 1.20 (catalog landing still 1.10; do not label this specific PDF as v1.10). Links https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf. U unchanged; retain resource ID, do not overwrite book-wide version based on one chapter; Reviewer verify edition discrepancy.",
+      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.\nR-008 v0.19 / V-023 (2026-11-29): Ch5 §§5.1–5.3 Fig5.1 PDF p2 v1.10; Ch30 §30.1, §30.2 and Fig30.3 PDF p3, v1.10; Ch32 §32.3, Fig32.7 PDF p6 and conditions text p7, chapter footer VERSION 1.20 (catalog landing still 1.10; do not label this specific PDF as v1.10). Links https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf. U unchanged; retain resource ID, do not overwrite book-wide version based on one chapter; Reviewer verify edition discrepancy.\n2026-11-29 R-008 v0.20: Ch8 §§8.1,8.3,8.4,8.6，PDF p8 Fig8.5及Rule4 v1.10；Ch22 §§22.2,22.3,22.5，PDF p5 Fig22.2及Belady异常说明，p2正文页脚v1.10；https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。音轨未核查，U不变。",
       "type": "book",
       "difficulty": "本科",
       "language": "英语",

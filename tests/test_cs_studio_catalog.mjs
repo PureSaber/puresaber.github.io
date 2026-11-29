@@ -127,6 +127,24 @@ function check(catalog,studio,exists){
   ok(catalog.resources.filter(r=>r.scenes.includes("audio_only")).length===1,"scoped audio catalog");
   ok(studio.includes('if(scene==="audio_only"&&!(r.audio_grade==="A"&&r.scenes.includes(scene)))'),"strict audio filter");
   ok(res.get("res.ostep.v1-10").evidence.includes("VERSION 1.20")&&res.get("res.ostep.v1-10").audio_grade==="U","OSTEP chapter version evidence");
+
+  // V-024-01: reviewed policy labs and matching objectives.
+  for(const [nodeId,practiceId,reviewId,terms] of [
+    ["cs.os.scheduling","practice.os.scheduling.mlfq-two-level","review.os.scheduling.mlfq-accounting",["MLFQ","累计 CPU 配额","优先级提升"]],
+    ["cs.os.paging","practice.os.paging.frame-replacement","review.os.paging.fifo-lru-hit",["物理页框","驻留集","缺页","FIFO","LRU","栈性质"]]
+  ]){
+    const n=nodes.get(nodeId);
+    ok(n.practice.some(p=>p.id===practiceId)&&n.review.some(q=>q.id===reviewId),"v020 item ownership "+nodeId);
+    ok(labFiles[practiceId]==="lab-os-policy-v020.js","v020 lab mapping "+nodeId);
+    for(const term of terms)ok(n.concepts.includes(term),"v024 concept "+term);
+    ok(n.objectives.length>=3&&n.objectives.some(o=>o.includes(terms[0])),"v024 learning objective "+nodeId);
+    ok(n.next_notes.some(s=>s.includes(nodeId.endsWith("paging")?"第22章":"第8章")),"v024 chapter navigation "+nodeId);
+  }
+  ok(nodes.get("cs.os.paging").objectives.some(o=>o.includes("TLB 未命中")&&o.includes("权限异常")),"v024 distinguish faults and TLB");
+  ok(nodes.get("cs.os.scheduling").objectives.some(o=>o.includes("累计配额")&&o.includes("主动让出")),"v024 accounting objective");
+  ok(practiceById.get("practice.os.paging.frame-replacement").solution.includes("本例不展示异常"),"page model scope");
+  ok(practiceById.get("practice.os.scheduling.mlfq-two-level").solution.includes("没有实现提升"),"MLFQ model scope");
+  ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.20")&&res.get("res.ostep.v1-10").audio_grade==="U","policy chapter evidence");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }
