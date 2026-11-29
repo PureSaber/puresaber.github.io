@@ -112,6 +112,21 @@ function check(catalog,studio,exists){
   ok(practiceById.get("practice.os.concurrency.interleavings").solution.includes("不是随机概率分布"),"interleaving scope");
   ok(practiceById.get("practice.os.scheduling.fcfs-rr").solution.includes("不是对所有负载的保证"),"scheduling scope");
   ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.18 / V-022"),"v018 OSTEP evidence");
+  // V-023: scoped DNS segment and reviewed control/synchronization practice.
+  for(const [nodeId,practiceId,reviewId,file] of [["cs.arch.pipeline","practice.arch.pipeline.branch-flush","review.arch.pipeline.branch-flush","lab-control-sync-v019.js"],["cs.os.process","practice.os.process.fork-wait","review.os.process.fork-wait","lab-process-v019.py"],["cs.os.concurrency","practice.os.concurrency.condition-recheck","review.os.concurrency.condition-recheck","lab-control-sync-v019.js"],["cs.os.concurrency","practice.os.concurrency.deadlock-order","review.os.concurrency.deadlock-order","lab-control-sync-v019.js"]]){
+    const n=nodes.get(nodeId);
+    ok(n.practice.some(p=>p.id===practiceId)&&n.review.some(q=>q.id===reviewId),"v019 item ownership "+practiceId);
+    ok(labFiles[practiceId]===file,"v019 lab mapping "+practiceId);
+  }
+  const dns=res.get("res.peterman.dns.2026-10-19");
+  ok(dns.audio_grade==="A"&&dns.scenes.includes("audio_only")&&dns.duration_minutes===3.9,"DNS segment A");
+  ok(dns.title.includes("16:33–20:27")&&dns.observed_version.includes("16:33–20:27")&&dns.recommendation.includes("手动定位"),"DNS segment scope");
+  ok(dns.recommendation.includes("TTL不是权威记录在此期间不变的保证"),"V-023-01 TTL wording");
+  ok(dns.audio_evidence.includes("不是实际音轨播放核验")&&dns.evidence.includes("playback not tested"),"DNS evidence scope");
+  ok(nodes.get("cs.net.dns").resource_refs.some(r=>r.resource_id===dns.id&&r.role==="supplementary"),"DNS supplemental");
+  ok(catalog.resources.filter(r=>r.scenes.includes("audio_only")).length===1,"scoped audio catalog");
+  ok(studio.includes('if(scene==="audio_only"&&!(r.audio_grade==="A"&&r.scenes.includes(scene)))'),"strict audio filter");
+  ok(res.get("res.ostep.v1-10").evidence.includes("VERSION 1.20")&&res.get("res.ostep.v1-10").audio_grade==="U","OSTEP chapter version evidence");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }

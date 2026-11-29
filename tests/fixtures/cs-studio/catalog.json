@@ -838,6 +838,10 @@
         {
           "resource_id": "res.ietf.rfc1034",
           "role": "primary"
+        },
+        {
+          "resource_id": "res.peterman.dns.2026-10-19",
+          "role": "supplementary"
         }
       ],
       "practice": [
@@ -1638,6 +1642,20 @@
             "https://notes.cs61c.org/content/pipeline/five-stage-pipeline/",
             "https://notes.cs61c.org/content/pipeline-hazards/data-hazards/"
           ]
+        },
+        {
+          "id": "practice.arch.pipeline.branch-flush",
+          "title": "静态预测不跳转：分支冲刷",
+          "prompt": "限定五级流水线 IF/ID/EX/MEM/WB，单发射、每级一周期、没有其他冒险，分支 B 周期1取指，在周期4末（MEM）确定结果。默认取顺序指令 I1,I2,I3，分别在周期2,3,4取指；目标 T 不等于顺序指令。分别考虑 B taken 与 not taken：画周期4时年轻指令所在阶段；列出需要冲刷的指令，首条正确后继的 IF 与 WB 周期，及相对于正确预测的额外周期。",
+          "completion_criteria": [
+            "正确标记周期4的三个阶段",
+            "解释两种分支结果下正确后继的周期",
+            "区分冲刷和数据冒险停顿"
+          ],
+          "solution": "周期4中 I1=EX,I2=ID,I3=IF。taken：三者全部作废，不得写寄存器或存储器；T 周期5 IF、周期9 WB，额外3周期。not taken：三者保留，I1 周期2 IF、周期6 WB，额外0周期。分支结果在MEM确定是此教学微架构的限定，不是所有RISC-V流水线的保证。模型只核查固定周期和分支结果，不执行指令。",
+          "sources": [
+            "https://notes.cs61c.org/content/pipeline-hazards/control-hazards/"
+          ]
         }
       ],
       "review": [
@@ -1647,6 +1665,14 @@
           "answer": "load数据在MEM结束才可用，而后一条原定EX与该MEM同拍；延后一拍并用WB→EX转发。",
           "sources": [
             "https://notes.cs61c.org/content/pipeline-hazards/data-hazards/"
+          ]
+        },
+        {
+          "id": "review.arch.pipeline.branch-flush",
+          "prompt": "为什么预测不跳转的分支在实际不跳转时不必冲刷顺序后继？",
+          "answer": "因为其取指路径与真实控制流一致；在无其他冒险的模型中，后继无需作废。",
+          "sources": [
+            "https://notes.cs61c.org/content/pipeline-hazards/control-hazards/"
           ]
         }
       ],
@@ -1748,6 +1774,20 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf"
           ]
+        },
+        {
+          "id": "practice.os.process.fork-wait",
+          "title": "真实进程：fork、私有变量与 waitpid",
+          "prompt": "在支持 fork 的类Unix环境中，单线程 Python 进程先建立 pipe，普通整数 value=7，再调用 os.fork()。子进程关闭读端，将 value 加5，通过管道写入十进制文本，然后 os._exit(23)；父进程关闭写端，调用 waitpid(子PID,0)，从管道读取子值，转换退出状态。先预测父值、子值、waitpid返回PID是否匹配、退出码，再编写或运行参考程序。只创建一个子进程，不使用循环 fork 或共享内存；重复实验必须逐个回收。",
+          "completion_criteria": [
+            "正确预测四个观察值",
+            "解释父子普通变量与显式IPC的区别",
+            "验证退出码和子进程回收"
+          ],
+          "solution": "父值7、子值12、返回PID与子PID一致、退出码23。fork后普通进程私有变量不因另一方写入而改变；管道是显式通信。waitpid等待指定子进程终止并回收，不表示所有子进程均退出。此处小管道消息才可先wait再read，大数据可能阻塞，应另行设计。仅在单线程Unix脚本中运行；不在多线程宿主直接fork。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf"
+          ]
         }
       ],
       "review": [
@@ -1757,6 +1797,14 @@
           "answer": "前者在简化模型中阻塞，不具备运行条件；后者就绪，等待调度。",
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf"
+          ]
+        },
+        {
+          "id": "review.os.process.fork-wait",
+          "prompt": "为什么 fork 后子进程修改普通私有变量不会直接改变父进程中的同名变量？",
+          "answer": "父子拥有独立逻辑地址空间；即使底层最初采用写时复制，共享物理页也不等于共享可写普通变量。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf"
           ]
         }
       ],
@@ -1870,6 +1918,34 @@
             "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf",
             "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf"
           ]
+        },
+        {
+          "id": "practice.os.concurrency.condition-recheck",
+          "title": "条件变量：唤醒不等于条件成立",
+          "prompt": "容量1的队列，初始为空。C1持锁发现空并原子释放锁等待；P持锁放入值42，通知C1并释放锁；C2先取得锁，取走42并释放锁；随后C1重新取得锁，从wait返回。列出每个事件后的队列数量，判断C1若使用 if 判空后wait并直接取值，或使用 while 判空后wait，两种结果分别如何。再考虑没有入队的虚假唤醒。",
+          "completion_criteria": [
+            "队列状态轨迹正确",
+            "解释重新取得锁与重新检查谓词的区别",
+            "比较两种代码结构在虚假唤醒时的行为"
+          ],
+          "solution": "队列数0,1,0,0；C1重新取得锁时无数据。if版本可能尝试非法取空，while版本重新检查并再次等待；虚假唤醒同理。条件变量不是保存数据的队列；共享谓词须由锁保护。该模型限定事件顺序，不模拟真实线程调度或证明全部活性。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.concurrency.deadlock-order",
+          "title": "两把锁：枚举顺序与死锁",
+          "prompt": "两线程 A、B，各自依次获取两把不同的独占锁，完成临界区后逆序释放。锁不可抢占，未取得下一把锁前保留已取得锁，不允许超时或主动释放。情况甲：A取L0再L1，B取L1再L0；情况乙：两者均按L0再L1。分别举例能否全部结束，能否进入死锁，画出死锁等待关系，并解释修改全局获取顺序的作用。",
+          "completion_criteria": [
+            "分别给出可达终态",
+            "解释等待关系与四个必要条件",
+            "说明统一顺序的适用边界"
+          ],
+          "solution": "甲可完成（A先取得并释放两锁，再B）；也可死锁（A持L0等待L1，B持L1等待L0）。乙可完成，在该有限模型中无死锁，因为等待关系不可能形成环。必要条件为互斥、持有并等待、不可抢占、循环等待。只保证此模型按统一顺序获取的锁，不保证任意程序无死锁、无饥饿。参考模型枚举全部可达状态，而非真实阻塞线程。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf"
+          ]
         }
       ],
       "review": [
@@ -1880,6 +1956,22 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf",
             "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf"
+          ]
+        },
+        {
+          "id": "review.os.concurrency.condition-recheck",
+          "prompt": "被条件变量唤醒且重新取得锁，是否保证队列非空？",
+          "answer": "不保证。其他线程可能先消费数据，也可能发生虚假唤醒，应在锁内循环检查谓词。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf"
+          ]
+        },
+        {
+          "id": "review.os.concurrency.deadlock-order",
+          "prompt": "为什么互斥锁并不自动消除死锁？",
+          "answer": "独占资源仍可能形成相互等待环；统一获取顺序可破坏此类循环等待条件。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf"
           ]
         }
       ],
@@ -1928,7 +2020,7 @@
       "resolved_url": null,
       "observed_version": null,
       "checked_at": "2026-11-29",
-      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。 R-006 v0.2 / V-014：直接映射缓存 §2/3.1/4、R-type §1/2；https://notes.cs61c.org/content/caches-ii/direct-mapped/ 与 https://notes.cs61c.org/content/rv-isa-formats-i/r-type/。 R-008 v0.12 / V-016：Logic Gates §1–2，https://notes.cs61c.org/content/sds-combinational-logic/。 R-008 v0.11 / V-015：I-type §2–4，https://notes.cs61c.org/content/rv-isa-formats-i/i-type/。 R-008 v0.15 / V-019：Datapath §2–3、R-type §2–4；https://notes.cs61c.org/content/datapath/ 与 https://notes.cs61c.org/content/datapath/r-type/。 R-008 v0.16 / V-020：数制、补码 §7、位运算 §2/4/5、RV 算术 §2–4；https://notes.cs61c.org/content/number-rep/binary-decimal-hex/；https://notes.cs61c.org/content/number-rep/integer-representations/；https://notes.cs61c.org/content/c-odds-and-ends/（正文公开，walkthrough视频需Berkeley登录）；https://notes.cs61c.org/content/rv-intro/rv-arithmetic/。 R-008 v0.17 / V-021：Pipeline §2、Five-stage Pipeline、Data Hazards §4–5.2、Direct-mapped Cache §2–4；https://notes.cs61c.org/content/pipeline/；https://notes.cs61c.org/content/pipeline/five-stage-pipeline/；https://notes.cs61c.org/content/pipeline-hazards/data-hazards/；https://notes.cs61c.org/content/caches-ii/direct-mapped/。",
+      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。 R-006 v0.2 / V-014：直接映射缓存 §2/3.1/4、R-type §1/2；https://notes.cs61c.org/content/caches-ii/direct-mapped/ 与 https://notes.cs61c.org/content/rv-isa-formats-i/r-type/。 R-008 v0.12 / V-016：Logic Gates §1–2，https://notes.cs61c.org/content/sds-combinational-logic/。 R-008 v0.11 / V-015：I-type §2–4，https://notes.cs61c.org/content/rv-isa-formats-i/i-type/。 R-008 v0.15 / V-019：Datapath §2–3、R-type §2–4；https://notes.cs61c.org/content/datapath/ 与 https://notes.cs61c.org/content/datapath/r-type/。 R-008 v0.16 / V-020：数制、补码 §7、位运算 §2/4/5、RV 算术 §2–4；https://notes.cs61c.org/content/number-rep/binary-decimal-hex/；https://notes.cs61c.org/content/number-rep/integer-representations/；https://notes.cs61c.org/content/c-odds-and-ends/（正文公开，walkthrough视频需Berkeley登录）；https://notes.cs61c.org/content/rv-intro/rv-arithmetic/。 R-008 v0.17 / V-021：Pipeline §2、Five-stage Pipeline、Data Hazards §4–5.2、Direct-mapped Cache §2–4；https://notes.cs61c.org/content/pipeline/；https://notes.cs61c.org/content/pipeline/five-stage-pipeline/；https://notes.cs61c.org/content/pipeline-hazards/data-hazards/；https://notes.cs61c.org/content/caches-ii/direct-mapped/。\nR-008 v0.19 / V-023 (2026-11-29): Control Hazards §§2–3, Tables 2–4, branch resolved at MEM and flush IF/ID/EX; https://notes.cs61c.org/content/pipeline-hazards/control-hazards/; U unchanged.",
       "type": "course_container",
       "difficulty": "本科",
       "language": "英语",
@@ -2136,7 +2228,7 @@
       "resolved_url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
       "observed_version": "v1.10 (2023-11)",
       "checked_at": "2026-11-29",
-      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.",
+      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.\nR-008 v0.19 / V-023 (2026-11-29): Ch5 §§5.1–5.3 Fig5.1 PDF p2 v1.10; Ch30 §30.1, §30.2 and Fig30.3 PDF p3, v1.10; Ch32 §32.3, Fig32.7 PDF p6 and conditions text p7, chapter footer VERSION 1.20 (catalog landing still 1.10; do not label this specific PDF as v1.10). Links https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf. U unchanged; retain resource ID, do not overwrite book-wide version based on one chapter; Reviewer verify edition discrepancy.",
       "type": "book",
       "difficulty": "本科",
       "language": "英语",
@@ -2176,6 +2268,33 @@
       ],
       "audio_grade": "U",
       "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.peterman.dns.2026-10-19",
+      "title": "The Story Behind Creating DNS — 16:33–20:27（DNS 原理选段）",
+      "authors": [
+        "Ryan Peterman",
+        "Paul Mockapetris"
+      ],
+      "institution": "The Peterman Pod",
+      "requested_url": "https://www.developing.dev/p/e071-paul-mockapetris",
+      "resolved_url": "https://www.developing.dev/p/e071-paul-mockapetris",
+      "observed_version": "2026-10-19 episode; chapter 16:33–20:27 only",
+      "checked_at": "2026-11-29",
+      "evidence": "Publisher public episode page, total runtime 53:54; timestamped transcript 16:33–20:27 (lines 119–141 at inspection); section describes namespace hierarchy, referrals and caching verbally. RFC 1034 §§2.2–2.4 cross-check: https://www.rfc-editor.org/rfc/rfc1034.html. Audio player shown, playback not tested. Chapter link navigates to episode page, manually seek 16:33 and stop 20:27.",
+      "type": "audio",
+      "difficulty": "入门",
+      "language": "英语",
+      "fee": null,
+      "duration_minutes": 3.9,
+      "recommendation": "直觉辅助，先听指定选段，再阅读RFC 1034；采访中timestamp是口语化，TTL为可缓存时长，根为逻辑命名树节点而非单台机器；迭代转介与递归请求不要混淆。页面是完整节目，纯听评估只适用于明确选段，需手动定位。 TTL不是权威记录在此期间不变的保证；权威数据可提前更新，而缓存仍可能保留旧值。",
+      "scenes": [
+        "audio_only",
+        "bite_sized"
+      ],
+      "audio_grade": "A",
+      "audio_evidence": "仅16:33–20:27：逐段阅读发布者带时间戳全文；16:38–18:33用语言说明树、root及转介，18:48–20:03用文字化口述说明缓存与时效；未见依赖屏幕的指示、代码或图表。A为字幕/转录内容证据，不是实际音轨播放核验；不推广至53:54全期。",
       "parent_id": null
     }
   ],
