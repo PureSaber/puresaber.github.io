@@ -10,6 +10,37 @@ SCENES = set("audio_only screen_required focused_reading hands_on bite_sized sys
 ROLES = {"primary", "supplementary"}
 ID = re.compile(r"[a-z][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)+\Z")
 
+
+def validate_learning_items(nodes):
+    """v0.2 inline practice/review contract. Each ID has one owning node."""
+    seen = set()
+    def require(ok, msg):
+        if not ok:
+            raise ValueError(msg)
+    def nonempty(value):
+        return isinstance(value, str) and bool(value.strip())
+    def strings(value):
+        return isinstance(value, list) and bool(value) and all(nonempty(v) for v in value)
+    for node in nodes.values():
+        for kind, required in (
+            ("practice", ("id", "title", "prompt", "completion_criteria", "solution", "sources")),
+            ("review", ("id", "prompt", "answer", "sources")),
+        ):
+            require(isinstance(node[kind], list), kind + " must be a list")
+            for item in node[kind]:
+                require(isinstance(item, dict) and set(required) <= item.keys(), "missing " + kind + " fields")
+                key = item["id"]
+                require(nonempty(key) and ID.fullmatch(key) and key.startswith(kind + "."), "invalid " + kind + " ID")
+                require(key not in seen, "duplicate learning item ID: " + key)
+                seen.add(key)
+                require(nonempty(item["prompt"]), "empty prompt")
+                require(strings(item["sources"]) and all(urlsplit(v).scheme == "https" and bool(urlsplit(v).hostname) for v in item["sources"]), "learning item sources")
+                if kind == "practice":
+                    require(nonempty(item["title"]) and nonempty(item["solution"]) and strings(item["completion_criteria"]), "practice content")
+                else:
+                    require(nonempty(item["answer"]), "empty answer")
+    return seen
+
 def validate(d):
     def require(ok, msg):
         if not ok:
@@ -30,7 +61,7 @@ def validate(d):
     def url(value):
         return isinstance(value, str) and urlsplit(value).scheme == "https" and bool(urlsplit(value).hostname)
     fields(d, ["schema_version","status","nodes","resources","routes","migrations"])
-    require(d["schema_version"] == "0.1.0" and d["status"] in {"fixture","candidate","reviewed"}, "version/status")
+    require(d["schema_version"] in {"0.1.0", "0.2.0"} and d["status"] in {"fixture","candidate","reviewed"}, "version/status")
     n = index(d["nodes"], "cs.")
     r = index(d["resources"], "res.")
     routes = index(d["routes"], "route.")
@@ -74,6 +105,10 @@ def validate(d):
         fields(x, ["id","title","node_refs"])
         refs(x["node_refs"],n)
     live = set(n)|set(r)|set(routes)
+    if d["schema_version"] == "0.2.0":
+        live |= validate_learning_items(n)
+        for old, new in d["migrations"].items():
+            require(new is None or old.split(".")[0] == new.split(".")[0], "cross-namespace migration")
     for old,new in d["migrations"].items():
         require(ID.fullmatch(old) and old not in live and (new is None or new in live), "invalid migration")
     return True
