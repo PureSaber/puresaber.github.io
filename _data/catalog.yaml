@@ -1184,6 +1184,7 @@ password-management:
 
 browsers:
 - name: Google Chrome
+  extension_host: Chrome
   platforms: [Windows, macOS, Linux]
   anchor: chrome
   mobile:
@@ -1194,6 +1195,7 @@ browsers:
   summary: Google 浏览器，内置网页开发和调试工具。
   type: 浏览器
 - name: Microsoft Edge
+  extension_host: Edge
   platforms: [Windows, macOS, Linux]
   anchor: edge
   mobile:
@@ -1204,6 +1206,7 @@ browsers:
   summary: Microsoft 浏览器。
   type: 浏览器
 - name: Mozilla Firefox
+  extension_host: Firefox
   platforms: [Windows, macOS, Linux]
   anchor: firefox
   mobile:
@@ -1531,7 +1534,29 @@ editor-extensions:
     url: https://marketplace.visualstudio.com/items?itemName=yzane.markdown-pdf
 
 # 插件生态分类：空目录保留配置，不在前端展示。
-browser-plugins: []
+browser-plugins:
+- name: 沉浸式翻译
+  alias: Immersive Translate
+  component_id: immersive-translate
+  icon: immersive-translate.png
+  url: https://immersivetranslate.com/
+  summary: 支持网页、PDF、电子书、图片和视频字幕的 AI 双语翻译。
+  type: 翻译工具
+  anchor: extension-immersive-translate
+  mobile:
+  - id: immersive-translate
+    name: 沉浸式翻译
+  integrations:
+  - host: Chrome
+    url: https://chromewebstore.google.com/detail/bpoadfkcbjbfhfodiogcnhhhpibjhbnh
+  - host: Edge
+    url: https://microsoftedge.microsoft.com/addons/detail/amkbmndfnliijdhojkpoglbnaaahippg
+  - host: Firefox
+    url: https://addons.mozilla.org/en-US/firefox/addon/immersive-translate/
+  - host: Safari
+    url: https://apps.apple.com/app/immersive-translate/id6447957425
+  - host: Tampermonkey
+    url: https://download.immersivetranslate.com/immersive-translate.user.js
 knowledge-plugins: []
 office-plugins: []
 design-plugins: []
