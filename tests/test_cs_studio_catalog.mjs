@@ -96,6 +96,22 @@ function check(catalog,studio,exists){
   ok(practiceById.get("practice.os.files.sync-replace").solution.includes("不注入断电"),"sync experiment scope");
   ok(nodes.get("cs.os.files").practice.some(p=>p.id==="practice.os.files.redo-crash"),"retain redo lab");
   ok(res.get("res.berkeley.cs61c.notes").audio_grade==="U","v017 audio U");
+  // V-022: reviewed process, scheduling and concurrency increment.
+  for(const [nodeId,req,practiceId,reviewId] of [
+    ["cs.os.process",[],"practice.os.process.state-trace","review.os.process.blocked"],
+    ["cs.os.scheduling",["cs.os.process"],"practice.os.scheduling.fcfs-rr","review.os.scheduling.metrics"],
+    ["cs.os.concurrency",["cs.os.process"],"practice.os.concurrency.interleavings","review.os.concurrency.lock-scope"]
+  ]){
+    const n=nodes.get(nodeId);
+    ok(JSON.stringify(n.required)===JSON.stringify(req),"v018 hard edge "+nodeId);
+    ok(n.practice.some(p=>p.id===practiceId)&&n.review.some(q=>q.id===reviewId),"v018 item ownership "+nodeId);
+    ok(labFiles[practiceId]==="lab-os-v018.js","v018 lab mapping "+practiceId);
+  }
+  ok(JSON.stringify(nodes.get("cs.os.process").next_refs)===JSON.stringify(["cs.os.scheduling","cs.os.concurrency"]),"process next navigation");
+  ok(nodes.get("cs.os.concurrency").suggested.includes("cs.os.address-space"),"concurrency recommended address space");
+  ok(practiceById.get("practice.os.concurrency.interleavings").solution.includes("不是随机概率分布"),"interleaving scope");
+  ok(practiceById.get("practice.os.scheduling.fcfs-rr").solution.includes("不是对所有负载的保证"),"scheduling scope");
+  ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.18 / V-022"),"v018 OSTEP evidence");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }

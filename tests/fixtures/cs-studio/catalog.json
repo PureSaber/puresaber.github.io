@@ -1711,6 +1711,182 @@
       "next_notes": [
         "CS61C 10.2；后续可学习组相联、写策略与缓存优化，当前不建立未入库链接。"
       ]
+    },
+    {
+      "id": "cs.os.process",
+      "title": "进程与状态转换",
+      "objectives": [
+        "区分程序文件、进程与 CPU 执行状态",
+        "识别就绪、运行、阻塞及其转换事件"
+      ],
+      "concepts": [
+        "进程",
+        "PCB",
+        "上下文切换",
+        "时间共享",
+        "进程状态"
+      ],
+      "required": [],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.ostep.v1-10",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.os.process.state-trace",
+          "title": "进程状态机：调度、I/O 与退出",
+          "prompt": "限定单进程状态模型，初态 ready；dispatch 表示调度运行，preempt 表示抢占，io 表示发出阻塞I/O，complete 表示I/O完成，exit 表示正常退出。ready 仅允许 dispatch，running 允许 preempt/io/exit，blocked 仅允许 complete，done 无后续；非法事件不改变状态。按顺序处理 dispatch,io,dispatch,complete,dispatch,preempt,dispatch,exit,dispatch。每步写出是否合法及新状态，并解释为什么第二次 dispatch 可能失败。",
+          "completion_criteria": [
+            "九个事件的状态与合法性正确",
+            "区分等待 CPU 与等待 I/O",
+            "解释退出后的事件处理"
+          ],
+          "solution": "依次 ok/running，ok/blocked，invalid/blocked，ok/ready，ok/running，ok/ready，ok/running，ok/done，invalid/done。I/O未完成时模型中不能调度该进程；I/O完成后先变为就绪，不必立即运行。done 是本实验终点，不代表真实内核的僵尸、回收等全部状态；不模拟信号或真实调度。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.os.process.blocked",
+          "prompt": "一个进程在等待磁盘 I/O 完成时，和另一个仅等待 CPU 的进程有什么状态区别？",
+          "answer": "前者在简化模型中阻塞，不具备运行条件；后者就绪，等待调度。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.os.scheduling",
+        "cs.os.concurrency"
+      ],
+      "next_notes": [
+        "OSTEP 4.1、4.4–4.5；后续可结合地址空间与进程API"
+      ]
+    },
+    {
+      "id": "cs.os.scheduling",
+      "title": "CPU 调度与响应时间",
+      "objectives": [
+        "根据同一负载画出 FCFS 与 RR 时间轴",
+        "计算响应时间、周转时间、等待时间并比较取舍"
+      ],
+      "concepts": [
+        "FCFS",
+        "RR",
+        "时间片",
+        "抢占",
+        "响应时间",
+        "周转时间"
+      ],
+      "required": [
+        "cs.os.process"
+      ],
+      "suggested": [
+        "cs.programming.control"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.ostep.v1-10",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.os.scheduling.fcfs-rr",
+          "title": "同一批任务的 FCFS 与 RR",
+          "prompt": "单核，A/B/C 均在 t=0 到达，初始队列 A,B,C，CPU需求分别4、2、3单位；无I/O、切换开销或新增任务。FCFS运行至完成；RR时间片2，未完成者放队尾，完成者移除。分别画执行区间并求每任务响应时间（首次运行−到达）、周转时间（完成−到达）、等待时间（周转−CPU需求），再比较两策略三项平均值。",
+          "completion_criteria": [
+            "两条执行时间轴正确",
+            "每任务三项指标及平均值正确",
+            "解释本负载下响应与周转之间的取舍"
+          ],
+          "solution": "FCFS: A[0,4),B[4,6),C[6,9)，响应0,4,6；周转4,6,9；等待0,4,6；均值10/3,19/3,10/3。RR: A[0,2),B[2,4),C[4,6),A[6,8),C[8,9)，响应0,2,4；周转8,4,9；等待4,2,6；均值2,7,4。此负载RR响应较短但平均周转较长；不是对所有负载的保证。只支持同时到达、正整数CPU需求、正时间片；非真实OS调度器。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.os.scheduling.metrics",
+          "prompt": "任务在 t=2 到达、t=5 首次运行、t=12 完成，响应时间和周转时间分别是多少？",
+          "answer": "3 和 10。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "OSTEP 7.2、7.3、7.6、7.7；后续学习 SJF/STCF、MLFQ 和真实调度"
+      ]
+    },
+    {
+      "id": "cs.os.concurrency",
+      "title": "线程、竞态与互斥锁",
+      "objectives": [
+        "区分线程私有执行状态与共享进程地址空间",
+        "枚举读改写交错并解释丢失更新",
+        "说明同一互斥锁保护临界区的作用及局限"
+      ],
+      "concepts": [
+        "线程",
+        "共享地址空间",
+        "读改写",
+        "竞态",
+        "临界区",
+        "互斥锁"
+      ],
+      "required": [
+        "cs.os.process"
+      ],
+      "suggested": [
+        "cs.os.address-space",
+        "cs.programming.control"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.ostep.v1-10",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.os.concurrency.interleavings",
+          "title": "两线程的六种读改写交错",
+          "prompt": "共享整数 x 初始10。A执行 R_A（读取x到自己的临时变量），W_A（写回临时值+2）；B执行 R_B、W_B（+3）。每线程内部读先于写，读写作为顺序一致模型的单步操作。枚举全部六种合法交错，记录每步共享x与最终结果。再假设同一互斥锁保护各线程完整的读写区间，列出允许的两种执行顺序及结果。",
+          "completion_criteria": [
+            "六种合法交错无遗漏且结果正确",
+            "解释哪些交错发生丢失更新",
+            "说明保护范围与结果的关系"
+          ],
+          "solution": "用 A/B 表示该线程下一步（首次读、第二次写）：AABB→10,12,12,15；ABAB→10,10,12,13；ABBA→10,10,13,12；BAAB→10,10,12,13；BABA→10,10,13,12；BBAA→10,13,13,15。最终12/13/15各两种；两种串行顺序均15。锁保护整个读改写区间时，本模型只允许两种串行的临界区顺序。不是随机概率分布、不是C/C++未同步数据竞争的语言语义，也不是实际锁实现或死锁证明。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf",
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.os.concurrency.lock-scope",
+          "prompt": "只在写回时加锁，而读取共享值在锁外，为什么仍可能丢失更新？",
+          "answer": "两线程可能在写入前都读到旧值，随后即使写入互斥也会覆盖另一线程的更新；应按共享状态协议保护完整读改写操作。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf",
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "OSTEP 26、28.1–28.2；后续学习条件变量、死锁与真实线程API"
+      ]
     }
   ],
   "resources": [
@@ -1960,7 +2136,7 @@
       "resolved_url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
       "observed_version": "v1.10 (2023-11)",
       "checked_at": "2026-11-29",
-      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。",
+      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.",
       "type": "book",
       "difficulty": "本科",
       "language": "英语",
@@ -2054,11 +2230,14 @@
     },
     {
       "id": "route.os.core",
-      "title": "操作系统：地址空间、分页与文件",
+      "title": "操作系统：进程、调度、内存、并发与文件",
       "node_refs": [
+        "cs.os.process",
+        "cs.os.scheduling",
         "cs.digital-logic.representation",
         "cs.os.address-space",
         "cs.os.paging",
+        "cs.os.concurrency",
         "cs.os.files"
       ]
     }
