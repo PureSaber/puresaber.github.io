@@ -1,0 +1,358 @@
+{
+  "schema_version": "0.2.0",
+  "status": "candidate",
+  "nodes": [
+    {
+      "id": "cs.digital-logic.gates",
+      "title": "逻辑门",
+      "objectives": [
+        "从真值表推导布尔表达式"
+      ],
+      "concepts": [
+        "真值表",
+        "布尔表达式",
+        "逻辑门"
+      ],
+      "required": [],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.mit.6004.2017",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [],
+      "review": [
+        {
+          "id": "review.digital-logic.gates",
+          "prompt": "NAND(1,1) 的输出？",
+          "answer": "0。",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/calendar/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.digital-logic.combinational"
+      ],
+      "next_notes": [
+        "下一步：组合电路。"
+      ]
+    },
+    {
+      "id": "cs.digital-logic.combinational",
+      "title": "组合电路",
+      "objectives": [
+        "设计无状态加法器与多路选择器"
+      ],
+      "concepts": [
+        "XOR",
+        "进位",
+        "全加器"
+      ],
+      "required": [
+        "cs.digital-logic.gates"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.mit.6004.2017",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.digital-logic.full-adder",
+          "title": "一位全加器",
+          "prompt": "先填写全部八组输入的 sum、carry，再用 Python 验证。",
+          "completion_criteria": [
+            "8 组输入通过",
+            "解释为何 XOR 不能单独产生进位"
+          ],
+          "solution": "打开 v0.7 原创脚本，普通 Python 模式运行。sum + 2 × carry = a + b + c。",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/calendar/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.digital-logic.adder",
+          "prompt": "三个输入均为1，sum 和 carry 分别是多少？",
+          "answer": "1 和 1。",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/calendar/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.digital-logic.sequential"
+      ],
+      "next_notes": [
+        "后续可学习 CPU 组合数据通路。"
+      ]
+    },
+    {
+      "id": "cs.digital-logic.sequential",
+      "title": "时序逻辑与寄存器",
+      "objectives": [
+        "区分组合输出与寄存状态",
+        "预测理想 D 触发器的输出"
+      ],
+      "concepts": [
+        "D 触发器",
+        "上升沿",
+        "寄存状态"
+      ],
+      "required": [
+        "cs.digital-logic.combinational"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.mit.6004.2017",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.digital-logic.dff-edge",
+          "title": "D 触发器边沿",
+          "prompt": "先画 CLK/D/Q，预测 v0.8 的第一条轨迹，再实现并验证；事件序列 (0,1),(1,1),(1,0),(0,0),(1,0),(0,1),(1,1)。",
+          "completion_criteria": [
+            "4 条轨迹通过",
+            "解释持续高电平不是新上升沿"
+          ],
+          "solution": "第一条 Q 轨迹为 0,1,1,1,0,0,1。运行 v0.8 原创脚本 DFF 段；理想模型不模拟 clk-to-Q 延迟。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/register/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.digital-logic.dff-edge",
+          "prompt": "CLK 持续为 1 时 D 改变，理想 Q 是否立即改变？",
+          "answer": "否。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/register/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.digital-logic.timing",
+        "cs.digital-logic.fsm"
+      ],
+      "next_notes": [
+        "可并行学习时序约束与有限状态机。"
+      ]
+    },
+    {
+      "id": "cs.digital-logic.timing",
+      "title": "建立与保持时间",
+      "objectives": [
+        "解释传播延迟及建立保持约束",
+        "计算两类 slack"
+      ],
+      "concepts": [
+        "关键路径",
+        "setup",
+        "hold"
+      ],
+      "required": [
+        "cs.digital-logic.sequential"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.mit.6004.2017",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.digital-logic.setup-hold",
+          "title": "计算 setup / hold slack",
+          "prompt": "整数 ps，零偏斜、单路径。周期 7000，最大 clk-to-Q 1000，最大路径 4000，setup 1000；最小 clk-to-Q 200，最小路径 100，hold 500。计算两类 slack。",
+          "completion_criteria": [
+            "五组脚本测试通过",
+            "解释增加周期为何不能修复同沿 hold"
+          ],
+          "solution": "setup=1000ps，hold=-200ps。运行 v0.8 脚本 timing 段；零 slack 在简化模型中视为满足。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/timing-synchronous-system/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.digital-logic.hold",
+          "prompt": "将上述周期延长到 9000ps，hold slack 改变吗？",
+          "answer": "不变，仍为 -200ps。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/timing-synchronous-system/"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续：时序 CPU；本练习非真实 STA。"
+      ]
+    },
+    {
+      "id": "cs.digital-logic.fsm",
+      "title": "有限状态机",
+      "objectives": [
+        "从状态表实现有限状态机",
+        "解释同步复位与非法编码恢复策略"
+      ],
+      "concepts": [
+        "状态表",
+        "状态保持",
+        "同步复位"
+      ],
+      "required": [
+        "cs.digital-logic.sequential"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.mit.6004.2017",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.digital-logic.mod3",
+          "title": "模 3 计数器",
+          "prompt": "先绘制合法状态 0–2、enable/reset 各为 0/1 的状态表。",
+          "completion_criteria": [
+            "12 组合法输入通过",
+            "解释复位优先与状态保持"
+          ],
+          "solution": "普通 Python 运行 v0.7 FSM 段；复位优先，未使能保持，已使能递增并模3。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/fsm/"
+          ]
+        },
+        {
+          "id": "practice.digital-logic.mod3-recovery",
+          "title": "非法状态恢复",
+          "prompt": "两位编码中，约定 11 下一时钟沿无条件回到 00。预测复位与使能四种组合，再验证所有 16 个转移。",
+          "completion_criteria": [
+            "16 个转移和 1 条恢复后轨迹通过",
+            "区分本练习选定策略与 FSM 一般性质"
+          ],
+          "solution": "运行 v0.8 FSM recovery 段；状态3或reset时返回0，其他合法状态保持原有逻辑。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/fsm/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.digital-logic.mod3-recovery",
+          "prompt": "状态11，enable=0 且 reset=0，下一状态是什么？",
+          "answer": "按本练习约定为00。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/fsm/"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续：时序 CPU 控制器；未做真实 HDL 验证。"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": "res.mit.6004.2017",
+      "title": "MIT 6.004 Computation Structures",
+      "authors": [
+        "Chris Terman"
+      ],
+      "institution": "MIT",
+      "requested_url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/calendar/",
+      "resolved_url": null,
+      "observed_version": null,
+      "checked_at": "2026-11-25",
+      "evidence": "R-004/V-004：日历单元2、4、5、6；校内实验未收录。",
+      "type": "course_container",
+      "difficulty": "本科",
+      "language": "英语",
+      "fee": "公开材料免费阅读",
+      "duration_minutes": null,
+      "recommendation": "按节点阅读对应章节，配合原创练习。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.berkeley.cs61c.notes",
+      "title": "CS61C Course Notes",
+      "authors": [
+        "John Wawrzynek",
+        "Lisa Yan（部分章节编辑）"
+      ],
+      "institution": "UC Berkeley",
+      "requested_url": "https://notes.cs61c.org/",
+      "resolved_url": null,
+      "observed_version": null,
+      "checked_at": "2026-11-29",
+      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。",
+      "type": "course_container",
+      "difficulty": "本科",
+      "language": "英语",
+      "fee": "公开材料免费阅读",
+      "duration_minutes": null,
+      "recommendation": "按节点阅读对应章节，配合原创练习。",
+      "scenes": [
+        "focused_reading",
+        "screen_required",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    }
+  ],
+  "routes": [
+    {
+      "id": "route.digital-logic.core",
+      "title": "数字逻辑：组合到时序",
+      "node_refs": [
+        "cs.digital-logic.gates",
+        "cs.digital-logic.combinational",
+        "cs.digital-logic.sequential",
+        "cs.digital-logic.timing",
+        "cs.digital-logic.fsm"
+      ]
+    }
+  ],
+  "migrations": {}
+}
