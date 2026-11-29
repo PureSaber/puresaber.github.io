@@ -12,7 +12,7 @@ const button=(label,fn,id)=>{const x=el("button",label);x.type="button";if(id)x.
 const safeURL=u=>{const v=new URL(u);if(v.protocol!=="https:"||v.username||v.password)throw Error("Invalid resource URL");return v.href;};
 const resourceLink=r=>link(r.title,safeURL(r.resolved_url||r.requested_url));
 const nodeHref=id=>"#node-"+id;
-const labFiles={"practice.digital-logic.full-adder":"lab-digital-v07.py","practice.digital-logic.mod3":"lab-digital-v07.py","practice.digital-logic.dff-edge":"lab-digital-v08.py","practice.digital-logic.setup-hold":"lab-digital-v08.py","practice.digital-logic.mod3-recovery":"lab-digital-v08.py"};
+const labFiles={"practice.digital-logic.full-adder":"lab-digital-v07.py","practice.digital-logic.mod3":"lab-digital-v07.py","practice.digital-logic.dff-edge":"lab-digital-v08.py","practice.digital-logic.setup-hold":"lab-digital-v08.py","practice.digital-logic.mod3-recovery":"lab-digital-v08.py","practice.net.udp.intro":"lab-network-v02.py","practice.net.http.intro":"lab-network-v02.py","practice.net.link.intro":"lab-network-v02.py","practice.net.dns.cache":"lab-network-v03.py","practice.net.ethernet.learning":"lab-network-v03.py","practice.net.congestion.window":"lab-network-v03.py"};
 async function boot(){
   const response=await fetch("./catalog.json");
   if(!response.ok)throw Error("Catalog request failed");
@@ -46,6 +46,8 @@ async function boot(){
       }
       for(const note of node.next_notes)x.append(el("p",note,"muted"));
       if(node.resource_refs.length){x.append(el("p","学习资料"),list(node.resource_refs.map(ref=>{const span=el("span",ref.role==="primary"?"主线 · ":"辅助 · ");span.append(resourceLink(resources.get(ref.resource_id)));return span;})));}
+      const chapterURLs=[...new Set([...node.practice,...node.review].flatMap(item=>item.sources))];
+      if(chapterURLs.length)x.append(el("p","章节与规范"),list(chapterURLs.map(u=>{const v=new URL(safeURL(u));return link(v.hostname+v.pathname.replace(/\/$/,""),v.href);})));
       const missing=node.required.filter(id=>state.nodes[id]?.status!=="completed");
       if(missing.length)x.append(el("p","尚未完成的硬先修："+missing.map(id=>nodes.get(id).title).join("、"),"muted"));
       const status=el("select");status.id="status-"+node.id;status.setAttribute("aria-label",node.title+"学习状态");
@@ -78,6 +80,8 @@ async function boot(){
       const x=card(r.title);x.append(el("p",[labels[r.type],r.language,r.difficulty,r.fee].filter(Boolean).join(" · "),"muted"),el("p",r.recommendation||""));
       x.append(el("p",r.scenes.map(s=>labels[s]).join(" · "),"muted"));
       if(r.audio_grade==="B")x.append(el("p","部分需要画面","muted"));
+      if(r.authors?.length||r.institution)x.append(el("p",[...(r.authors||[]),r.institution].filter(Boolean).join(" · "),"muted"));
+      if(r.observed_version||r.duration_minutes)x.append(el("p",[r.observed_version,r.duration_minutes?`${r.duration_minutes} 分钟`:null].filter(Boolean).join(" · "),"muted"));
       x.append(resourceLink(r));const related=catalog.nodes.filter(n=>n.resource_refs.some(ref=>ref.resource_id===r.id));x.append(list(related.map(n=>nodeLink(n.id))));$("resources").append(x);
     }
   }

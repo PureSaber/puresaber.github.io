@@ -283,6 +283,475 @@
       "next_notes": [
         "后续：时序 CPU 控制器；未做真实 HDL 验证。"
       ]
+    },
+    {
+      "id": "cs.net.layering",
+      "title": "网络分层与封装",
+      "objectives": [
+        "解释封装、分用与数据报"
+      ],
+      "concepts": [
+        "封装",
+        "分用",
+        "数据报"
+      ],
+      "required": [],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.stanford.cs144.2026fall",
+          "role": "primary"
+        }
+      ],
+      "practice": [],
+      "review": [],
+      "next_refs": [],
+      "next_notes": [
+        "CS144 week2 Mon（目录定位）",
+        "画应用到链路的封装关系。"
+      ]
+    },
+    {
+      "id": "cs.net.reliability",
+      "title": "可靠传输",
+      "objectives": [
+        "解释丢包、确认与重传"
+      ],
+      "concepts": [
+        "丢包",
+        "确认",
+        "重传"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.stanford.cs144.2026fall",
+          "role": "primary"
+        }
+      ],
+      "practice": [],
+      "review": [],
+      "next_refs": [],
+      "next_notes": [
+        "CS144 week2 Wed（目录定位）",
+        "模拟一次丢包后超时重传。"
+      ]
+    },
+    {
+      "id": "cs.net.tcp",
+      "title": "TCP 字节流",
+      "objectives": [
+        "解释字节流、序号及确认"
+      ],
+      "concepts": [
+        "字节流",
+        "序号",
+        "累计确认"
+      ],
+      "required": [
+        "cs.net.reliability"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.stanford.cs144.2026fall",
+          "role": "primary"
+        }
+      ],
+      "practice": [],
+      "review": [],
+      "next_refs": [],
+      "next_notes": [
+        "CS144 week3–4（目录定位）",
+        "画丢失字节段后的累计确认。"
+      ]
+    },
+    {
+      "id": "cs.net.congestion",
+      "title": "拥塞控制与流量控制",
+      "objectives": [
+        "区分拥塞控制与接收端流控"
+      ],
+      "concepts": [
+        "拥塞窗口",
+        "接收窗口",
+        "瓶颈队列"
+      ],
+      "required": [
+        "cs.net.tcp"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.stanford.cs144.2026fall",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.ietf.rfc5681",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.congestion.window",
+          "title": "TCP 新数据发送预算",
+          "prompt": "给定 cwnd、rwnd 和未确认在途字节，预测两种限制互换、零接收窗口、在途超限。计算普通发送的新数据预算。",
+          "completion_criteria": [
+            "较小窗口决定上限",
+            "减去在途字节",
+            "结果不小于0",
+            "区分流控与拥塞控制"
+          ],
+          "solution": "运行 下方原创 Python 脚本 budget 段，5 个检查。非负整数、连续字节空间、待发数据充足、忽略探测、恢复、重传、序号回绕及 ACK 调度；不是完整 TCP 拥塞算法。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc5681/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.congestion.window",
+          "prompt": "cwnd=8000、rwnd=3000、flight=1000 字节，普通新数据还可发送多少？",
+          "answer": "2000 字节；接收窗口在此为瓶颈。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc5681/"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "CS144 week5（目录定位）",
+        "区分瓶颈队列积累与接收端流控。"
+      ]
+    },
+    {
+      "id": "cs.net.forwarding",
+      "title": "分组转发",
+      "objectives": [
+        "解释分组交换与转发"
+      ],
+      "concepts": [
+        "转发表",
+        "最长前缀匹配"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.stanford.cs144.2026fall",
+          "role": "primary"
+        }
+      ],
+      "practice": [],
+      "review": [],
+      "next_refs": [],
+      "next_notes": [
+        "CS144 week4 Wed（目录定位）",
+        "给定前缀表选择最长匹配。"
+      ]
+    },
+    {
+      "id": "cs.net.udp",
+      "title": "UDP 数据报",
+      "objectives": [
+        "区分数据报与字节流",
+        "解释端口分用和 UDP 不保证可靠交付"
+      ],
+      "concepts": [
+        "源/目的端口",
+        "数据报边界",
+        "长度与校验和",
+        "无内建重传保证"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.ietf.rfc768",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.udp.intro",
+          "title": "UDP 本地端口与数据报边界",
+          "prompt": "在 127.0.0.1 绑定两个随机端口，预测 ab、xyz、空数据报各由谁收到。用 Python UDP socket 验证，并解释本地成功不等于网络可靠交付。",
+          "completion_criteria": [
+            "三次接收均保留发送数据报及源端口",
+            "解释零长度 UDP 数据报不是 TCP EOF",
+            "说明未模拟丢包、重复和乱序"
+          ],
+          "solution": "运行下方原创 Python 脚本 的 UDP 段；普通 Python，预期 UDP: 3 datagrams PASS。仅回环，2 秒超时，接收缓冲区足够容纳本例。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc768/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.udp.intro",
+          "prompt": "UDP 连续三次发送且本地全部收到，能否推出 UDP 保证可靠交付？",
+          "answer": "不能。回环试验只观察此次收发；UDP 本身不保证交付或去重。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc768/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.net.reliability"
+      ],
+      "next_notes": [
+        "套接字实践需基础编程；概念学习不要求先修 TCP。",
+        "实践建议先掌握基础编程和 socket 概念。"
+      ]
+    },
+    {
+      "id": "cs.net.http",
+      "title": "应用层 HTTP/1.1 消息",
+      "objectives": [
+        "区分传输字节流与应用层消息",
+        "依据已知合法长度识别响应体是否完整"
+      ],
+      "concepts": [
+        "请求与响应",
+        "起始行与首部",
+        "Content-Length",
+        "字节数而非字符数",
+        "消息边界"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [
+        "cs.net.tcp"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.ietf.rfc9112",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.http.intro",
+          "title": "已知长度的 HTTP 响应体分帧",
+          "prompt": "假定普通 200 响应已解析合法 Content-Length，预测分块到达、UTF-8 中文、空响应体和提前 EOF 的结果。实现字节切分模型，保留未消费字节。",
+          "completion_criteria": [
+            "处理分块和恰好收满",
+            "按字节计数而非字符",
+            "提前 EOF 报错",
+            "保留未消费字节但不自动当成另一响应"
+          ],
+          "solution": "运行 下方原创 Python 脚本 的 body 段；预期 HTTP framing: 5 cases PASS。假定 n 是已验证非负整数，输入为有限字节块，不解析首部、chunked、HEAD、CONNECT 或真实 socket，不是生产 HTTP 解析器。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc9112/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.http.intro",
+          "prompt": "合法 Content-Length=3 的普通响应仅收到2个字节就 EOF，是否完整？",
+          "answer": "不完整；有效长度是字节数，不能把 EOF 当成成功。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc9112/"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续扩展 DNS、HTTP 语义、TLS；这里只研究 HTTP/1.1 的普通有长度响应体。"
+      ]
+    },
+    {
+      "id": "cs.net.link",
+      "title": "数据链路层与 IPv4 ARP",
+      "objectives": [
+        "区分网络层目的地址和当前链路下一跳",
+        "理解 ARP 查询及地址缓存的作用"
+      ],
+      "concepts": [
+        "以太网链路",
+        "MAC 地址",
+        "同子网与默认网关",
+        "ARP 请求/应答",
+        "邻居缓存"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [
+        "cs.net.forwarding"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.ietf.rfc826",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.link.intro",
+          "title": "下一跳地址解析模型",
+          "prompt": "单接口 IPv4 主机连接 192.0.2.0/24，默认网关 192.0.2.1。预测同网段、异网段、缓存未命中时应查询哪个 IP。实现 next_hop 和 resolve。 仅普通 IPv4 单播，排除广播、组播及本机地址。",
+          "completion_criteria": [
+            "同网段解析目的主机",
+            "异网段解析默认网关",
+            "缓存未命中返回待解析状态",
+            "明确没有发送 ARP 帧"
+          ],
+          "solution": "运行 下方原创 Python 脚本 的 next_hop/resolve 段；预期 ARP next-hop model: 4 cases PASS。仅一个直连网段及默认路由的 IPv4 教学模型，None 表示未命中；不模拟 ARP 报文、缓存时效、代理 ARP 或实际网卡。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc826/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.link.intro",
+          "prompt": "远端 IPv4 目的地址不在直连子网时，当前链路通常解析谁的 MAC？",
+          "answer": "路由选定的下一跳（本例默认网关），而不是远端主机。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc826/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.net.forwarding"
+      ],
+      "next_notes": [
+        "后续补 Ethernet 帧格式、交换机学习、IPv6 NDP；不将 ARP 泛化至 IPv6。"
+      ]
+    },
+    {
+      "id": "cs.net.dns",
+      "title": "DNS 名称解析与缓存",
+      "objectives": [
+        "区分递归查询与非递归查询及转介",
+        "解释资源记录、正缓存与 TTL"
+      ],
+      "concepts": [
+        "层次命名",
+        "递归解析器",
+        "权威服务器",
+        "A/AAAA",
+        "TTL"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [
+        "cs.net.udp",
+        "cs.net.tcp"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.ietf.rfc1034",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.dns.cache",
+          "title": "DNS 正缓存的 TTL",
+          "prompt": "在时间10保存一个 TTL=5 的 A 记录；预测时间10、14、15的查询，以及不同记录类型和零 TTL 的结果。实现正缓存。",
+          "completion_criteria": [
+            "命中返回值和剩余 TTL",
+            "到期时未命中",
+            "不同类型分离",
+            "TTL=0 不留缓存"
+          ],
+          "solution": "运行 下方原创 Python 脚本 Cache 段，6 个检查。输入限定规范化域名、IN 类型键、非负整数 TTL、单调时间；正记录简化模型，不发送 DNS 报文，不模拟递归查询链、RRset、负缓存、DNSSEC 或 stale serving。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc1034/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.dns.ttl",
+          "prompt": "缓存记录在 t=10 存入且 TTL=5，普通未过期缓存能否在 t=15 返回它？",
+          "answer": "不能，t=15 已到期；特殊 serve-stale 机制不在本例。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc1034/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.net.http"
+      ],
+      "next_notes": [
+        "DNS 概念可以与 HTTP 并行；传输层知识为协议实践建议先修。"
+      ]
+    },
+    {
+      "id": "cs.net.ethernet",
+      "title": "以太网帧与交换机学习",
+      "objectives": [
+        "识别普通 Ethernet II 帧的 MAC、EtherType 和 FCS",
+        "根据源 MAC 学习表预测单播转发或泛洪"
+      ],
+      "concepts": [
+        "目的/源 MAC",
+        "EtherType",
+        "FCS",
+        "源地址学习",
+        "未知单播泛洪",
+        "同端口过滤"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [
+        "cs.net.link"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.dordal.networks.2.0.11",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.ethernet.learning",
+          "title": "三端口学习交换机",
+          "prompt": "先预测 A 从端口1发给未知B，B从端口2回复A，C从端口2发给B，A移动至端口3，再观察B回包；实现抽象交换表。",
+          "completion_criteria": [
+            "未知单播排除入端口泛洪",
+            "学习来源而非目的",
+            "已知单播定向",
+            "同端口过滤",
+            "源迁移后更新"
+          ],
+          "solution": "运行 下方原创 Python 脚本 Switch 段，6 个检查。A/B/C 代表合法单播 MAC，单交换机、无环、单广播域、端口有效；无 VLAN、老化、STP、广播组播或真实帧发送。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ethernet1.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.ethernet.learning",
+          "prompt": "交换机收到未知目的 MAC 的单播帧，从哪个地址学习端口？",
+          "answer": "根据源 MAC 及入端口学习；未知目的单播向其他端口泛洪。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ethernet1.html"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.net.link"
+      ],
+      "next_notes": [
+        "Ethernet II 帧字段先阅读 §2.1.1；交换机练习不验证真实帧编码或 CRC。"
+      ]
     }
   ],
   "resources": [
@@ -324,7 +793,7 @@
       "resolved_url": null,
       "observed_version": null,
       "checked_at": "2026-11-29",
-      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。",
+      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。 R-006 v0.2 / V-014：直接映射缓存 §2/3.1/4、R-type §1/2；https://notes.cs61c.org/content/caches-ii/direct-mapped/ 与 https://notes.cs61c.org/content/rv-isa-formats-i/r-type/（计组节点尚未接入）。",
       "type": "course_container",
       "difficulty": "本科",
       "language": "英语",
@@ -335,6 +804,186 @@
         "focused_reading",
         "screen_required",
         "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.stanford.cs144.2026fall",
+      "title": "Introduction to Computer Networking (CS144)",
+      "authors": [
+        "Keith Winstein"
+      ],
+      "institution": "Stanford",
+      "requested_url": "https://cs144.github.io/",
+      "resolved_url": null,
+      "observed_version": "2026 Fall",
+      "checked_at": "2026-11-25",
+      "evidence": "R-004 v0.3（目录级候选）：week2–7、checkpoint0–7；具体章节和实验环境尚未核实。",
+      "type": "course_container",
+      "difficulty": "本科",
+      "language": "英语",
+      "fee": "公开目录免费；实验访问未知",
+      "duration_minutes": null,
+      "recommendation": "按路线阅读相应单元。",
+      "scenes": [
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc768",
+      "title": "User Datagram Protocol",
+      "authors": [
+        "J. Postel"
+      ],
+      "institution": "ISI",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc768",
+      "resolved_url": "https://www.rfc-editor.org/info/rfc768/",
+      "observed_version": "RFC 768 (1980-08); updated by RFC 9868",
+      "checked_at": "2026-11-29",
+      "evidence": "Introduction, Format, Fields, User Interface：无交付/去重保证，8 字节头部及接收端口；RFC Editor 标注 RFC 9868 更新，未全面分析扩展。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "按证据指定小节精读；协议原始规范，不要求初学者通读。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc9112",
+      "title": "HTTP/1.1",
+      "authors": [
+        "R. Fielding",
+        "M. Nottingham",
+        "J. Reschke"
+      ],
+      "institution": "IETF",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc9112",
+      "resolved_url": "https://www.rfc-editor.org/info/rfc9112/",
+      "observed_version": "RFC 9112 (2022-06); updated by RFC 9931",
+      "checked_at": "2026-11-29",
+      "evidence": "§2.2, §6.2–6.3：根据首部决定消息体长度；合法长度未收满为不完整；其他 framing 优先规则另论。RFC Editor 标注 RFC 9931 更新，未全面分析更新。 三位署名为编辑（Eds.）；另精读 §8、§9.2。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "按证据指定小节精读；协议原始规范，不要求初学者通读。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc826",
+      "title": "An Ethernet Address Resolution Protocol",
+      "authors": [
+        "David C. Plummer"
+      ],
+      "institution": null,
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc826",
+      "resolved_url": "https://www.rfc-editor.org/info/rfc826/",
+      "observed_version": "RFC 826 (1982-11); updated by RFC 5227 and RFC 5494",
+      "checked_at": "2026-11-29",
+      "evidence": "Abstract, Packet Generation：路由先决定下一跳协议地址，再解析该链路硬件地址；更新文档列于 RFC Editor，未全面分析。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "按证据指定小节精读；协议原始规范，不要求初学者通读。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc1034",
+      "title": "Domain Names — Concepts and Facilities",
+      "authors": [
+        "P. Mockapetris"
+      ],
+      "institution": "ISI",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc1034",
+      "resolved_url": "https://www.rfc-editor.org/info/rfc1034/",
+      "observed_version": "RFC 1034 / STD 13 (1987-11); multiple updates including RFC 2308, 8767, 9471",
+      "checked_at": "2026-11-29",
+      "evidence": "§3.6 RR 格式/TTL，§4.3.1 递归与非递归请求/转介，官方正文与更新清单可读；不把旧文档等同全部现代 DNS 规范。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "精选概念小节，主线精读而非通读整个标准。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.dordal.networks.2.0.11",
+      "title": "An Introduction to Computer Networks",
+      "authors": [
+        "Peter L. Dordal"
+      ],
+      "institution": "Loyola University Chicago",
+      "requested_url": "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/index.html",
+      "resolved_url": "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/index.html",
+      "observed_version": "desktop edition 2.0.11",
+      "checked_at": "2026-11-29",
+      "evidence": "目录显示作者与版本；Chapter 2 Ethernet Basics 正文：https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ethernet1.html，§2.1.1 普通 Ethernet II 字段，§2.4.1 源学习、未知目的泛洪及同端口过滤。仅采用这些小节，不采用历史速率描述作现况。",
+      "type": "book",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "用于以太网与交换机教学主线；保留整书唯一 ID，按章节定位而非重复建资源。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc5681",
+      "title": "TCP Congestion Control",
+      "authors": [
+        "M. Allman",
+        "V. Paxson",
+        "E. Blanton"
+      ],
+      "institution": "ICSI / Purdue University",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc5681",
+      "resolved_url": "https://www.rfc-editor.org/info/rfc5681/",
+      "observed_version": "RFC 5681 (2009-09); updated by RFC 9438",
+      "checked_at": "2026-11-29",
+      "evidence": "§2 与 §3.1 区分 cwnd、rwnd 并取较小限制，官方正文列 RFC 9438 更新；不把初始窗口或 Reno 当现代全部实现。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "拥塞控制节点补充精读；本轮仅窗口预算模型。",
+      "scenes": [
+        "focused_reading"
       ],
       "audio_grade": "U",
       "audio_evidence": null,
@@ -351,6 +1000,22 @@
         "cs.digital-logic.sequential",
         "cs.digital-logic.timing",
         "cs.digital-logic.fsm"
+      ]
+    },
+    {
+      "id": "route.net.core",
+      "title": "计算机网络：分层、传输与链路",
+      "node_refs": [
+        "cs.net.layering",
+        "cs.net.reliability",
+        "cs.net.tcp",
+        "cs.net.congestion",
+        "cs.net.forwarding",
+        "cs.net.udp",
+        "cs.net.dns",
+        "cs.net.http",
+        "cs.net.link",
+        "cs.net.ethernet"
       ]
     }
   ],
