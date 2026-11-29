@@ -25,7 +25,22 @@
           "role": "supplementary"
         }
       ],
-      "practice": [],
+      "practice": [
+        {
+          "id": "practice.digital-logic.nand-xor",
+          "title": "仅用 NAND 构造 XOR",
+          "prompt": "先写四行 XOR 真值表，再只用 NAND 构造并逐行检验。",
+          "completion_criteria": [
+            "四种输入均匹配 XOR",
+            "指出中间 NAND 输出及其复用",
+            "解释这是理想逻辑模型，不包含延迟"
+          ],
+          "solution": "n=NAND(a,b)，输出 NAND(NAND(a,n),NAND(b,n))；运行 lab 的 gates 段。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-combinational-logic/"
+          ]
+        }
+      ],
       "review": [
         {
           "id": "review.digital-logic.gates",
@@ -301,10 +316,39 @@
         {
           "resource_id": "res.stanford.cs144.2026fall",
           "role": "primary"
+        },
+        {
+          "resource_id": "res.dordal.networks.2.0.11",
+          "role": "supplementary"
         }
       ],
-      "practice": [],
-      "review": [],
+      "practice": [
+        {
+          "id": "practice.net.layering.tags",
+          "title": "封装与逆序解封装",
+          "prompt": "使用虚构的单字节标记 1、2、3 代表传输、网络、链路层。将 [65] 逐层封装，再逆序移除，尝试按错误层解封装。",
+          "completion_criteria": [
+            "帧为 [3,2,1,65]",
+            "逆序恢复 [65]",
+            "空负载与二进制字节仍可往返",
+            "拒绝错误标记"
+          ],
+          "solution": "每层前置标记，接收端逆序校验和移除；运行 layering 段。标记不是实际协议字段。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/intro.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.layering.tags",
+          "prompt": "封装顺序是传输→网络→链路，接收端先处理哪一层？",
+          "answer": "先处理链路层，然后网络层、传输层，最后交付应用。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/intro.html"
+          ]
+        }
+      ],
       "next_refs": [],
       "next_notes": [
         "CS144 week2 Mon（目录定位）",
@@ -330,10 +374,38 @@
         {
           "resource_id": "res.stanford.cs144.2026fall",
           "role": "primary"
+        },
+        {
+          "resource_id": "res.dordal.networks.2.0.11",
+          "role": "supplementary"
         }
       ],
-      "practice": [],
-      "review": [],
+      "practice": [
+        {
+          "id": "practice.net.reliability.stopwait",
+          "title": "停等协议的丢包与丢 ACK",
+          "prompt": "发送编号0、1的两个包，每次只允许一个未确认包；分别预测无故障、首个数据包丢失、首个 ACK 丢失时的发送次数和接收记录。",
+          "completion_criteria": [
+            "无故障2次、两类单次故障各3次",
+            "应用只交付0、1各一次",
+            "解释超时不证明丢包"
+          ],
+          "solution": "接收端用期望编号抑制重复，重复数据仍返回该编号确认；运行 reliability 段。每次只模拟有限的单次故障，不包含真实计时或永久丢包。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/html/slidingwindows.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.reliability.stopwait",
+          "prompt": "数据0已收到但 ACK0 丢失，发送方超时重传0。应用是否应再次交付数据0？",
+          "answer": "不应；接收方识别重复编号并再次确认，避免重复交付。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/html/slidingwindows.html"
+          ]
+        }
+      ],
       "next_refs": [],
       "next_notes": [
         "CS144 week2 Wed（目录定位）",
@@ -361,8 +433,32 @@
           "role": "primary"
         }
       ],
-      "practice": [],
-      "review": [],
+      "practice": [
+        {
+          "id": "practice.net.tcp.cumulative-ack",
+          "title": "乱序字节与累计 ACK",
+          "prompt": "期望字节编号100，先收到103–104的 DE，再收到100–102的 ABC，再重复收到101–102的 BC。逐步预测 ACK 和连续交付内容。",
+          "completion_criteria": [
+            "ACK 依次100、105、105",
+            "连续交付 ABCDE 且不重复",
+            "补充缺口107先到、105–106后到的结果"
+          ],
+          "solution": "ACK 是下一期望连续字节编号；后两步 ACK 105、108，最终 ABCDEFGH。运行 tcp 段；已建立连接、ASCII单字节输入，不模拟窗口、回绕或冲突重叠。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9293.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.tcp.cumulative-ack",
+          "prompt": "期望字节100，先收到103–104，再收到100–102；累计 ACK 分别是多少？",
+          "answer": "100、105；累计确认不能越过尚未填补的缺口。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9293.html"
+          ]
+        }
+      ],
       "next_refs": [],
       "next_notes": [
         "CS144 week3–4（目录定位）",
@@ -445,10 +541,38 @@
         {
           "resource_id": "res.stanford.cs144.2026fall",
           "role": "primary"
+        },
+        {
+          "resource_id": "res.dordal.networks.2.0.11",
+          "role": "supplementary"
         }
       ],
-      "practice": [],
-      "review": [],
+      "practice": [
+        {
+          "id": "practice.net.forwarding.longest-prefix",
+          "title": "最长前缀匹配",
+          "prompt": "表为 0.0.0.0/0→D，192.0.2.0/24→A，192.0.2.128/25→B，192.0.2.130/32→C。预测 .127、.128、.130、.255 和 198.51.100.1 的下一跳，再删除默认路由。",
+          "completion_criteria": [
+            "分别 A、B、C、B、D",
+            "删除默认后外部地址无匹配",
+            "解释前缀长度优先而非表顺序"
+          ],
+          "solution": "逐条判断地址前缀匹配，选择最大前缀长度；运行 forwarding 段。固定合法IPv4地址，不模拟路由协议、等价多路径、广播发送或真实转发。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.forwarding.longest-prefix",
+          "prompt": "同时匹配 /24、/25、/32 三条路由，选择哪条？",
+          "answer": "/32，最长匹配前缀最具体；不由表中先后顺序决定。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html"
+          ]
+        }
+      ],
       "next_refs": [],
       "next_notes": [
         "CS144 week4 Wed（目录定位）",
@@ -793,7 +917,7 @@
       "resolved_url": null,
       "observed_version": null,
       "checked_at": "2026-11-29",
-      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。 R-006 v0.2 / V-014：直接映射缓存 §2/3.1/4、R-type §1/2；https://notes.cs61c.org/content/caches-ii/direct-mapped/ 与 https://notes.cs61c.org/content/rv-isa-formats-i/r-type/（计组节点尚未接入）。",
+      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。 R-006 v0.2 / V-014：直接映射缓存 §2/3.1/4、R-type §1/2；https://notes.cs61c.org/content/caches-ii/direct-mapped/ 与 https://notes.cs61c.org/content/rv-isa-formats-i/r-type/（计组节点尚未接入）。 R-008 v0.12 / V-016：Logic Gates §1–2，https://notes.cs61c.org/content/sds-combinational-logic/。",
       "type": "course_container",
       "difficulty": "本科",
       "language": "英语",
@@ -947,7 +1071,7 @@
       "resolved_url": "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/index.html",
       "observed_version": "desktop edition 2.0.11",
       "checked_at": "2026-11-29",
-      "evidence": "目录显示作者与版本；Chapter 2 Ethernet Basics 正文：https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ethernet1.html，§2.1.1 普通 Ethernet II 字段，§2.4.1 源学习、未知目的泛洪及同端口过滤。仅采用这些小节，不采用历史速率描述作现况。",
+      "evidence": "目录显示作者与版本；Chapter 2 Ethernet Basics 正文：https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ethernet1.html，§2.1.1 普通 Ethernet II 字段，§2.4.1 源学习、未知目的泛洪及同端口过滤。仅采用这些小节，不采用历史速率描述作现况。 R-008 v0.12 / V-016：§1.1、1.3 https://intronetworks.cs.luc.edu/current2/ComputerNetworks/intro.html；§8.1、8.1.1 https://intronetworks.cs.luc.edu/current2/html/slidingwindows.html；§9.5、9.5.1 https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html。",
       "type": "book",
       "difficulty": "进阶",
       "language": "英语",

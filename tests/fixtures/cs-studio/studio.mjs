@@ -12,7 +12,7 @@ const button=(label,fn,id)=>{const x=el("button",label);x.type="button";if(id)x.
 const safeURL=u=>{const v=new URL(u);if(v.protocol!=="https:"||v.username||v.password)throw Error("Invalid resource URL");return v.href;};
 const resourceLink=r=>link(r.title,safeURL(r.resolved_url||r.requested_url));
 const nodeHref=id=>"#node-"+id;
-const labFiles={"practice.digital-logic.full-adder":"lab-digital-v07.py","practice.digital-logic.mod3":"lab-digital-v07.py","practice.digital-logic.dff-edge":"lab-digital-v08.py","practice.digital-logic.setup-hold":"lab-digital-v08.py","practice.digital-logic.mod3-recovery":"lab-digital-v08.py","practice.net.udp.intro":"lab-network-v02.py","practice.net.http.intro":"lab-network-v02.py","practice.net.link.intro":"lab-network-v02.py","practice.net.dns.cache":"lab-network-v03.py","practice.net.ethernet.learning":"lab-network-v03.py","practice.net.congestion.window":"lab-network-v03.py"};
+const labFiles={"practice.digital-logic.full-adder":"lab-digital-v07.py","practice.digital-logic.mod3":"lab-digital-v07.py","practice.digital-logic.dff-edge":"lab-digital-v08.py","practice.digital-logic.setup-hold":"lab-digital-v08.py","practice.digital-logic.mod3-recovery":"lab-digital-v08.py","practice.net.udp.intro":"lab-network-v02.py","practice.net.http.intro":"lab-network-v02.py","practice.net.link.intro":"lab-network-v02.py","practice.net.dns.cache":"lab-network-v03.py","practice.net.ethernet.learning":"lab-network-v03.py","practice.net.congestion.window":"lab-network-v03.py","practice.digital-logic.nand-xor":"lab-foundations-v012.js","practice.net.layering.tags":"lab-foundations-v012.js","practice.net.reliability.stopwait":"lab-foundations-v012.js","practice.net.tcp.cumulative-ack":"lab-foundations-v012.js","practice.net.forwarding.longest-prefix":"lab-foundations-v012.js"};
 async function boot(){
   const response=await fetch("./catalog.json");
   if(!response.ok)throw Error("Catalog request failed");
@@ -93,7 +93,7 @@ async function boot(){
     for(const n of catalog.nodes)for(const p of n.practice){
       const x=card(p.title);x.append(nodeLink(n.id),el("p",p.prompt),el("p","完成标准"),list(p.completion_criteria.map(t=>el("span",t))));
       const reveal=el("details");reveal.append(el("summary","查看参考解答"),el("p",p.solution,"answer"));
-      if(labFiles[p.id]){const run=link("下载原创 Python 验证脚本","./"+labFiles[p.id]);run.download=labFiles[p.id];reveal.append(run);}
+      if(labFiles[p.id]){const run=link("下载原创 "+(labFiles[p.id].endsWith(".js")?"JavaScript":"Python")+" 验证脚本","./"+labFiles[p.id]);run.download=labFiles[p.id];reveal.append(run);}
       reveal.append(list(p.sources.map((u,i)=>link("来源 "+(i+1),safeURL(u)))));x.append(reveal);
       const completed=!!state.practice[p.id];
       const complete=button(completed?"取消完成":"标记完成",()=>act(()=>store.practice(p.id,!completed),()=>{renderPractice();renderProgress();},"done-"+p.id),"done-"+p.id);

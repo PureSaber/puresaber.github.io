@@ -23,6 +23,11 @@ function check(catalog,studio,exists){
     ok(n.resource_refs.every(r=>res.has(r.resource_id)),"resource refs "+n.id);
     for(const p of n.practice)ok(labFiles[p.id]&&exists(labFiles[p.id]),"runnable practice "+p.id);
   }
+  ok(Object.values(labFiles).every(file=>/\.(?:py|js)$/.test(file)),"supported lab extensions");
+  ok(studio.includes('endsWith(".js")?"JavaScript":"Python"'),"language-specific download label");
+  for(const id of ["practice.digital-logic.nand-xor","practice.net.layering.tags","practice.net.reliability.stopwait","practice.net.tcp.cumulative-ack","practice.net.forwarding.longest-prefix"])ok(labFiles[id]==="lab-foundations-v012.js","foundation lab mapping "+id);
+  for(const id of ["review.net.layering.tags","review.net.reliability.stopwait","review.net.tcp.cumulative-ack","review.net.forwarding.longest-prefix"])ok(catalog.nodes.some(n=>n.review.some(q=>q.id===id)),"foundation review "+id);
+  ok(catalog.nodes.find(n=>n.id==="cs.digital-logic.gates").review.some(q=>q.id==="review.digital-logic.gates"),"original gate review retained");
   const visited=new Set(),active=new Set();
   function visit(id){if(active.has(id))throw Error("hard cycle "+id);if(visited.has(id))return;active.add(id);for(const p of nodes.get(id).required)visit(p);active.delete(id);visited.add(id);}
   for(const id of nodes.keys())visit(id);
