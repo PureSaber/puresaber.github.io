@@ -702,14 +702,21 @@
       "title": "应用层 HTTP/1.1 消息",
       "objectives": [
         "区分传输字节流与应用层消息",
-        "依据已知合法长度识别响应体是否完整"
+        "依据已知合法长度识别响应体是否完整",
+        "给定已确定采用 chunked 的简化 ASCII 字节串，根据十六进制长度与终止空行恢复内容并识别不完整输入"
       ],
       "concepts": [
         "请求与响应",
         "起始行与首部",
         "Content-Length",
         "字节数而非字符数",
-        "消息边界"
+        "消息边界",
+        "Transfer-Encoding",
+        "chunked",
+        "十六进制块长度",
+        "CRLF",
+        "终止块",
+        "不完整消息"
       ],
       "required": [
         "cs.net.layering"
@@ -737,6 +744,20 @@
           "sources": [
             "https://www.rfc-editor.org/info/rfc9112/"
           ]
+        },
+        {
+          "id": "practice.net.http.chunked-body",
+          "title": "HTTP/1.1：分块传输的消息边界",
+          "prompt": "假定合法首部已确定普通响应仅使用 chunked，以下为 ASCII 字节串，\\r\\n 表示 CRLF。只处理无扩展、无 trailer 的教学子集；长度是1–4个十六进制数字，块数据后必须有 CRLF，零块后必须有空行。分别解码 (1) 2\\r\\nhi\\r\\n3\\r\\nbye\\r\\n0\\r\\n\\r\\nTAIL，(2) A\\r\\n0123456789\\r\\n00\\r\\n\\r\\n，(3) 0\\r\\n\\r\\n，(4) 2\\r\\nhi\\r\\n，(5) 0\\r\\n，(6) G\\r\\n，(7) 2\\r\\nhiXX，(8) 3\\r\\nh，(9) 0\\r\\nX: y\\r\\n\\r\\n。记录解码内容、未消费字节或失败类别，并解释为什么 TCP 接收边界不能代替 HTTP 分帧。",
+          "completion_criteria": [
+            "逐项区分完整、不完整、格式不符及超出教学子集",
+            "记录解码结果和未消费字节",
+            "解释十六进制长度、零块和空行的作用"
+          ],
+          "solution": "1 内容 hibye、未消费 TAIL（只记录剩余，不自动将其当作响应）；2 内容 0123456789、无剩余；3 空内容、无剩余；4/5/8 不完整；6 长度格式不符合子集；7 缺少正确块后 CRLF；9 是超出子集的 trailer，不能据此判定真实 HTTP 无效。参考 chunked 段。模型输入为有限 ASCII 串，不接收网络，不支持首部、扩展、trailer、任意二进制、超长长度或生产 HTTP 安全解析。\n参考脚本为教学子集：第6项非法十六进制格式和第9项合法语法的 trailer 示例均返回 outside subset；该标签只表示脚本拒绝处理，不能区分两者的 HTTP 语义。请按题目要求分别分类，并依据 RFC 9112 §7.1 说明原因；第7项 bad delimiter 单独表示块后分隔符不符。原脚本及九项断言不改。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9112.html"
+          ]
         }
       ],
       "review": [
@@ -747,11 +768,20 @@
           "sources": [
             "https://www.rfc-editor.org/info/rfc9112/"
           ]
+        },
+        {
+          "id": "review.net.http.chunked-end",
+          "prompt": "收到最后一个非零数据块及其 CRLF 后，连接关闭，能否认为 chunked 消息完整？",
+          "answer": "不能；还需零长度终止块、可选 trailer 以及最终空行。TCP 分段或关闭不能代替该消息边界。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9112.html"
+          ]
         }
       ],
       "next_refs": [],
       "next_notes": [
-        "后续扩展 DNS、HTTP 语义、TLS；这里只研究 HTTP/1.1 的普通有长度响应体。"
+        "先研究 HTTP/1.1 的 Content-Length 与 chunked 两种消息分帧方法；后续扩展 HTTP 语义、TLS 与连接复用。",
+        "RFC 9112 §6.3、§7.1、§8 https://www.rfc-editor.org/rfc/rfc9112.html；先掌握 Content-Length，再比较未知长度时的 chunked。这里只练习已确定编码后的有限 ASCII 子集，不用于解析真实流量。"
       ]
     },
     {
@@ -1286,7 +1316,9 @@
       "objectives": [
         "解释页、页表和 TLB",
         "给定有效虚拟页访问序列和有限物理页框，逐步记录驻留集、缺页、淘汰及 FIFO/LRU 置换结果",
-        "区分 TLB 未命中、有效页不驻留引起的缺页及非法地址或权限异常；说明 FIFO 可能出现 Belady 异常而 LRU 具有栈性质"
+        "区分 TLB 未命中、有效页不驻留引起的缺页及非法地址或权限异常；说明 FIFO 可能出现 Belady 异常而 LRU 具有栈性质",
+        "给定有后备副本的有限页框模型，追踪缺页调入、FIFO淘汰、脏页写回与重新读取的数据值",
+        "解释合法不驻留与非法访问的不同处理，以及脏页写回与真实文件持久化的区别"
       ],
       "concepts": [
         "页号",
@@ -1300,7 +1332,12 @@
         "FIFO",
         "LRU",
         "Belady 异常",
-        "栈性质"
+        "栈性质",
+        "present bit",
+        "按需调页",
+        "后备存储",
+        "脏位",
+        "写回"
       ],
       "required": [
         "cs.os.address-space"
@@ -1354,6 +1391,21 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
           ]
+        },
+        {
+          "id": "practice.os.paging.dirty-writeback",
+          "title": "缺页处理：脏页写回与数据恢复",
+          "prompt": "单进程、两个页框、FIFO（命中不重排），初始无驻留页；后备存储 A=10、B=20、C=30，X 非法。合法页缺页时若满则淘汰最早调入页；脏页先写回，干净页直接丢弃；随后从后备存储载入目标页并完成访问，写操作将页标脏。访问顺序 R(A), W(A,11), R(B), R(C), R(A), W(C,31), R(B), R(X)。逐步记录命中/缺页/非法、淘汰页、是否写回、访问后的值、驻留顺序、累计读写后备次数及最终后备值。",
+          "completion_criteria": [
+            "完成每一步状态与累计 I/O 记录",
+            "解释重读与淘汰前数据的关系",
+            "区分非法访问、合法缺页及脏页写回的适用条件"
+          ],
+          "solution": "依次：fault/-/否/10/[A]/1,0；hit/-/否/11/[A]/1,0；fault/-/否/20/[A,B]/2,0；fault/A/是/30/[B,C]/3,1；fault/B/否/11/[C,A]/4,1；hit/-/否/31/[C,A]/4,1；fault/C/是/20/[A,B]/5,2；invalid/-/否/无/[A,B]/5,2。最终后备 A=11,B=20,C=31。仅模拟已有后备副本、同步成功I/O、页级单值及有限FIFO；不执行真实换页、权限检查、TLB失效、写时复制、异常信号或断电持久化。参考脚本 pages 段。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf",
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+          ]
         }
       ],
       "review": [
@@ -1380,13 +1432,22 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
           ]
+        },
+        {
+          "id": "review.os.paging.dirty-writeback",
+          "prompt": "在所有页面已有有效后备副本的模型中，为什么淘汰一个刚写过的页可能比干净页多一次 I/O？",
+          "answer": "脏页内存数据比后备副本新，必须先保存新值才能复用页框；干净页已有一致副本，不需额外写回。真实系统可能提前或批量写回。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+          ]
         }
       ],
       "next_refs": [],
       "next_notes": [
         "OSTEP Chapters 18–20；§18.1 页表地址转换",
         "OSTEP 第19章 §19.1、§19.5、§19.6：TLB、ASID 与替换",
-        "OSTEP 第22章 §22.1–22.5，图22.2及 Belady 异常旁注；先区分页表与 TLB，再做有限物理页框替换实验。这里的缺页模型只处理有效页不驻留，不覆盖权限异常、写回或真实内核。"
+        "OSTEP 第22章 §22.1–22.5，图22.2及 Belady 异常旁注；先区分页表与 TLB，再做有限物理页框替换实验。这里的缺页模型只处理有效页不驻留，不覆盖权限异常、写回或真实内核。",
+        "OSTEP 第21章 §21.2–21.5 Fig21.2/21.3 https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf，第22章 §22.9–22.10 https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。先做页框置换，再加入数据与脏位；限定已有后备副本的同步模型。"
       ]
     },
     {
@@ -2226,7 +2287,7 @@
       "resolved_url": "https://www.rfc-editor.org/info/rfc9112/",
       "observed_version": "RFC 9112 (2022-06); updated by RFC 9931",
       "checked_at": "2026-11-29",
-      "evidence": "§2.2, §6.2–6.3：根据首部决定消息体长度；合法长度未收满为不完整；其他 framing 优先规则另论。RFC Editor 标注 RFC 9931 更新，未全面分析更新。 三位署名为编辑（Eds.）；另精读 §8、§9.2。",
+      "evidence": "§2.2, §6.2–6.3：根据首部决定消息体长度；合法长度未收满为不完整；其他 framing 优先规则另论。RFC Editor 标注 RFC 9931 更新，未全面分析更新。 三位署名为编辑（Eds.）；另精读 §8、§9.2。\nR-008 v0.22: https://www.rfc-editor.org/rfc/rfc9112.html §§6.3,7.1,8, June 2022, chunk-size hexadecimal octets and zero chunk plus final empty line; restricted ASCII no extensions/trailers model. Audio grade unchanged.\nV-026-01 RFC 9112 §7.1 / §7.1.2: hex chunk length versus trailer field section; original teaching script intentionally collapses unsupported input categories.",
       "type": "documentation",
       "difficulty": "进阶",
       "language": "英语",
@@ -2355,7 +2416,7 @@
       "resolved_url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
       "observed_version": "v1.10 (2023-11)",
       "checked_at": "2026-11-29",
-      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.\nR-008 v0.19 / V-023 (2026-11-29): Ch5 §§5.1–5.3 Fig5.1 PDF p2 v1.10; Ch30 §30.1, §30.2 and Fig30.3 PDF p3, v1.10; Ch32 §32.3, Fig32.7 PDF p6 and conditions text p7, chapter footer VERSION 1.20 (catalog landing still 1.10; do not label this specific PDF as v1.10). Links https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf. U unchanged; retain resource ID, do not overwrite book-wide version based on one chapter; Reviewer verify edition discrepancy.\n2026-11-29 R-008 v0.20: Ch8 §§8.1,8.3,8.4,8.6，PDF p8 Fig8.5及Rule4 v1.10；Ch22 §§22.2,22.3,22.5，PDF p5 Fig22.2及Belady异常说明，p2正文页脚v1.10；https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。音轨未核查，U不变。\nR-008 v0.21 / V-025 (2026-11-29): Ch5 §5.3 and Ch30 previously verified; supplement API evidence: https://docs.python.org/3.13/library/os.html#os.execve (3.13.18 docs execve replacement/PID/args/env), https://docs.python.org/3.13/library/threading.html#condition-objects (3.13.18 docs Condition while/wait/notify). API docs are practice source locators, not duplicate catalog resources. U unchanged; runtime Python 3.13.5 differs from docs patch version.",
+      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.\nR-008 v0.19 / V-023 (2026-11-29): Ch5 §§5.1–5.3 Fig5.1 PDF p2 v1.10; Ch30 §30.1, §30.2 and Fig30.3 PDF p3, v1.10; Ch32 §32.3, Fig32.7 PDF p6 and conditions text p7, chapter footer VERSION 1.20 (catalog landing still 1.10; do not label this specific PDF as v1.10). Links https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf. U unchanged; retain resource ID, do not overwrite book-wide version based on one chapter; Reviewer verify edition discrepancy.\n2026-11-29 R-008 v0.20: Ch8 §§8.1,8.3,8.4,8.6，PDF p8 Fig8.5及Rule4 v1.10；Ch22 §§22.2,22.3,22.5，PDF p5 Fig22.2及Belady异常说明，p2正文页脚v1.10；https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。音轨未核查，U不变。\nR-008 v0.21 / V-025 (2026-11-29): Ch5 §5.3 and Ch30 previously verified; supplement API evidence: https://docs.python.org/3.13/library/os.html#os.execve (3.13.18 docs execve replacement/PID/args/env), https://docs.python.org/3.13/library/threading.html#condition-objects (3.13.18 docs Condition while/wait/notify). API docs are practice source locators, not duplicate catalog resources. U unchanged; runtime Python 3.13.5 differs from docs patch version.\nR-008 v0.22: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf §21.2–21.5, PDF printed pp5,7 screenshots (Fig21.3), p4 footer v1.10; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf §22.9–22.10 printed p13 screenshot, p14 footer v1.10, copyright 2008–25 on p13. Existing version/ID and U retained.",
       "type": "book",
       "difficulty": "本科",
       "language": "英语",

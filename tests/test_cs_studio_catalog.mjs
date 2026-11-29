@@ -161,6 +161,23 @@ function check(catalog,studio,exists){
     ok(p.solution.length>0&&p.sources.some(x=>x.startsWith("https://docs.python.org/3.13/")),"v021 API source "+nodeId);
   }
   ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.21 / V-025"),"v021 evidence");
+
+  // V-026 / V-026-01: reviewed paging and HTTP models, with explicit scope.
+  for(const [nodeId,practiceId,reviewId,terms,chapter] of [
+    ["cs.os.paging","practice.os.paging.dirty-writeback","review.os.paging.dirty-writeback",["present bit","后备存储","脏位","写回"],"第21章"],
+    ["cs.net.http","practice.net.http.chunked-body","review.net.http.chunked-end",["Transfer-Encoding","chunked","CRLF","终止块"],"RFC 9112"]
+  ]){
+    const n=nodes.get(nodeId);
+    ok(n.practice.some(p=>p.id===practiceId)&&n.review.some(q=>q.id===reviewId),"v022 ownership "+nodeId);
+    ok(labFiles[practiceId]==="lab-vm-http-v022.js","v022 mapping "+nodeId);
+    ok(terms.every(t=>n.concepts.includes(t)),"v022 concepts "+nodeId);
+    ok(n.next_notes.some(s=>s.includes(chapter)),"v022 reading "+nodeId);
+  }
+  ok(nodes.get("cs.os.paging").objectives.some(o=>o.includes("脏页写回")&&o.includes("重新读取")),"paging learning objective");
+  ok(nodes.get("cs.net.http").objectives.some(o=>o.includes("十六进制长度")&&o.includes("终止空行")),"chunked learning objective");
+  ok(nodes.get("cs.net.http").next_notes.some(o=>o.includes("Content-Length 与 chunked"))&&!nodes.get("cs.net.http").next_notes.some(o=>o.includes("普通有长度响应体")),"V-026-01 current scope");
+  ok(practiceById.get("practice.net.http.chunked-body").solution.includes("该标签只表示脚本拒绝处理")&&practiceById.get("practice.net.http.chunked-body").solution.includes("合法语法的 trailer"),"V-026-01 distinction");
+  ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.22")&&res.get("res.ietf.rfc9112").evidence.includes("V-026-01"),"v022 evidence");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }
