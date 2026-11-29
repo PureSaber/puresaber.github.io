@@ -79,6 +79,23 @@ function check(catalog,studio,exists){
   }
   ok(practiceById.get("practice.control.even-sum").completion_criteria.includes("正确处理 n=0 边界")&&!practiceById.get("practice.control.even-sum").completion_criteria.join(" ").includes("循环零次"),"V-020-01 control no answer cue");
   ok(practiceById.get("practice.isa.register-trace").completion_criteria.includes("区分源寄存器和目标寄存器，解释 x0 写入行为")&&!practiceById.get("practice.isa.register-trace").completion_criteria.join(" ").includes("x0 保持0"),"V-020-01 ISA no answer cue");
+  // V-021: reviewed pipeline, cache and Linux persistence increment.
+  for(const [nodeId,practiceId,reviewId,file] of [
+    ["cs.arch.pipeline","practice.arch.pipeline.ex-schedule","review.arch.pipeline.load-use","lab-arch-v017.js"],
+    ["cs.arch.cache","practice.arch.cache.direct-trace","review.arch.cache.same-index","lab-arch-v017.js"],
+    ["cs.os.files","practice.os.files.sync-replace","review.os.files.directory-sync","lab-file-sync-v017.py"]
+  ]){
+    const n=nodes.get(nodeId);
+    ok(n.practice.some(p=>p.id===practiceId)&&n.review.some(q=>q.id===reviewId),"v017 item ownership "+nodeId);
+    ok(labFiles[practiceId]===file,"v017 mapping "+practiceId);
+  }
+  ok(JSON.stringify(nodes.get("cs.arch.pipeline").required)===JSON.stringify(["cs.arch.single-cycle"]),"pipeline hard edge");
+  ok(JSON.stringify(nodes.get("cs.arch.cache").required)===JSON.stringify(["cs.digital-logic.representation"]),"cache hard edge");
+  ok(nodes.get("cs.arch.single-cycle").next_refs.includes("cs.arch.pipeline")&&nodes.get("cs.digital-logic.representation").next_refs.includes("cs.arch.cache"),"v017 navigation");
+  ok(practiceById.get("practice.arch.pipeline.ex-schedule").solution.includes("不构成同一程序的加速比"),"V-021-01 comparison scope");
+  ok(practiceById.get("practice.os.files.sync-replace").solution.includes("不注入断电"),"sync experiment scope");
+  ok(nodes.get("cs.os.files").practice.some(p=>p.id==="practice.os.files.redo-crash"),"retain redo lab");
+  ok(res.get("res.berkeley.cs61c.notes").audio_grade==="U","v017 audio U");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }
