@@ -1776,14 +1776,21 @@
       "title": "进程与状态转换",
       "objectives": [
         "区分程序文件、进程与 CPU 执行状态",
-        "识别就绪、运行、阻塞及其转换事件"
+        "识别就绪、运行、阻塞及其转换事件",
+        "通过真实子进程观察 execve 替换程序映像、保留 PID、传入新参数与环境并返回退出状态"
       ],
       "concepts": [
         "进程",
         "PCB",
         "上下文切换",
         "时间共享",
-        "进程状态"
+        "进程状态",
+        "execve",
+        "程序映像",
+        "PID",
+        "argv",
+        "环境变量",
+        "退出状态"
       ],
       "required": [],
       "suggested": [],
@@ -1821,6 +1828,21 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf"
           ]
+        },
+        {
+          "id": "practice.os.process.exec-image",
+          "title": "真实 execve：PID 与程序映像",
+          "prompt": "在 Linux/Unix 的独立 Python 3.13 脚本中，用 Popen 启动一个子 Python 进程并捕获 stdout/stderr。子进程先输出 before 与 PID，再 execve 同一个 Python 可执行文件，参数为 [解释器路径,'-I','-c',新程序,'hello']，新环境仅显式设置 CS_LAB=new。新程序输出 after、PID、sys.argv[1]、CS_LAB，然后以17退出；原程序 execve 后写一条 unreachable。父进程等待并读取两条输出，预测 PID、参数、环境、退出码及 unreachable 是否出现。无需 shell，不在当前交互进程直接 execve。",
+          "completion_criteria": [
+            "记录并对照运行输出核对两次 PID、参数、环境变量与退出状态",
+            "核对 execve 后原控制流是否继续，并说明依据",
+            "区分创建进程与替换程序映像"
+          ],
+          "solution": "成功 execve 不返回；before 与 after 均为 Popen 子进程 PID；after 其余字段 hello new，退出码17；原程序后续语句不执行。失败会抛 OSError，此实验仅观察成功路径。参考脚本 exec_check() 用 communicate(timeout=5)，超时终止并回收子进程；不执行任意用户命令。",
+          "sources": [
+            "https://docs.python.org/3.13/library/os.html#os.execve",
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf"
+          ]
         }
       ],
       "review": [
@@ -1839,6 +1861,14 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf"
           ]
+        },
+        {
+          "id": "review.os.process.exec-image",
+          "prompt": "成功 execve 会创建新的 PID 吗？原 Python 函数会继续执行吗？",
+          "answer": "在 Unix 上不会创建新 PID；原程序映像被替换，成功调用不返回。创建进程与替换映像是不同操作。",
+          "sources": [
+            "https://docs.python.org/3.13/library/os.html#os.execve"
+          ]
         }
       ],
       "next_refs": [
@@ -1846,7 +1876,8 @@
         "cs.os.concurrency"
       ],
       "next_notes": [
-        "OSTEP 4.1、4.4–4.5；后续可结合地址空间与进程API"
+        "OSTEP 4.1、4.4–4.5；后续可结合地址空间与进程API",
+        "OSTEP 第5章 §5.3；Python 3.13 os.execve 官方 API https://docs.python.org/3.13/library/os.html#os.execve；先预测再运行独立子进程，勿在交互宿主直接调用 execve。"
       ]
     },
     {
@@ -1944,7 +1975,8 @@
       "objectives": [
         "区分线程私有执行状态与共享进程地址空间",
         "枚举读改写交错并解释丢失更新",
-        "说明同一互斥锁保护临界区的作用及局限"
+        "说明同一互斥锁保护临界区的作用及局限",
+        "用真实线程和条件变量验证无数据通知后必须重新检查共享谓词，并在生产者提交数据后完成消费与 join"
       ],
       "concepts": [
         "线程",
@@ -1952,7 +1984,14 @@
         "读改写",
         "竞态",
         "临界区",
-        "互斥锁"
+        "互斥锁",
+        "条件变量",
+        "共享谓词",
+        "通知",
+        "重新获取锁",
+        "线程 join",
+        "死锁",
+        "锁顺序"
       ],
       "required": [
         "cs.os.process"
@@ -2010,6 +2049,21 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf"
           ]
+        },
+        {
+          "id": "practice.os.concurrency.condition-live",
+          "title": "真实线程：通知与谓词重新检查",
+          "prompt": "共享列表初始为空，消费者持有 Condition 锁，设置 waiting 事件，然后在 while not items 循环中 wait；每次返回后若仍为空，设置 rechecked 事件。生产者等待 waiting，再持锁发出一次 notify（不添加数据）；等待 rechecked 后，持锁核对列表仍空且未消费，加入42并 notify。消费者取走数据，主线程 join。预测无数据通知后的谓词、消费次数、最后列表、线程是否结束；说明事件同步为什么比 sleep 猜测时序更可靠。",
+          "completion_criteria": [
+            "记录两次通知后的共享谓词、消费结果和 join 状态",
+            "对照预测与实际输出，解释两次通知产生的不同结果",
+            "说明 wait、重新取得锁、谓词检查与 notify 的关系"
+          ],
+          "solution": "无数据通知后谓词仍假，消费者继续等待；入队并通知后消费42一次，最终列表为空且 join 完成。waiting/rechecked 配合同一 Condition 锁确保主线程通知时消费者已释放锁进入等待；不是依赖固定 sleep。实验发出真实通知但不改变谓词，不声称制造了操作系统虚假唤醒，也不是所有调度下的活性证明；测试使用有限等待和清理。",
+          "sources": [
+            "https://docs.python.org/3.13/library/threading.html#condition-objects",
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf"
+          ]
         }
       ],
       "review": [
@@ -2037,11 +2091,20 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf"
           ]
+        },
+        {
+          "id": "review.os.concurrency.condition-live",
+          "prompt": "调用 Condition.notify 后，生产者是否立即释放锁？消费者能否直接假定共享列表非空？",
+          "answer": "不会自动释放锁；消费者从 wait 返回前须重新取得锁，仍需在锁内检查共享谓词。通知本身不代表有数据。",
+          "sources": [
+            "https://docs.python.org/3.13/library/threading.html#condition-objects"
+          ]
         }
       ],
       "next_refs": [],
       "next_notes": [
-        "OSTEP 26、28.1–28.2；后续学习条件变量、死锁与真实线程API"
+        "OSTEP 26、28.1–28.2；后续学习条件变量、死锁与真实线程API",
+        "Python 3.13 threading.Condition https://docs.python.org/3.13/library/threading.html#condition-objects；先学习 OSTEP 第30章与已有条件变量模型，再运行无数据通知与真实入队的实验。"
       ]
     }
   ],
@@ -2292,7 +2355,7 @@
       "resolved_url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
       "observed_version": "v1.10 (2023-11)",
       "checked_at": "2026-11-29",
-      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.\nR-008 v0.19 / V-023 (2026-11-29): Ch5 §§5.1–5.3 Fig5.1 PDF p2 v1.10; Ch30 §30.1, §30.2 and Fig30.3 PDF p3, v1.10; Ch32 §32.3, Fig32.7 PDF p6 and conditions text p7, chapter footer VERSION 1.20 (catalog landing still 1.10; do not label this specific PDF as v1.10). Links https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf. U unchanged; retain resource ID, do not overwrite book-wide version based on one chapter; Reviewer verify edition discrepancy.\n2026-11-29 R-008 v0.20: Ch8 §§8.1,8.3,8.4,8.6，PDF p8 Fig8.5及Rule4 v1.10；Ch22 §§22.2,22.3,22.5，PDF p5 Fig22.2及Belady异常说明，p2正文页脚v1.10；https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。音轨未核查，U不变。",
+      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.\nR-008 v0.19 / V-023 (2026-11-29): Ch5 §§5.1–5.3 Fig5.1 PDF p2 v1.10; Ch30 §30.1, §30.2 and Fig30.3 PDF p3, v1.10; Ch32 §32.3, Fig32.7 PDF p6 and conditions text p7, chapter footer VERSION 1.20 (catalog landing still 1.10; do not label this specific PDF as v1.10). Links https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf. U unchanged; retain resource ID, do not overwrite book-wide version based on one chapter; Reviewer verify edition discrepancy.\n2026-11-29 R-008 v0.20: Ch8 §§8.1,8.3,8.4,8.6，PDF p8 Fig8.5及Rule4 v1.10；Ch22 §§22.2,22.3,22.5，PDF p5 Fig22.2及Belady异常说明，p2正文页脚v1.10；https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。音轨未核查，U不变。\nR-008 v0.21 / V-025 (2026-11-29): Ch5 §5.3 and Ch30 previously verified; supplement API evidence: https://docs.python.org/3.13/library/os.html#os.execve (3.13.18 docs execve replacement/PID/args/env), https://docs.python.org/3.13/library/threading.html#condition-objects (3.13.18 docs Condition while/wait/notify). API docs are practice source locators, not duplicate catalog resources. U unchanged; runtime Python 3.13.5 differs from docs patch version.",
       "type": "book",
       "difficulty": "本科",
       "language": "英语",

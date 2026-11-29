@@ -145,6 +145,22 @@ function check(catalog,studio,exists){
   ok(practiceById.get("practice.os.paging.frame-replacement").solution.includes("本例不展示异常"),"page model scope");
   ok(practiceById.get("practice.os.scheduling.mlfq-two-level").solution.includes("没有实现提升"),"MLFQ model scope");
   ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.20")&&res.get("res.ostep.v1-10").audio_grade==="U","policy chapter evidence");
+
+  // V-025-01: real API practice, revised criteria, and chapter navigation.
+  for(const [nodeId,practiceId,reviewId,terms,chapter,forbidden] of [
+    ["cs.os.process","practice.os.process.exec-image","review.os.process.exec-image",["execve","PID","argv"],"第5章",["hello","new","17","unreachable"]],
+    ["cs.os.concurrency","practice.os.concurrency.condition-live","review.os.concurrency.condition-live",["条件变量","共享谓词","重新获取锁"],"第30章",["42","列表为空","仍等待"]]
+  ]){
+    const n=nodes.get(nodeId),p=practiceById.get(practiceId);
+    ok(n.practice.some(x=>x.id===practiceId)&&n.review.some(q=>q.id===reviewId),"v021 ownership "+nodeId);
+    ok(labFiles[practiceId]==="lab-os-api-v021.py","v021 mapping "+nodeId);
+    ok(terms.every(x=>n.concepts.includes(x)),"v021 concepts "+nodeId);
+    ok(n.objectives.some(o=>o.includes(terms[0])),"v021 objectives "+nodeId);
+    ok(n.next_notes.some(o=>o.includes(chapter)),"v021 chapter "+nodeId);
+    ok(forbidden.every(x=>!p.completion_criteria.join(" ").includes(x)),"V-025-01 criteria "+nodeId);
+    ok(p.solution.length>0&&p.sources.some(x=>x.startsWith("https://docs.python.org/3.13/")),"v021 API source "+nodeId);
+  }
+  ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.21 / V-025"),"v021 evidence");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }
