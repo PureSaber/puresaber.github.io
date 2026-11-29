@@ -88,6 +88,7 @@ components:
       title: 插件与扩展
       groups:
         editor-extensions: 编辑器扩展
+        browser-plugins: 浏览器扩展
     sdk-and-runtime:
       title: SDK 与配套组件
       groups:

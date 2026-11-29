@@ -239,3 +239,10 @@ editor-extensions:
   kind: plugin
   ecosystems: ["VS Code"]
   functions: ["编辑器增强"]
+
+browser-plugins:
+- id: immersive-translate
+  source_group: browser-plugins
+  kind: plugin
+  ecosystems: ["Chrome","Edge","Firefox","Safari","Tampermonkey"]
+  functions: ["翻译"]
