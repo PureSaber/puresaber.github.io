@@ -145,12 +145,13 @@
         {
           "id": "practice.digital-logic.dff-edge",
           "title": "D 触发器边沿",
-          "prompt": "先画 CLK/D/Q，预测 v0.8 的第一条轨迹，再实现并验证；事件序列 (0,1),(1,1),(1,0),(0,0),(1,0),(0,1),(1,1)。",
+          "prompt": "初始Q=0、前一CLK=0。事件按(CLK,D)依次为(0,1),(1,1),(1,0),(0,0),(1,0),(0,1),(1,1)。先画CLK/D/Q，逐步预测Q，再实现并验证。",
           "completion_criteria": [
-            "4 条轨迹通过",
-            "解释持续高电平不是新上升沿"
+            "完整填写七次事件后的Q",
+            "说明采样与保持条件",
+            "用脚本核对边沿行为"
           ],
-          "solution": "第一条 Q 轨迹为 0,1,1,1,0,0,1。运行 v0.8 原创脚本 DFF 段；理想模型不模拟 clk-to-Q 延迟。",
+          "solution": "核验：Q依次0,1,1,1,0,0,1。\n第一条 Q 轨迹为 0,1,1,1,0,0,1。运行 v0.8 原创脚本 DFF 段；理想模型不模拟 clk-to-Q 延迟。",
           "sources": [
             "https://notes.cs61c.org/content/sds-state/register/"
           ]
@@ -326,16 +327,29 @@
         {
           "id": "practice.net.layering.tags",
           "title": "封装与逆序解封装",
-          "prompt": "使用虚构的单字节标记 1、2、3 代表传输、网络、链路层。将 [65] 逐层封装，再逆序移除，尝试按错误层解封装。",
+          "prompt": "使用虚构标记1、2、3代表传输、网络、链路层，封装时在当前数据前加该层标记。对负载[65]、[]、[0,255]分别写出完整帧和逆序解封装的各步结果；再尝试从完整帧先移除标记2。",
           "completion_criteria": [
-            "帧为 [3,2,1,65]",
-            "逆序恢复 [65]",
-            "空负载与二进制字节仍可往返",
-            "拒绝错误标记"
+            "列出每个封装和解封装步骤",
+            "验证三种负载往返一致",
+            "说明错层请求的处理"
           ],
-          "solution": "每层前置标记，接收端逆序校验和移除；运行 layering 段。标记不是实际协议字段。",
+          "solution": "核验：[65]→[1,65]→[2,1,65]→[3,2,1,65]；逆序移除3、2、1得到[65]。另外两帧为[3,2,1]和[3,2,1,0,255]；先移除2须拒绝。\n每层前置标记，接收端逆序校验和移除；运行 layering 段。标记不是实际协议字段。",
           "sources": [
             "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/intro.html"
+          ]
+        },
+        {
+          "id": "practice.net.layering.demux",
+          "title": "UDP 分用与数据报边界",
+          "prompt": "单一目的主机，UDP端口8000绑定A、8001绑定B，其他端口未绑定。按顺序输入(协议,目的端口,负载)：(UDP,8000,[1,2])、(UDP,8001,[3])、(UDP,8000,[])、(UDP,8000,[4])、(TCP,8000,[5])、(UDP,8002,[6])。预测每个应用收到的独立数据报、顺序和未交付数量。",
+          "completion_criteria": [
+            "逐条记录分用结果及数据报边界",
+            "处理空负载",
+            "解释协议不同和未绑定端口的处理"
+          ],
+          "solution": "核验：A收到[[1,2],[],[4]]；B收到[[3]]；两条记录未交付本模型中的UDP应用。\n运行 demux 段；只模拟单一目的地址、无连接UDP、唯一端口绑定、成功送达的抽象数据报；不模拟真实socket、内核校验、ICMP、TCP处理或并发。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/udp.html"
           ]
         }
       ],
@@ -346,6 +360,14 @@
           "answer": "先处理链路层，然后网络层、传输层，最后交付应用。",
           "sources": [
             "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/intro.html"
+          ]
+        },
+        {
+          "id": "review.net.layering.demux",
+          "prompt": "同一UDP端口先后收到两个独立数据报，应用是否必须把它们当成连续字节流？",
+          "answer": "否。UDP保留数据报边界；本例还保留零长度负载。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/udp.html"
           ]
         }
       ],
@@ -384,13 +406,13 @@
         {
           "id": "practice.net.reliability.stopwait",
           "title": "停等协议的丢包与丢 ACK",
-          "prompt": "发送编号0、1的两个包，每次只允许一个未确认包；分别预测无故障、首个数据包丢失、首个 ACK 丢失时的发送次数和接收记录。",
+          "prompt": "按顺序发送编号0、1的两个包，一次只允许一个未确认包；接收端初始期望0。超时后重发同一编号，收到有效包时发送该编号ACK。分别模拟无故障、首个数据包丢失、首个ACK丢失（仅一次），记录每次发送与应用交付。",
           "completion_criteria": [
-            "无故障2次、两类单次故障各3次",
-            "应用只交付0、1各一次",
-            "解释超时不证明丢包"
+            "列出每种故障下的发送轨迹和总次数",
+            "区分接收记录与应用交付记录",
+            "解释如何抑制重复以及超时的含义"
           ],
-          "solution": "接收端用期望编号抑制重复，重复数据仍返回该编号确认；运行 reliability 段。每次只模拟有限的单次故障，不包含真实计时或永久丢包。",
+          "solution": "核验：发送轨迹依次为[0,1]、[0,0,1]、[0,0,1]，总次数2、3、3；三种情况下应用都只交付[0,1]，丢ACK时重复包不再次交付。\n接收端用期望编号抑制重复，重复数据仍返回该编号确认；运行 reliability 段。每次只模拟有限的单次故障，不包含真实计时或永久丢包。",
           "sources": [
             "https://intronetworks.cs.luc.edu/current2/html/slidingwindows.html"
           ]
@@ -437,13 +459,13 @@
         {
           "id": "practice.net.tcp.cumulative-ack",
           "title": "乱序字节与累计 ACK",
-          "prompt": "期望字节编号100，先收到103–104的 DE，再收到100–102的 ABC，再重复收到101–102的 BC。逐步预测 ACK 和连续交付内容。",
+          "prompt": "已建立连接，下一期望字节100，缓存与已交付内容均为空。依次接收起始序号/ASCII负载：(103,DE)、(100,ABC)、(101,BC)、(107,H)、(105,FG)。每步记录累计ACK、尚未连续的缓存字节和累计交付字符串。",
           "completion_criteria": [
-            "ACK 依次100、105、105",
-            "连续交付 ABCDE 且不重复",
-            "补充缺口107先到、105–106后到的结果"
+            "逐步填写ACK与缓存变化",
+            "记录累计应用交付",
+            "解释缺口与重复字节的处理"
           ],
-          "solution": "ACK 是下一期望连续字节编号；后两步 ACK 105、108，最终 ABCDEFGH。运行 tcp 段；已建立连接、ASCII单字节输入，不模拟窗口、回绕或冲突重叠。",
+          "solution": "核验：ACK为100、105、105、105、108；缓存分别为103:D/104:E、空、空、107:H、空；累计交付为\"\"、ABCDE、ABCDE、ABCDE、ABCDEFGH。\nACK 是下一期望连续字节编号；后两步 ACK 105、108，最终 ABCDEFGH。运行 tcp 段；已建立连接、ASCII单字节输入，不模拟窗口、回绕或冲突重叠。",
           "sources": [
             "https://www.rfc-editor.org/rfc/rfc9293.html"
           ]
@@ -494,14 +516,13 @@
         {
           "id": "practice.net.congestion.window",
           "title": "TCP 新数据发送预算",
-          "prompt": "给定 cwnd、rwnd 和未确认在途字节，预测两种限制互换、零接收窗口、在途超限。计算普通发送的新数据预算。",
+          "prompt": "单位为字节，待发数据充足；分别输入(cwnd,rwnd,未确认在途字节)：(8000,3000,1000)、(3000,8000,1000)、(8000,0,0)、(2000,4000,3000)、(4000,4000,0)。计算每组普通新数据发送预算，并解释哪种窗口限制当前发送。",
           "completion_criteria": [
-            "较小窗口决定上限",
-            "减去在途字节",
-            "结果不小于0",
-            "区分流控与拥塞控制"
+            "完成五组预算计算",
+            "解释流控、拥塞控制及在途数据的作用",
+            "处理零窗口与在途超限"
           ],
-          "solution": "运行 下方原创 Python 脚本 budget 段，5 个检查。非负整数、连续字节空间、待发数据充足、忽略探测、恢复、重传、序号回绕及 ACK 调度；不是完整 TCP 拥塞算法。",
+          "solution": "核验：预算依次2000、2000、0、0、4000；简化公式max(0,min(cwnd,rwnd)-flight)。\n运行 下方原创 Python 脚本 budget 段，5 个检查。非负整数、连续字节空间、待发数据充足、忽略探测、恢复、重传、序号回绕及 ACK 调度；不是完整 TCP 拥塞算法。",
           "sources": [
             "https://www.rfc-editor.org/info/rfc5681/"
           ]
@@ -551,15 +572,30 @@
         {
           "id": "practice.net.forwarding.longest-prefix",
           "title": "最长前缀匹配",
-          "prompt": "表为 0.0.0.0/0→D，192.0.2.0/24→A，192.0.2.128/25→B，192.0.2.130/32→C。预测 .127、.128、.130、.255 和 198.51.100.1 的下一跳，再删除默认路由。",
+          "prompt": "转发表：0.0.0.0/0→D，192.0.2.0/24→A，192.0.2.128/25→B，192.0.2.130/32→C。对192.0.2.127、192.0.2.128、192.0.2.130、192.0.2.255、198.51.100.1逐项列出所有匹配及选中下一跳，再删除默认路由并重查外部地址。",
           "completion_criteria": [
-            "分别 A、B、C、B、D",
-            "删除默认后外部地址无匹配",
-            "解释前缀长度优先而非表顺序"
+            "完整列出匹配前缀和最终选择",
+            "处理无匹配情况",
+            "解释表顺序与选择的关系"
           ],
-          "solution": "逐条判断地址前缀匹配，选择最大前缀长度；运行 forwarding 段。固定合法IPv4地址，不模拟路由协议、等价多路径、广播发送或真实转发。",
+          "solution": "核验：五个目标的下一跳为A、B、C、B、D；删除默认后198.51.100.1无匹配。选择匹配中前缀最长者。\n逐条判断地址前缀匹配，选择最大前缀长度；运行 forwarding 段。固定合法IPv4地址，不模拟路由协议、等价多路径、广播发送或真实转发。",
           "sources": [
             "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html"
+          ]
+        },
+        {
+          "id": "practice.net.forwarding.ttl",
+          "title": "逐跳转发与 TTL",
+          "prompt": "路由器A到H下一跳B，B到H下一跳H。分别以TTL=3、2、1从A开始；随后以TTL=4测试B没有到H路由、B到H下一跳为A。模型每个有路由的转发步骤TTL减1，减至0即停止，抵达H不再递减。写出路径、终态和剩余TTL。",
+          "completion_criteria": [
+            "填写五组逐跳路径与剩余TTL",
+            "区分抵达、到期和无路由",
+            "解释TTL与路由循环的关系"
+          ],
+          "solution": "核验：TTL3→A,B,H/抵达/1；TTL2→A,B/到期/0；TTL1→A/到期/0；无路由→A,B/无路由/3；循环→A,B,A,B/到期/0。\n运行 forward 段；使用抽象目的标识与固定下一跳表、每跳减1；不实现真实IPv4前缀查找（另有v0.12）、ICMP报文、首部校验或本地交付异常。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html",
+            "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.3.1"
           ]
         }
       ],
@@ -570,6 +606,15 @@
           "answer": "/32，最长匹配前缀最具体；不由表中先后顺序决定。",
           "sources": [
             "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html"
+          ]
+        },
+        {
+          "id": "review.net.forwarding.ttl",
+          "prompt": "两台路由器因表不一致将数据报反复互送，TTL能解决路由计算错误吗？",
+          "answer": "不能；它限制该数据报的转发寿命，不能修正路由表。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html",
+            "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.3.1"
           ]
         }
       ],
@@ -606,13 +651,13 @@
         {
           "id": "practice.net.udp.intro",
           "title": "UDP 本地端口与数据报边界",
-          "prompt": "在 127.0.0.1 绑定两个随机端口，预测 ab、xyz、空数据报各由谁收到。用 Python UDP socket 验证，并解释本地成功不等于网络可靠交付。",
+          "prompt": "在127.0.0.1上建立两个绑定不同随机端口的UDP接收端A、B，发送端独立绑定端口。依次向A发送ab、向B发送xyz、向A发送空负载；每次发送后在目标端调用recvfrom(1024)。预测接收内容、来源端口和长度，并用Python验证。",
           "completion_criteria": [
-            "三次接收均保留发送数据报及源端口",
-            "解释零长度 UDP 数据报不是 TCP EOF",
-            "说明未模拟丢包、重复和乱序"
+            "记录三个接收结果及发送端口关系",
+            "解释零长度UDP与TCP EOF的区别",
+            "说明实验不覆盖哪些网络故障"
           ],
-          "solution": "运行下方原创 Python 脚本 的 UDP 段；普通 Python，预期 UDP: 3 datagrams PASS。仅回环，2 秒超时，接收缓冲区足够容纳本例。",
+          "solution": "核验：A收到ab及空数据报，B收到xyz，长度依次2、3、0；三次来源均为发送端绑定端口。\n运行下方原创 Python 脚本 的 UDP 段；普通 Python，预期 UDP: 3 datagrams PASS。仅回环，2 秒超时，接收缓冲区足够容纳本例。",
           "sources": [
             "https://www.rfc-editor.org/info/rfc768/"
           ]
@@ -666,14 +711,13 @@
         {
           "id": "practice.net.http.intro",
           "title": "已知长度的 HTTP 响应体分帧",
-          "prompt": "假定普通 200 响应已解析合法 Content-Length，预测分块到达、UTF-8 中文、空响应体和提前 EOF 的结果。实现字节切分模型，保留未消费字节。",
+          "prompt": "假定合法Content-Length已解析，普通200响应，输入有限字节块。分别预测(块序列,n)：([b'ab',b'cde'],3)、([b'abc'],3)、([UTF-8编码的'中'],3)、([b'next'],0)、([b'ab'],3)。写出响应体、剩余字节或异常。",
           "completion_criteria": [
-            "处理分块和恰好收满",
-            "按字节计数而非字符",
-            "提前 EOF 报错",
-            "保留未消费字节但不自动当成另一响应"
+            "逐项给出体与剩余字节或异常",
+            "按字节而非字符解释中文例",
+            "说明模型没有处理的HTTP边界"
           ],
-          "solution": "运行 下方原创 Python 脚本 的 body 段；预期 HTTP framing: 5 cases PASS。假定 n 是已验证非负整数，输入为有限字节块，不解析首部、chunked、HEAD、CONNECT 或真实 socket，不是生产 HTTP 解析器。",
+          "solution": "核验：依次为(b'abc',b'de')、(b'abc',空)、(UTF-8的'中',空)、(空,b'next')、EOFError。\n运行 下方原创 Python 脚本 的 body 段；预期 HTTP framing: 5 cases PASS。假定 n 是已验证非负整数，输入为有限字节块，不解析首部、chunked、HEAD、CONNECT 或真实 socket，不是生产 HTTP 解析器。",
           "sources": [
             "https://www.rfc-editor.org/info/rfc9112/"
           ]
@@ -724,14 +768,13 @@
         {
           "id": "practice.net.link.intro",
           "title": "下一跳地址解析模型",
-          "prompt": "单接口 IPv4 主机连接 192.0.2.0/24，默认网关 192.0.2.1。预测同网段、异网段、缓存未命中时应查询哪个 IP。实现 next_hop 和 resolve。 仅普通 IPv4 单播，排除广播、组播及本机地址。",
+          "prompt": "单接口IPv4主机连接192.0.2.0/24，默认网关192.0.2.1。缓存含192.0.2.20→02:00:00:00:00:20，192.0.2.1→02:00:00:00:00:01。分别向192.0.2.20、198.51.100.8、192.0.2.99发送普通单播，再用空缓存查198.51.100.8。写出下一跳IP和缓存返回值；排除广播、组播、本机地址。",
           "completion_criteria": [
-            "同网段解析目的主机",
-            "异网段解析默认网关",
-            "缓存未命中返回待解析状态",
-            "明确没有发送 ARP 帧"
+            "列出四种下一跳及地址解析结果",
+            "说明目的IP与下一跳IP的区别",
+            "解释未命中及模型边界"
           ],
-          "solution": "运行 下方原创 Python 脚本 的 next_hop/resolve 段；预期 ARP next-hop model: 4 cases PASS。仅一个直连网段及默认路由的 IPv4 教学模型，None 表示未命中；不模拟 ARP 报文、缓存时效、代理 ARP 或实际网卡。",
+          "solution": "核验：依次为(.20,MAC尾20)、(网关.1,MAC尾01)、(.99,None)、(网关.1,None)；完整前缀均192.0.2。\n运行 下方原创 Python 脚本 的 next_hop/resolve 段；预期 ARP next-hop model: 4 cases PASS。仅一个直连网段及默认路由的 IPv4 教学模型，None 表示未命中；不模拟 ARP 报文、缓存时效、代理 ARP 或实际网卡。",
           "sources": [
             "https://www.rfc-editor.org/info/rfc826/"
           ]
@@ -785,14 +828,13 @@
         {
           "id": "practice.net.dns.cache",
           "title": "DNS 正缓存的 TTL",
-          "prompt": "在时间10保存一个 TTL=5 的 A 记录；预测时间10、14、15的查询，以及不同记录类型和零 TTL 的结果。实现正缓存。",
+          "prompt": "正缓存初始为空，键为(规范域名,IN,记录类型)。在t=0查host.example.的A；t=10写入A=192.0.2.7、TTL=5；t=10、14查A，t=14查AAAA，t=15查A；t=16写入A=192.0.2.8、TTL=0并立即查询。记录每步值和剩余TTL或未命中。",
           "completion_criteria": [
-            "命中返回值和剩余 TTL",
-            "到期时未命中",
-            "不同类型分离",
-            "TTL=0 不留缓存"
+            "完成各时间点查询记录",
+            "解释类型隔离与到期边界",
+            "区分本模型和递归解析"
           ],
-          "solution": "运行 下方原创 Python 脚本 Cache 段，6 个检查。输入限定规范化域名、IN 类型键、非负整数 TTL、单调时间；正记录简化模型，不发送 DNS 报文，不模拟递归查询链、RRset、负缓存、DNSSEC 或 stale serving。",
+          "solution": "核验：t0未命中；t10返回192.0.2.7/5；t14 A返回192.0.2.7/1，AAAA未命中；t15未命中；t16未命中。\n运行 下方原创 Python 脚本 Cache 段，6 个检查。输入限定规范化域名、IN 类型键、非负整数 TTL、单调时间；正记录简化模型，不发送 DNS 报文，不模拟递归查询链、RRset、负缓存、DNSSEC 或 stale serving。",
           "sources": [
             "https://www.rfc-editor.org/info/rfc1034/"
           ]
@@ -846,15 +888,13 @@
         {
           "id": "practice.net.ethernet.learning",
           "title": "三端口学习交换机",
-          "prompt": "先预测 A 从端口1发给未知B，B从端口2回复A，C从端口2发给B，A移动至端口3，再观察B回包；实现抽象交换表。",
+          "prompt": "端口1、2、3，交换表初始为空。顺序收到(入端口,源MAC符号,目的MAC符号)：(1,A,B),(2,B,A),(2,C,B),(3,A,B),(2,B,A)。每步画出学习表及出端口集合；假设单交换机、普通单播、无环。",
           "completion_criteria": [
-            "未知单播排除入端口泛洪",
-            "学习来源而非目的",
-            "已知单播定向",
-            "同端口过滤",
-            "源迁移后更新"
+            "逐步填写学习表与出端口集合",
+            "解释学习、泛洪、过滤和迁移",
+            "区分模型和真实以太网帧"
           ],
-          "solution": "运行 下方原创 Python 脚本 Switch 段，6 个检查。A/B/C 代表合法单播 MAC，单交换机、无环、单广播域、端口有效；无 VLAN、老化、STP、广播组播或真实帧发送。",
+          "solution": "核验：出端口集合依次{2,3}、{1}、空、{2}、{3}；表依次{A:1}、{A:1,B:2}、{A:1,B:2,C:2}、{A:3,B:2,C:2}、同前。\n运行 下方原创 Python 脚本 Switch 段，6 个检查。A/B/C 代表合法单播 MAC，单交换机、无环、单广播域、端口有效；无 VLAN、老化、STP、广播组播或真实帧发送。",
           "sources": [
             "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ethernet1.html"
           ]

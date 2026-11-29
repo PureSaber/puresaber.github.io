@@ -35,6 +35,24 @@ function check(catalog,studio,exists){
   for(const r of catalog.routes){const order=new Map(r.node_refs.map((id,i)=>[id,i]));unique(r.node_refs,"route unique "+r.id);ok(r.node_refs.every(id=>nodes.has(id)&&nodes.get(id).required.every(p=>order.has(p)&&order.get(p)<order.get(id))),"route topo "+r.id);}
   ok(catalog.resources.every(r=>!r.scenes.includes("audio_only")||r.audio_grade==="A"),"A-only");
   ok(catalog.resources.filter(r=>r.id.startsWith("res.ietf.")||r.id=== "res.dordal.networks.2.0.11").every(r=>r.audio_grade==="U"),"network source audio U");
+  // V-017-01: the public exercise gives concrete input, not the expected output.
+  const practiceById=new Map(catalog.nodes.flatMap(n=>n.practice.map(p=>[p.id,p])));
+  for(const [id,input,answer] of [
+    ["practice.net.layering.tags","[0,255]","[3,2,1,65]"],
+    ["practice.net.reliability.stopwait","首个ACK丢失","[0,0,1]"],
+    ["practice.net.tcp.cumulative-ack","(107,H)","ABCDEFGH"],
+    ["practice.net.forwarding.longest-prefix","192.0.2.130/32","A、B、C、B、D"],
+    ["practice.net.layering.demux","(UDP,8000,[])","[[1,2],[],[4]]"],
+    ["practice.net.forwarding.ttl","TTL=4","A,B,A,B/到期/0"]
+  ]){
+    const p=practiceById.get(id);
+    ok(p&&p.prompt.includes(input),"self-contained prompt "+id);
+    ok(![p.prompt,...p.completion_criteria].join(" ").includes(answer),"answer not shown in prompt or criteria "+id);
+    ok(p.solution.includes(answer),"answer retained "+id);
+  }
+  for(const id of ["practice.net.layering.demux","practice.net.forwarding.ttl"])ok(labFiles[id]==="lab-systems-v013.js","systems lab mapping "+id);
+  ok(studio.includes('reveal.append(el("summary","核对答案与验证脚本"),el("p",p.solution,"answer"))'),"answer inside details");
+  ok(studio.includes('run.download=labFiles[p.id];reveal.append(run)'),"script inside details");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }
