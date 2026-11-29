@@ -32,6 +32,7 @@ tools:
     desktop:
       title: 桌面工具与媒体
       groups:
+        system-utilities: 系统与文件管理
         file-transfer: 文件传输与云存储
         remote-desktop: 网络与远程连接
         virtualization: 虚拟机与模拟器

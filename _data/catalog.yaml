@@ -809,6 +809,14 @@ nlp:
   type: 桌面工具
 
 productivity:
+- name: Stirling PDF
+  anchor: stirling-pdf
+  platforms: [Windows, macOS, Linux, Web]
+  icon: stirling-pdf.svg
+  url: https://github.com/Stirling-Tools/Stirling-PDF
+  summary: 合并、拆分、转换和编辑 PDF，支持桌面应用和网页界面。
+  type: PDF 处理
+  alias: PDF 合并PDF 拆分PDF 转换PDF
 - name: Microsoft Office
   family: microsoft-office
   anchor: microsoft-office
@@ -1070,6 +1078,32 @@ communication:
   summary: 端到端加密的消息和语音通话。
   type: 桌面 / 移动
 
+system-utilities:
+- name: Everything
+  anchor: everything
+  platforms: [Windows]
+  icon: everything.ico
+  url: https://www.voidtools.com/
+  summary: 快速搜索电脑中的文件和文件夹，支持按文件名、路径和扩展名筛选。
+  type: 文件搜索
+  alias: 文件搜索 本地搜索 文件夹 查找文件 voidtools
+- name: Microsoft PowerToys
+  anchor: powertoys
+  platforms: [Windows]
+  icon: powertoys.png
+  url: https://learn.microsoft.com/en-us/windows/powertoys/
+  summary: 集合窗口布局、批量重命名、快捷启动和键位映射等 Windows 效率工具。
+  type: 系统效率工具
+  alias: Power Toys 窗口管理 FancyZones PowerRename 批量改名
+- name: 7-Zip
+  anchor: 7zip
+  platforms: [Windows, macOS, Linux]
+  icon: 7zip.svg
+  url: https://www.7-zip.org/
+  summary: 压缩和解压 7z、ZIP 等文件，提供 Windows 图形界面及跨平台命令行。
+  type: 文件压缩
+  alias: 7zip 压缩 解压 ZIP RAR 7z
+
 file-transfer:
 - name: Google Drive
   anchor: google-drive
@@ -1215,6 +1249,30 @@ browsers:
   type: 浏览器
 
 media:
+- name: ShareX
+  anchor: sharex
+  platforms: [Windows]
+  icon: sharex.svg
+  url: https://getsharex.com/
+  summary: 截图、录屏、图片标注和 OCR 文字识别，并管理截图后的保存与分享。
+  type: 截图与录屏
+  alias: 截屏 长截图 录制屏幕 OCR 识字
+- name: draw.io（diagrams.net）
+  anchor: drawio
+  platforms: [Windows, macOS, Linux, Web]
+  icon: draw-io.svg
+  url: https://app.diagrams.net/
+  summary: 绘制流程图、UML、系统架构图和思维导图。
+  type: 流程图与绘图
+  alias: diagrams.net drawio UML 架构图 流程图
+- name: Squoosh
+  anchor: squoosh
+  platforms: [Web]
+  icon: squoosh.svg
+  url: https://squoosh.app/
+  summary: 在浏览器中压缩图片、调整尺寸并转换图片格式。
+  type: 图片处理
+  alias: 图片压缩 缩小图片 图片转换 JPEG WebP AVIF
 - name: OBS Studio
   platforms: [Windows, macOS, Linux]
   linux:
@@ -1350,6 +1408,14 @@ tool-directories:
   type: 工具目录
 
 online-tools:
+- name: IT-Tools
+  anchor: it-tools
+  platforms: [Web]
+  icon: it-tools.png
+  url: https://it-tools.tech/
+  summary: 在线使用 JSON 格式化、编码转换、哈希计算等开发小工具。
+  type: 在线工具集
+  alias: it tools JSON 编码 解码 哈希 小工具合集
 - name: Simon Willison’s Tools
   icon: simon-willison-tools.svg
   url: https://tools.simonwillison.net/

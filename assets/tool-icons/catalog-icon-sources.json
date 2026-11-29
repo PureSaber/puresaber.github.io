@@ -13,5 +13,13 @@
   "local-acfun.png": "https://github.com/KwaiAppTeam/AkDanmaku/blob/master/assets/resources/logo_acfun.png",
   "local-bbc.svg": "https://github.com/simple-icons/simple-icons/blob/5.0.0/icons/bbc.svg",
   "local-yahoo.svg": "https://github.com/FortAwesome/Font-Awesome/blob/7.x/svgs/brands/yahoo.svg",
-  "local-nga.svg": "https://github.com/chouchoui/QuanX/blob/master/Scripts/nga/nga.png"
+  "local-nga.svg": "https://github.com/chouchoui/QuanX/blob/master/Scripts/nga/nga.png",
+  "everything.ico": "https://github.com/voidtools/everything_shell_extension/blob/main/EverythingShell/res/Everything.ico",
+  "powertoys.png": "https://github.com/microsoft/PowerToys/blob/main/doc/images/icons/PowerToys%20icon/PNG/PowerToysAppList.targetsize-64.png",
+  "7zip.svg": "https://github.com/simple-icons/simple-icons/blob/develop/icons/7zip.svg",
+  "stirling-pdf.svg": "https://github.com/Stirling-Tools/Stirling-PDF/blob/main/docs/stirling.svg",
+  "sharex.svg": "https://github.com/simple-icons/simple-icons/blob/develop/icons/sharex.svg",
+  "draw-io.svg": "https://github.com/homarr-labs/dashboard-icons/blob/main/svg/draw-io.svg",
+  "squoosh.svg": "https://github.com/GoogleChromeLabs/squoosh/blob/dev/src/shared/prerendered-app/Intro/imgs/logo.svg",
+  "it-tools.png": "https://github.com/CorentinTh/it-tools/blob/main/public/apple-touch-icon.png"
 }
