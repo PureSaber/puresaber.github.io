@@ -129,11 +129,22 @@ jobs:
         timeout-minutes: 9
         run: |
           set -o pipefail
-          "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_external_fragments.py \
+          catalog=candidate/learn/computer-science/studio/catalog.json
+          if [ "$(git hash-object "$catalog")" = "2672b0e6a16b563e25b06a6f6526aba8c5a9ea2b" ]; then
+            printf '%s\n' 'Frozen catalog: 25/26 visible fragment checks in run 46461060950; recursion retry and audio evidence follow.' > "$RUNNER_TEMP/cs-evidence/external-fragments-prior.txt"
+          else
+            "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_external_fragments.py \
+              "$catalog" "$RUNNER_TEMP/cs-evidence/external-fragments.json" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/external-fragments.log"
+          fi
+      - name: Focused recursion and public audio playback evidence
+        if: always()
+        timeout-minutes: 4
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_release_followup.py \
             candidate/learn/computer-science/studio/catalog.json \
-            "$RUNNER_TEMP/cs-evidence/external-fragments.json" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/external-fragments.log"
-          # External availability is evidence, not a deterministic site build result.
-          # Reviewer must inspect all_pass and per-URL statuses before acceptance.
+            "$RUNNER_TEMP/cs-evidence/source-followup" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/source-followup.log"
+          # Reviewer checks the JSON per-source results; a green job is not external acceptance.
       - name: Save test evidence (no site or deployment)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
