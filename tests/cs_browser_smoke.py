@@ -512,6 +512,47 @@ def run_accessible_names(browser, candidate, catalog, label, viewport, out):
         ctx.close()
 
 
+def run_reflow(browser, candidate, catalog, label, viewport, out):
+    """CSS-pixel reflow equivalents; not native browser zoom or screen reader testing."""
+    ctx = browser.new_context(viewport=viewport)
+    ctx.route("**/*", lambda route: route.continue_()
+              if route.request.url.startswith(candidate + "/") else route.abort())
+    try:
+        page = ctx.new_page()
+        assert page.goto(candidate + "/learn/computer-science/studio/").ok
+        expect(page.locator("#nodes article")).to_have_count(len(catalog["nodes"]))
+        expect(page.locator("#resources article")).to_have_count(len(catalog["resources"]))
+        geometry = page.evaluate("""() => ({width:innerWidth,scrollWidth:document.documentElement.scrollWidth,
+          offenders:[...document.querySelectorAll('main *')].filter(e=>{
+            const r=e.getBoundingClientRect(),s=getComputedStyle(e);
+            return r.width>0 && r.height>0 && s.position!=='fixed' && (r.right>innerWidth+1 || r.left< -1);
+          }).slice(0,20).map(e=>({tag:e.tagName,id:e.id,className:String(e.className).slice(0,100)}))})""")
+        (out / f"{label}-reflow.json").write_text(json.dumps(geometry, indent=2), encoding="utf-8")
+        page.screenshot(path=out / f"{label}-reflow.png")
+        assert geometry["scrollWidth"] <= geometry["width"] + 1, geometry
+        # Browser accessibility-tree snapshots are machine evidence, not a screen reader session.
+        sections = ("#routes", "#nodes", "#library", "#labs", "#cards")
+        snapshot = {selector:page.locator(selector).aria_snapshot() for selector in sections}
+        (out / f"{label}-aria.json").write_text(json.dumps(snapshot, ensure_ascii=False, indent=2), encoding="utf-8")
+        page.locator("#query").fill("zzzz-no-matching-resource-zzzz")
+        expect(page.locator("#resources article")).to_have_count(0)
+        page.get_by_role("button", name="清除筛选").click()
+        expect(page.locator("#resources article")).to_have_count(len(catalog["resources"]))
+        node = catalog["nodes"][0]
+        status = page.locator(f'[id="status-{node["id"]}"]')
+        status.focus()
+        page.keyboard.press("End")
+        expect(status).to_have_value("completed")
+        page.keyboard.press("Tab")
+        save = page.locator(f'[id="save-{node["id"]}"]')
+        expect(save).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#summary h3")).to_have_text(f'1 / {len(catalog["nodes"])} 知识点已完成')
+        print(f"{label}: PASS — CSS-pixel reflow, search/reset, keyboard save, accessibility snapshots")
+    finally:
+        ctx.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     for name in ("candidate-root", "baseline-root", "output"):
@@ -545,6 +586,10 @@ def main():
                 attempt(label + "-legacy", lambda: run_legacy(browser, baseline_url, candidate_url, label, viewport))
             for label, viewport in viewports:
                 attempt(label + "-accessible-names", lambda: run_accessible_names(browser, candidate_url, catalog, label, viewport, out))
+            for width in (320, 720):
+                label = f'reflow-{width}'
+                viewport = {'width':width, 'height':900}
+                attempt(label, lambda: run_reflow(browser, candidate_url, catalog, label, viewport, out))
             for width in (390, 600, 768, 1024, 1440):
                 label = f"filter-{width}"
                 viewport = {"width": width, "height": 900}

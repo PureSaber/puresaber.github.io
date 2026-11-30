@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urljoin
 from playwright.sync_api import sync_playwright, Error
 
 FRAGMENT = 'https://cs50.harvard.edu/x/notes/3/#recursion'
@@ -10,6 +10,8 @@ AUDIO_ID = 'res.peterman.dns.2026-10-19'
 AUDIO_URL = 'https://www.developing.dev/p/e071-paul-mockapetris'
 START, END = 993, 1227
 DOC_HOSTS = {'cs50.harvard.edu', 'www.rfc-editor.org', 'docs.python.org'}
+# The exact blocked dependencies observed in V-046, only for their asset types.
+DOC_ASSETS = {'ajax.googleapis.com': {'script'}, 'fa.cs50.io': {'script', 'stylesheet', 'font'}}
 AUDIO_HOSTS = {'www.developing.dev', 'developing.dev', 'substack.com', 'substackcdn.com',
                'substack-post-media.s3.amazonaws.com', 'substack-video.s3.amazonaws.com'}
 TARGET = """id => {
@@ -26,17 +28,17 @@ TARGET = """id => {
 }"""
 STATE = """a => ({time:a.currentTime,duration:Number.isFinite(a.duration)?a.duration:null,
   paused:a.paused,seeking:a.seeking,readyState:a.readyState,networkState:a.networkState,
-  muted:a.muted,volume:a.volume,error:a.error?{code:a.error.code,message:a.error.message}:null,
+  muted:a.muted,volume:a.volume,error:a.error?{code:a.error.code,message:undefined}:null,
   sourceHost:a.currentSrc?new URL(a.currentSrc,document.baseURI).hostname:null})"""
 
 
-def allowed(url, mode):
+def allowed(url, mode, resource_type=None):
     p = urlsplit(url)
     if p.scheme != 'https' or p.port not in (None, 443) or p.username or p.password:
         return False
     host = p.hostname or ''
     if mode == 'document':
-        return host in DOC_HOSTS
+        return host in DOC_HOSTS or resource_type in DOC_ASSETS.get(host, ())
     return host in AUDIO_HOSTS or host.endswith(('.substack.com', '.substackcdn.com'))
 
 
@@ -45,7 +47,7 @@ def context_for(browser, mode):
     blocked = set()
     def route_request(route):
         req = route.request
-        if req.method in ('GET', 'HEAD') and allowed(req.url, mode):
+        if req.method in ('GET', 'HEAD') and allowed(req.url, mode, req.resource_type):
             route.continue_()
         else:
             blocked.add(urlsplit(req.url).hostname or '(non-http)')
@@ -103,27 +105,51 @@ def sample_audio(audio, start=START, end=END):
         const b=result.before,c=result.after;
         result.pass= !c.error && !c.paused && !c.seeking && !c.muted && c.volume>0 && c.readyState>=2 &&
           b.time>=start-1 && c.time<end && c.time-b.time>=0.6;
-      } catch(e) {result.error=String(e);result.last=state(a);result.pass=false;}
+      } catch(e) {result.error=e.name;result.last=state(a);result.pass=false;}
       finally {a.pause();}
       return result;
     }""", [start,end])
     return row
 
 
+def media_diagnostics(page):
+    """Only host/type/status; never serialize signed URLs, headers or media bytes."""
+    events = []
+    def response(res):
+        req = res.request
+        host = urlsplit(res.url).hostname
+        mime = (res.header_value('content-type') or '').split(';')[0].strip().lower()
+        if req.resource_type == 'media' or mime.startswith('audio/') or host == 'api.substack.com':
+            if len(events) < 100:
+                redirect = res.header_value('location')
+                events.append({'host':host, 'type':req.resource_type, 'status':res.status,
+                               'mime':mime, 'redirect_host':urlsplit(urljoin(res.url, redirect)).hostname if redirect else None})
+    def failed(req):
+        if req.resource_type == 'media' or urlsplit(req.url).hostname == 'api.substack.com':
+            if len(events) < 100:
+                events.append({'host':urlsplit(req.url).hostname,'type':req.resource_type,
+                               'failure':(req.failure or 'unknown').split()[0]})
+    page.on('response', response)
+    page.on('requestfailed', failed)
+    return events
+
+
 def probe_audio(page):
     row = {'resource_id':AUDIO_ID,'requested_url':AUDIO_URL,'chapter_seconds':[START,END],'status':'navigation_error'}
+    row['network'] = media_diagnostics(page)
     try:
         response = page.goto(AUDIO_URL, wait_until='domcontentloaded', timeout=20000)
         row.update(http_status=response.status if response else None, final_url=page.url)
         if not response or not 200 <= response.status < 300:
             row['status']='http_error'
             return row
+        row['codec_support'] = page.evaluate("""() => Object.fromEntries(['audio/mpeg','audio/mp4; codecs=mp4a.40.2','audio/ogg; codecs=opus','audio/webm; codecs=opus','audio/wav'].map(t=>[t,document.createElement('audio').canPlayType(t)]))""")
         audio = page.locator('audio').first
         audio.wait_for(state='attached', timeout=12000)
         row['playback'] = sample_audio(audio)
         row['status'] = 'pass' if row['playback']['pass'] else 'playback_unverified'
     except Error as exc:
-        row.update(status='playback_unverified',error=str(exc)[:500])
+        row.update(status='playback_unverified',error=type(exc).__name__)
     return row
 
 
@@ -141,6 +167,7 @@ def main():
     with sync_playwright() as pw:
         browser=pw.chromium.launch(executable_path=args.chromium,args=['--autoplay-policy=no-user-gesture-required'])
         report['browser']=browser.version
+        report['document_dependency_policy']={host:sorted(kinds) for host,kinds in DOC_ASSETS.items()}
         for mode,probe in [('document',lambda page:probe_fragment(page,args.output)),('audio',probe_audio)]:
             ctx,blocked=context_for(browser,mode)
             try:
