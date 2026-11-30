@@ -87,7 +87,8 @@ async function boot(){
   }
   $("filters").addEventListener("submit",e=>e.preventDefault());
   $("filters").addEventListener("input",renderLibrary);
-  $("filters").addEventListener("reset",()=>queueMicrotask(renderLibrary));
+  // Native reset applies control defaults after dispatch; render in the next task.
+  $("filters").addEventListener("reset",()=>setTimeout(renderLibrary,0));
   function renderPractice(){
     const state=snapshot();$("labs").replaceChildren();
     for(const n of catalog.nodes)for(const p of n.practice){

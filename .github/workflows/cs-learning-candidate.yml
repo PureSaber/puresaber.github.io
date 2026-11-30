@@ -16,6 +16,9 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 25
     env:
       BASELINE_SHA: ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26
@@ -61,11 +64,13 @@ jobs:
           {
             for file in tests/fixtures/cs-studio/lab-*.py; do
               echo "$file"
-              timeout 20 python3 -I "$file"
+              timeout 20 python3 -I "$file" || exit $?
+              echo "PASS $file (exit 0)"
             done
             for file in tests/fixtures/cs-studio/lab-*.js; do
               echo "$file"
-              timeout 20 node "$file"
+              timeout 20 node "$file" || exit $?
+              echo "PASS $file (exit 0)"
             done
           } 2>&1 | tee "$RUNNER_TEMP/cs-evidence/labs.log"
       - name: Install isolated Pages build dependencies
@@ -109,6 +114,7 @@ jobs:
           echo "$baseline" > "$RUNNER_TEMP/cs-evidence/browser-baseline.txt"
           "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_browser_smoke.py \
             --candidate-root candidate --baseline-root "$baseline" \
+            --candidate-site "$RUNNER_TEMP/cs-candidate-site" \
             --output "$RUNNER_TEMP/cs-evidence/browser" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/browser.log"
       - name: Save test evidence (no site or deployment)
         if: always()

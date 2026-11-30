@@ -4,6 +4,8 @@ import functools
 import hashlib
 import json
 import threading
+import traceback
+import re
 from contextlib import contextmanager
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -80,6 +82,9 @@ def run(browser, candidate, baseline, root, out, catalog, label, viewport):
         def reset():
             page.get_by_role("button", name="清除筛选").click()
             count_resources(len(catalog["resources"]))
+            for field in ("query", "type", "scene", "language", "difficulty", "topic", "route-filter"):
+                expect(page.locator("#" + field)).to_have_value("")
+            expect(page.locator("#resource-count")).to_have_text(f'{len(catalog["resources"])} 份资料')
         page.locator("#query").fill("zzzz-no-matching-resource-zzzz")
         count_resources(0)
         expect(page.locator("#resources")).to_contain_text("没有符合当前条件的资料")
@@ -172,7 +177,61 @@ def run(browser, candidate, baseline, root, out, catalog, label, viewport):
         expect(done).to_have_text("取消完成")
         state_file.unlink()
         assert not errors, errors
-        print(f"{label}: PASS — routes, facets, reveal, download, progress, review, cross-tab, import/export, overflow")
+        print(f"{label}: PASS — routes, facets, reset, reveal, download, progress, review, cross-tab, import/export, overflow")
+    except Exception:
+        try:
+            if ctx.pages:
+                ctx.pages[0].screenshot(path=out / f"{label}-failure.png", timeout=3000)
+        except Exception as error:
+            print(f"{label}: failure screenshot unavailable: {error}")
+        raise
+    finally:
+        ctx.close()
+
+
+def run_legacy(browser, baseline, candidate, label, viewport):
+    """Compare selected real built old-site routes and exercise both search UIs."""
+    paths = ("/", "/tools/", "/components/", "/resources/", "/projects/",
+             "/mobile/", "/mobile/archive/", "/learn/", "/learn/computer-science/",
+             "/learn/english/", "/learn/finance-investment/",
+             "/learn/mathematics-statistics/", "/learn/quantitative-research/", "/career/")
+    ctx = browser.new_context(viewport=viewport)
+    ctx.route("**/*", lambda route: route.continue_()
+              if route.request.url.startswith((candidate + "/", baseline + "/")) else route.abort())
+    try:
+        page = ctx.new_page()
+        def inspect(origin, path):
+            assert page.goto(origin + path).ok, (origin, path)
+            return (page.title(), page.locator("h1").all_text_contents(),
+                    page.locator("nav a").evaluate_all("(links) => links.map(a => [a.textContent, a.getAttribute('href')])"))
+        for path in paths:
+            original = inspect(baseline, path)
+            assert original[0] and original[1], path
+            assert inspect(candidate, path) == original, path
+        def search(origin):
+            assert page.goto(origin + "/").ok
+            query = page.locator("#catalog-query")
+            query.fill("Docker")
+            expect(page.locator("#search-status")).to_have_text(re.compile(r"找到 [1-9][0-9]* 项"))
+            count = page.locator("#search-results li").count()
+            assert count > 0
+            query.fill("zzzz-no-matching-resource-zzzz")
+            expect(page.locator("#search-status")).to_have_text("没有匹配的条目")
+            page.locator("#clear-search").click()
+            expect(query).to_have_value("")
+            expect(page.locator("#search-status")).to_have_text("")
+            assert page.goto(origin + "/mobile/").ok
+            mobile = page.locator("#app-search")
+            status = page.locator(".result-count")
+            expect(status).to_have_text(re.compile(r"^[1-9][0-9]* 个应用"))
+            original = status.inner_text()
+            mobile.fill("zzzz-no-matching-resource-zzzz")
+            expect(status).to_have_text("0 个应用")
+            mobile.fill("")
+            expect(status).to_have_text(original)
+            return count, original
+        assert search(candidate) == search(baseline)
+        print(f"{label}: PASS — built legacy {len(paths)} routes, navigation and home/mobile search")
     finally:
         ctx.close()
 
@@ -181,6 +240,7 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ("candidate-root", "baseline-root", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
+    parser.add_argument("--candidate-site", type=Path, help="Actual candidate build for old-site regression")
     args = parser.parse_args()
     root = args.candidate_root.resolve(strict=True)
     baseline = args.baseline_root.resolve(strict=True)
@@ -190,11 +250,30 @@ def main():
     with server(root) as candidate_url, server(baseline) as baseline_url, sync_playwright() as pw:
         browser = pw.chromium.launch()
         print("Chromium:", browser.version)
+        failures = []
+        viewports = (("desktop", {"width": 1440, "height": 900}), ("mobile", {"width": 390, "height": 844}))
+        def attempt(label, fn):
+            try:
+                fn()
+            except Exception:
+                failures.append(label)
+                print(f"{label}: FAIL", flush=True)
+                traceback.print_exc()
         try:
-            for label, viewport in (("desktop", {"width": 1440, "height": 900}), ("mobile", {"width": 390, "height": 844})):
-                run(browser, candidate_url, baseline_url, root, out, catalog, label, viewport)
+            for label, viewport in viewports:
+                attempt(label, lambda: run(browser, candidate_url, baseline_url, root, out, catalog, label, viewport))
+            if args.candidate_site is not None:
+                def legacy():
+                    with server(args.candidate_site.resolve(strict=True)) as built_url:
+                        for label, viewport in viewports:
+                            attempt(label + "-legacy", lambda: run_legacy(browser, baseline_url, built_url, label, viewport))
+                attempt("legacy-build", legacy)
+            else:
+                print("Legacy built-site regression: NOT RUN (no --candidate-site)")
         finally:
             browser.close()
+        if failures:
+            raise SystemExit("Failed: " + ", ".join(failures))
 
 
 if __name__ == "__main__":

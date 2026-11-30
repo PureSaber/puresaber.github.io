@@ -3,16 +3,43 @@ const query = document.querySelector("#catalog-query");
 const clear = document.querySelector("#clear-search");
 const platformSelect = document.querySelector("#tool-platform");
 const status = document.querySelector("#search-status");
-const extensions = document.querySelector("details.extensions#extensions");
-const extensionsSummary = document.querySelector("#extensions-title");
-const defaultExtensionsLabel = extensionsSummary?.textContent;
-const requestedHost = new URLSearchParams(location.search).get("host");
-if (requestedHost && platformSelect && Array.from(platformSelect.options).some(option => option.value === requestedHost)) {
-  platformSelect.value = requestedHost;
+const componentKind = document.querySelector("#component-kind");
+const componentEcosystem = document.querySelector("#component-ecosystem");
+const componentFunction = document.querySelector("#component-function");
+
+// Build filters from the server-rendered component inventory. No duplicate item definitions.
+function initializeComponentFilters() {
+  const cards = Array.from(document.querySelectorAll("#components .resources > li[data-kind]"));
+  const controls = [
+    [componentKind, "kind", { library: "软件库", framework: "框架", plugin: "插件", sdk: "SDK", runtime: "运行时", tool: "辅助工具" }],
+    [componentEcosystem, "ecosystems", null],
+    [componentFunction, "functions", null],
+    [platformSelect, "hosts", null],
+  ];
+  for (const [select, attribute, labels] of controls) {
+    if (!select) continue;
+    const values = new Set();
+    for (const card of cards) {
+      for (const value of (card.dataset[attribute] || "").split("|")) {
+        if (value) values.add(value);
+      }
+    }
+    for (const value of [...values].sort((a, b) => a.localeCompare(b, "zh-CN"))) {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = labels?.[value] || value;
+      select.append(option);
+    }
+  }
+  const params = new URLSearchParams(location.search);
+  for (const [key, control] of [["host", platformSelect], ["kind", componentKind], ["ecosystem", componentEcosystem], ["function", componentFunction]]) {
+    const value = params.get(key);
+    if (value && control && Array.from(control.options).some(option => option.value === value)) control.value = value;
+  }
 }
+initializeComponentFilters();
 const normalize = (text) => text.normalize("NFKC").toLowerCase();
 let filtering = false;
-let extensionsWereOpen = false;
 
 // Families are separate presentation containers; placement is not a product hierarchy.
 function groupProductFamilies() {
@@ -82,7 +109,7 @@ const familyRecords = new Map();
 
 function indexCard(card, labels, inheritedPlatforms = []) {
   const content = Array.from(card.children)
-    .filter((child) => child !== extensions && !child.matches(".tool-platforms, .tool-linux-note, .product-family"))
+    .filter((child) => !child.matches(".extensions, .tool-platforms, .tool-linux-note, .product-family"))
     .map((child) => (child.matches(".catalog-card-heading") ? child.firstElementChild : child).textContent)
     .join(" ");
   const link = card.querySelector("a");
@@ -92,6 +119,35 @@ function indexCard(card, labels, inheritedPlatforms = []) {
     keywords: normalize([...labels, content, card.dataset.originalLabels ?? "", card.dataset.alias ?? "", link?.getAttribute("href")].join(" ")),
   };
 }
+
+
+function indexProduct(card, labels) {
+  if (card.classList.contains("family-shortcut")) {
+    return { element: card, shortcut: card.dataset.target };
+  }
+  const record = indexCard(card, labels);
+  record.ecosystem = card.classList.contains("family-ecosystem");
+  const family = card.querySelector(":scope > .product-family");
+  if (family) {
+    record.family = family;
+    record.members = Array.from(family.querySelectorAll(":scope > .family-members > li"), member => {
+      const child = indexProduct(member, [...labels, card.querySelector(".family-title").textContent]);
+      familyRecords.set(member.id, child);
+      return child;
+    });
+  }
+  const folder = card.querySelector(":scope > details.extensions");
+  if (folder) {
+    record.extensionFolder = folder;
+    record.extensionSummary = folder.querySelector("summary");
+    record.extensionLabel = record.extensionSummary.textContent;
+    const hostName = card.querySelector(".catalog-card-heading h5")?.textContent ?? "";
+    record.extensions = Array.from(folder.querySelectorAll(":scope > .extension-list > li"), extension =>
+      indexCard(extension, [...labels, hostName, record.extensionLabel], record.platforms));
+  }
+  return record;
+}
+
 
 const sections = Array.from(document.querySelectorAll(".catalog-section"), (section) => ({
   element: section,
@@ -103,72 +159,71 @@ const sections = Array.from(document.querySelectorAll(".catalog-section"), (sect
         category.querySelector("h3").textContent,
         group.querySelector("h4").textContent,
       ];
-      const cards = Array.from(group.querySelectorAll(":scope > .resources > li"), (card) => {
-        if (card.classList.contains("family-shortcut")) return { element: card, shortcut: card.dataset.target };
-        const record = indexCard(card, labels);
-        record.ecosystem = card.classList.contains("family-ecosystem");
-        const family = card.querySelector(":scope > .product-family");
-        if (family) {
-          record.family = family;
-          record.members = Array.from(family.querySelectorAll(".family-members > li"), member => {
-            const child = indexCard(member, [...labels, card.querySelector(".family-title").textContent]);
-            familyRecords.set(member.id, child);
-            return child;
-          });
-        }
-        if (card.contains(extensions)) {
-          const host = card.querySelector("h5").textContent;
-          const extensionLabels = [...labels, host, defaultExtensionsLabel];
-          record.extensions = Array.from(extensions.querySelectorAll(".extension-list > li"), (extension) =>
-            indexCard(extension, extensionLabels, record.platforms));
-        }
-        return record;
-      });
+      const cards = Array.from(group.querySelectorAll(":scope > .resources > li"),
+        card => indexProduct(card, labels));
       return { element: group, cards };
     }),
   })),
 }));
 
 function matchesCard(card, terms, platform) {
-  return (!platform || card.platforms.includes(platform)) && terms.every(term => card.keywords.includes(term));
+  const element = card.element;
+  return (!platform || card.platforms.includes(platform))
+    && (!componentKind?.value || element.dataset.kind === componentKind.value)
+    && (!componentEcosystem?.value || (element.dataset.ecosystems || "").split("|").includes(componentEcosystem.value))
+    && (!componentFunction?.value || (element.dataset.functions || "").split("|").includes(componentFunction.value))
+    && terms.every(term => card.keywords.includes(term));
 }
-function filterCard(card, terms, platform) {
+
+function filterCard(card, terms, platform, matched) {
   if (card.shortcut) {
     const source = familyRecords.get(card.shortcut);
     card.element.hidden = !source || !matchesCard(source, terms, platform);
     return 0;
   }
+
   const matches = !card.ecosystem && matchesCard(card, terms, platform);
   let memberCount = 0;
   if (card.members) {
-    for (const member of card.members) memberCount += filterCard(member, terms, platform);
+    for (const member of card.members) memberCount += filterCard(member, terms, platform, matched);
     card.family.hidden = memberCount === 0;
     if ((terms.length || platform) && memberCount) card.family.open = true;
   }
+
   let extensionCount = 0;
   if (card.extensions) {
+    const folder = card.extensionFolder;
+    if (terms.length && !filtering) card.extensionsWereOpen = folder.open;
     for (const extension of card.extensions) {
-      extensionCount += filterCard(extension, terms, platform);
+      const extensionMatches = matchesCard(extension, terms, platform);
+      extension.element.hidden = !extensionMatches;
+      if (extensionMatches) {
+        extensionCount += 1;
+        // Extensions belong to the unified plugin catalog. Do not inflate
+        // the normal tools count just because a host's folder is expanded.
+        if (terms.length) matched.add("plugin:" + extension.element.dataset.pluginAnchor);
+      }
     }
-    extensions.hidden = extensionCount === 0;
-    extensionsSummary.textContent = terms.length && extensionCount > 0
+    folder.hidden = extensionCount === 0;
+    card.extensionSummary.textContent = terms.length && extensionCount
       ? `匹配 ${extensionCount} 个扩展 · 共 ${card.extensions.length} 个`
-      : defaultExtensionsLabel;
-    if (terms.length) {
-      extensions.open = extensionCount > 0;
-    } else if (filtering) {
-      extensions.open = extensionsWereOpen;
-    }
+      : card.extensionLabel;
+    if (terms.length) folder.open = extensionCount > 0;
+    else if (filtering) folder.open = Boolean(card.extensionsWereOpen);
   }
+
   card.element.hidden = !matches && extensionCount === 0 && memberCount === 0;
-  return Number(matches) + extensionCount + memberCount;
+  if (matches) matched.add(card.element);
+  // A matching plugin makes its host group visible during search, while
+  // the separate tools count remains based on actual products.
+  return Number(matches) + memberCount + (terms.length ? extensionCount : 0);
 }
+
 
 function filterCatalog() {
   const platform = platformSelect?.value;
   const terms = normalize(query.value).trim().split(/\s+/).filter(Boolean);
-  if (extensions && terms.length && !filtering) extensionsWereOpen = extensions.open;
-  let total = 0;
+  const matched = new Set();
 
   for (const section of sections) {
     let sectionCount = 0;
@@ -177,23 +232,23 @@ function filterCatalog() {
       for (const group of category.groups) {
         let groupCount = 0;
         for (const card of group.cards) {
-          groupCount += filterCard(card, terms, platform);
+          groupCount += filterCard(card, terms, platform, matched);
         }
         const shortcutsVisible = group.cards.some(card => card.shortcut && !card.element.hidden);
         group.element.hidden = groupCount === 0 && !shortcutsVisible;
         categoryCount += groupCount || Number(shortcutsVisible);
-        total += groupCount;
       }
       category.element.hidden = categoryCount === 0;
       sectionCount += categoryCount;
     }
     section.element.hidden = sectionCount === 0;
-
   }
 
+  const total = matched.size;
   filtering = terms.length > 0;
   clear.hidden = query.value === "";
-  if (!filtering && !platform) {
+  const componentFiltered = Boolean(componentKind?.value || componentEcosystem?.value || componentFunction?.value);
+  if (!filtering && !platform && !componentFiltered) {
     status.textContent = "共 " + total + " 项";
   } else if (total === 0) {
     status.textContent = "没有匹配的条目";
@@ -203,18 +258,23 @@ function filterCatalog() {
   sidebar.refresh();
 }
 
+
 function revealTarget(hash) {
   const target = document.getElementById(hash.slice(1));
   const wasHidden = target?.closest("[hidden]");
   if (wasHidden) {
     query.value = "";
     if (platformSelect) platformSelect.value = "";
+    for (const control of [componentKind, componentEcosystem, componentFunction]) if (control) control.value = "";
     filterCatalog();
   }
-  if (target && extensions?.contains(target)) extensions.open = true;
-  const family = target?.closest('.product-family');
-  const wasClosed = family && !family.open;
-  if (family) family.open = true;
+  let wasClosed = false;
+  for (let parent = target; parent; parent = parent.parentElement) {
+    if (parent.matches("details.extensions, details.product-family") && !parent.open) {
+      parent.open = true;
+      wasClosed = true;
+    }
+  }
   return wasHidden || wasClosed ? target : null;
 }
 
@@ -286,12 +346,6 @@ function initializeSidebar() {
     for (const { element: category, groups } of section.categories) {
       const item = categoriesById.get(category.id);
       const [labelLink, children] = item.children;
-      if (section.element.id === "plugins") {
-        // Plugin ecology is a single navigation level; groups remain internal.
-        list.append(item);
-        register(category, labelLink);
-        continue;
-      }
       const details = document.createElement("details");
       const summary = document.createElement("summary");
       summary.textContent = labelLink.textContent;
@@ -390,6 +444,7 @@ function initializeSidebar() {
 
 query.addEventListener("input", filterCatalog);
 platformSelect?.addEventListener("change", filterCatalog);
+for (const control of [componentKind, componentEcosystem, componentFunction]) control?.addEventListener("change", filterCatalog);
 clear.addEventListener("click", () => {
   query.value = "";
   filterCatalog();
