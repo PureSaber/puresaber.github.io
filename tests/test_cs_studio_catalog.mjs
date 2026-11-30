@@ -240,6 +240,22 @@ function check(catalog,studio,exists){
   ok([tcp,rel].every(n=>n.resource_refs.some(r=>r.resource_id===rfc.id&&r.role==="supplementary")&&n.resource_refs.some(r=>r.resource_id==="res.stanford.cs144.2026fall"&&r.role==="primary")),"v026 shared RFC and main course");
   ok(catalog.resources.filter(r=>r.resolved_url===rfc.resolved_url).length===1,"v026 canonical RFC");
   ok(JSON.stringify(tcp.required)===JSON.stringify(["cs.net.reliability"])&&tcp.suggested.length===0,"v026 unchanged prerequisites");
+
+  // V-031: reviewed IPv4 models; corrected CIDR source awaits independent re-review.
+  const fwd=nodes.get("cs.net.forwarding");
+  for(const id of ["cidr-subnet","icmp-feedback"]){
+    const pid="practice.net.forwarding."+id;
+    ok(fwd.practice.some(p=>p.id===pid)&&fwd.review.some(q=>q.id==="review.net.forwarding."+id),"v027 ownership "+id);
+    ok(labFiles[pid]==="lab-ipv4-v027.py","v027 download "+id);
+  }
+  ok(fwd.next_notes.some(s=>s.includes("16–31")&&s.includes("32–63")),"V-031-01 explicit erratum");
+  for(const v of [...fwd.practice,...fwd.review])ok(!v.sources.includes("https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html"),"V-031-01 precise source "+v.id);
+  ok(practiceById.get("practice.net.forwarding.cidr-subnet").sources.includes("https://www.rfc-editor.org/rfc/rfc3021.html#section-2.1"),"point-to-point source");
+  for(const id of ["res.ietf.rfc4632","res.ietf.rfc1812"]){
+    ok(res.get(id).audio_grade==="U"&&res.get(id).duration_minutes===null,"v027 resource "+id);
+    ok(fwd.resource_refs.some(r=>r.resource_id===id&&r.role==="supplementary"),"v027 reference "+id);
+  }
+  ok(JSON.stringify(fwd.required)===JSON.stringify(["cs.net.layering"])&&fwd.suggested.length===0,"v027 edges unchanged");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }

@@ -1,0 +1,6 @@
+# V-030-01: non-production build overlay, not a Pages settings change.
+# Use only with an isolated local build; verify the actual artifact afterward.
+exclude:
+  - tests
+  - scripts
+  - docs/cs-learning

@@ -604,11 +604,23 @@
       "id": "cs.net.forwarding",
       "title": "分组转发",
       "objectives": [
-        "解释分组交换与转发"
+        "解释分组交换与转发",
+        "计算IPv4前缀掩码、地址集合和常规LAN主机范围，并判断精确前缀聚合",
+        "给定IPv4转发失败原因与数据报类别，区分ICMP差错生成、抑制及反馈送达"
       ],
       "concepts": [
         "转发表",
-        "最长前缀匹配"
+        "最长前缀匹配",
+        "CIDR前缀",
+        "子网掩码",
+        "网络地址",
+        "广播地址",
+        "地址数量与可用主机数量",
+        "精确聚合与对齐",
+        "ICMP Type/Code",
+        "Time Exceeded",
+        "Destination Unreachable",
+        "ICMP差错抑制"
       ],
       "required": [
         "cs.net.layering"
@@ -621,6 +633,14 @@
         },
         {
           "resource_id": "res.dordal.networks.2.0.11",
+          "role": "supplementary"
+        },
+        {
+          "resource_id": "res.ietf.rfc4632",
+          "role": "supplementary"
+        },
+        {
+          "resource_id": "res.ietf.rfc1812",
           "role": "supplementary"
         }
       ],
@@ -636,7 +656,7 @@
           ],
           "solution": "核验：五个目标的下一跳为A、B、C、B、D；删除默认后198.51.100.1无匹配。选择匹配中前缀最长者。\n逐条判断地址前缀匹配，选择最大前缀长度；运行 forwarding 段。固定合法IPv4地址，不模拟路由协议、等价多路径、广播发送或真实转发。",
           "sources": [
-            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html"
+            "https://www.rfc-editor.org/rfc/rfc4632.html#section-5.1"
           ]
         },
         {
@@ -650,8 +670,38 @@
           ],
           "solution": "核验：TTL3→A,B,H/抵达/1；TTL2→A,B/到期/0；TTL1→A/到期/0；无路由→A,B/无路由/3；循环→A,B,A,B/到期/0。\n运行 forward 段；使用抽象目的标识与固定下一跳表、每跳减1；不实现真实IPv4前缀查找（另有v0.12）、ICMP报文、首部校验或本地交付异常。",
           "sources": [
-            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html",
             "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.3.1"
+          ]
+        },
+        {
+          "id": "practice.net.forwarding.cidr-subnet",
+          "title": "IPv4 子网边界与精确前缀聚合",
+          "prompt": "普通IPv4单播LAN接口192.0.2.77/26。先手算网络地址、点分十进制掩码、地址总数、广播地址、可用主机地址范围及数量；分别判断.63、.64、.126、.127、.128是否属于该前缀（前三个八位组均192.0.2）。再求两组前缀的最简精确并集表示：(1)192.0.2.0/26与192.0.2.64/26，(2)192.0.2.64/26与192.0.2.128/26。最后计算/31、/32的地址总数。先独立填写，再运行参考Python subnet段。",
+          "completion_criteria": [
+            "完整写出网络、掩码、容量、广播和常规主机范围",
+            "逐项区分前缀成员资格与可分配主机地址",
+            "精确聚合不增加原并集之外的地址，并区分地址总数和主机数"
+          ],
+          "solution": "网络192.0.2.64/26，掩码255.255.255.192，总64个地址；广播192.0.2.127，常规可分配主机.65–.126共62个（不扣除管理员预留）。五项前缀成员结果False、True、True、True、False；网络地址与广播地址属于前缀但不是本题常规可分配主机。第一组精确聚合为192.0.2.0/25，第二组虽然相邻却不满足共同/25的对齐边界，需保留两个/26。/31有2个地址，/32有1个；不要机械套用总数减2，/31点到点链路与/32主机路由语义不同。运行 lab-ipv4-v027.py subnet段。仅地址集合计算，不表示自动发布聚合路由、实际接口配置或报文转发。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc4632.html#section-3.1",
+            "https://www.rfc-editor.org/rfc/rfc3021.html#section-2.1",
+            "https://docs.python.org/3.13/library/ipaddress.html"
+          ]
+        },
+        {
+          "id": "practice.net.forwarding.icmp-feedback",
+          "title": "IPv4 ICMP：转发失败与差错反馈",
+          "prompt": "给定路由器已经判定每个数据报的结果，忽略格式错误、限速、接口关闭差错生成等额外条件，默认有效源地址、普通IPv4单播、首片或未分片。依次输入：(1)TTL到期，(2)完全无匹配路由（包括默认路由），(3)转发成功，(4)TTL到期但原包是ICMP差错，(5)TTL到期且IP目的为广播/组播，(6)无路由且原包以链路层广播/组播送达，(7)TTL到期但不是首片，(8)无路由但源地址无效。先判断是否生成ICMP差错，若生成写出类型/代码，再运行参考Python icmp段。",
+          "completion_criteria": [
+            "为八个已给定事件逐项写出差错类型与代码或不生成",
+            "解释差错抑制条件为何优先于普通生成规则",
+            "区分反馈生成、实际反馈送达和IP可靠性"
+          ],
+          "solution": "(1)Type 11 Code 0（转发TTL到期）；(2)Type 3 Code 0（网络不可达）；(3)–(8)不生成本模型的ICMP差错。第4项只指ICMP差错而非所有ICMP报文；第5/6项为IP或链路层广播/组播；第7/8项为非首片、无效源地址。RFC1812 §4.3.2.7的抑制规则优先于差错生成规则。模型预先给定失败原因，不推断真实路由器先检查哪个条件；未覆盖其他ICMP代码、特殊参数错误、限速、报文生成/返回路径或ICMPv6。反馈可能丢失或被过滤，无反馈不等于成功，也不证明故障位置。运行 lab-ipv4-v027.py icmp段。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc792.html",
+            "https://www.rfc-editor.org/rfc/rfc1812.html"
           ]
         }
       ],
@@ -661,7 +711,7 @@
           "prompt": "同时匹配 /24、/25、/32 三条路由，选择哪条？",
           "answer": "/32，最长匹配前缀最具体；不由表中先后顺序决定。",
           "sources": [
-            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html"
+            "https://www.rfc-editor.org/rfc/rfc4632.html#section-5.1"
           ]
         },
         {
@@ -669,8 +719,24 @@
           "prompt": "两台路由器因表不一致将数据报反复互送，TTL能解决路由计算错误吗？",
           "answer": "不能；它限制该数据报的转发寿命，不能修正路由表。",
           "sources": [
-            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html",
             "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.3.1"
+          ]
+        },
+        {
+          "id": "review.net.forwarding.cidr-subnet",
+          "prompt": "192.0.2.64/26与192.0.2.128/26相邻，是否能在不扩大地址覆盖范围的条件下合成一个/25？",
+          "answer": "不能；/25的最后一字节起点必须是0或128。两个/26跨越该边界，不能精确合成一个/25。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc4632.html",
+            "https://docs.python.org/3.13/library/ipaddress.html"
+          ]
+        },
+        {
+          "id": "review.net.forwarding.icmp-feedback",
+          "prompt": "路由器收到一个普通单播IPv4 ICMP差错报文，转发时TTL耗尽，是否再生成一个ICMP Time Exceeded差错？",
+          "answer": "不生成；不得因接收到ICMP差错而再生成ICMP差错。该抑制规则优先。ICMP Echo等查询报文不等同于ICMP差错。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc1812.html"
           ]
         }
       ],
@@ -679,7 +745,9 @@
       ],
       "next_notes": [
         "CS144 week4 Wed（目录定位）",
-        "给定前缀表选择最长匹配。"
+        "给定前缀表选择最长匹配。",
+        "先掌握IPv4前缀与子网边界，再练最长前缀匹配及TTL，最后阅读RFC1812差错反馈小节；基础二进制与位运算为建议学习准备。",
+        "子网计算请读RFC 4632 §3.1及Python ipaddress；Dordal 2.0.11 §9.6的147.126.16.0/20示例第三字节范围应为16–31，不是32–63。"
       ]
     },
     {
@@ -2722,6 +2790,57 @@
       "fee": "免费阅读",
       "duration_minutes": null,
       "recommendation": "在CS144主线之后按小节查阅协议定义；先看§2.2，再结合累计ACK实验看§3.4，做半关闭实验时看§3.6.1。不要求初学者通读规范。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc4632",
+      "title": "Classless Inter-domain Routing (CIDR): The Internet Address Assignment and Aggregation Plan",
+      "authors": [
+        "V. Fuller",
+        "T. Li"
+      ],
+      "institution": "IETF",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc4632.html",
+      "resolved_url": "https://www.rfc-editor.org/rfc/rfc4632.html",
+      "observed_version": "RFC 4632 / BCP 122 (2006-08); obsoletes RFC 1519",
+      "checked_at": "2026-11-29",
+      "evidence": "官方HTML首部、§3.1 前缀记法和地址数量表、§5.1 最长匹配及聚合空洞处理；仅核查指定小节，不作完整更新审计。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "结合子网计算和最长前缀匹配练习查阅；区分地址集合聚合与真实路由公告。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc1812",
+      "title": "Requirements for IP Version 4 Routers",
+      "authors": [
+        "F. Baker (Ed.)"
+      ],
+      "institution": "IETF",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc1812.html",
+      "resolved_url": "https://www.rfc-editor.org/rfc/rfc1812.html",
+      "observed_version": "RFC 1812 (1995-06), Standards Track; limited section review",
+      "checked_at": "2026-11-29",
+      "evidence": "官方HTML首部、§4.3.2.7 差错抑制、§4.3.2.8 限速、§4.3.3.1 完全无路由、§5.2.7.3及§5.3.1 TTL到期；未审计全规范或其全部更新，未采用旧Source Quench规则。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "阅读指定ICMP/TTL小节，联系逐跳转发与差错反馈模型；不要求通读。",
       "scenes": [
         "focused_reading"
       ],
