@@ -278,7 +278,44 @@ def run_keyboard_and_lifecycle(browser, candidate, catalog, label, viewport, out
         expect(page.locator(f'[id="{href[1:]}"]')).to_be_focused()
         # Search and reset with keyboard; traverse all six facet controls.
         query = page.locator("#query")
+        # V-041-01: inspect actual rendered colors, not static CSS tokens.
+        query.scroll_into_view_if_needed()
+        def search_contrast():
+            return query.evaluate("""el => {
+              const s = getComputedStyle(el);
+              const rgb = value => value.match(/[0-9.]+/g).slice(0, 3).map(Number);
+              const luminance = value => rgb(value).map(v => v / 255)
+                .map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)
+                .reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+              const ratio = (a,b) => (Math.max(luminance(a), luminance(b)) + .05) /
+                (Math.min(luminance(a), luminance(b)) + .05);
+              let parent = el.parentElement;
+              while (parent && getComputedStyle(parent).backgroundColor === "rgba(0, 0, 0, 0)")
+                parent = parent.parentElement;
+              const outer = getComputedStyle(parent || document.body).backgroundColor;
+              return {border:s.borderTopColor, inner:s.backgroundColor, outer,
+                border_width:parseFloat(s.borderTopWidth), border_style:s.borderTopStyle,
+                border_inner:ratio(s.borderTopColor,s.backgroundColor),
+                border_outer:ratio(s.borderTopColor,outer),
+                outline:s.outlineColor, outline_width:parseFloat(s.outlineWidth),
+                outline_style:s.outlineStyle, outline_outer:ratio(s.outlineColor,outer),
+                focus_visible:el.matches(":focus-visible")};
+            }""")
+        unfocused = search_contrast()
+        assert not unfocused["focus_visible"], unfocused
+        page.screenshot(path=out / f"{label}-search-default.png")
         query.focus()
+        expect(query).to_be_focused()
+        focused = search_contrast()
+        for result in (unfocused, focused):
+            assert result["border_width"] >= 1 and result["border_style"] == "solid", result
+            assert min(result["border_inner"], result["border_outer"]) >= 3, result
+        assert focused["focus_visible"] and focused["outline_width"] >= 2, focused
+        assert focused["outline_style"] == "solid" and focused["outline_outer"] >= 3, focused
+        (out / f"{label}-search-contrast.json").write_text(
+            json.dumps({"default": unfocused, "focused": focused}, indent=2), encoding="utf-8")
+        page.screenshot(path=out / f"{label}-search-focused.png")
+        print(f"{label}: PASS — computed search boundary and focus contrast >= 3:1")
         page.keyboard.type("zzzz-no-matching-resource-zzzz")
         expect(page.locator("#resources article")).to_have_count(0)
         for field in ("type", "scene", "language", "difficulty", "topic", "route-filter"):
