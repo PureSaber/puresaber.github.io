@@ -9,6 +9,8 @@ const list=(items,ordered=false)=>{const x=el(ordered?"ol":"ul");for(const item 
 const card=title=>{const x=el("article",undefined,"project");x.append(el("h3",title));return x;};
 const opt=(select,entries)=>{select.replaceChildren(new Option("全部",""));for(const [value,label] of entries)select.add(new Option(label,value));};
 const button=(label,fn,id)=>{const x=el("button",label);x.type="button";if(id)x.id=id;x.addEventListener("click",fn);return x;};
+const named=(x,context)=>{x.setAttribute("aria-label",x.textContent+" · "+context);return x;};
+const chapterLabel=v=>v.hostname+v.pathname.replace(/\/$/,"")+v.search+v.hash;
 const safeURL=u=>{const v=new URL(u);if(v.protocol!=="https:"||v.username||v.password)throw Error("Invalid resource URL");return v.href;};
 const resourceLink=r=>link(r.title,safeURL(r.resolved_url||r.requested_url));
 const nodeHref=id=>"#node-"+id;
@@ -47,13 +49,13 @@ async function boot(){
       for(const note of node.next_notes)x.append(el("p",note,"muted"));
       if(node.resource_refs.length){x.append(el("p","学习资料"),list(node.resource_refs.map(ref=>{const span=el("span",ref.role==="primary"?"主线 · ":"辅助 · ");span.append(resourceLink(resources.get(ref.resource_id)));return span;})));}
       const chapterURLs=[...new Set([...node.practice,...node.review].flatMap(item=>item.sources))];
-      if(chapterURLs.length)x.append(el("p","章节与规范"),list(chapterURLs.map(u=>{const v=new URL(safeURL(u));return link(v.hostname+v.pathname.replace(/\/$/,""),v.href);})));
+      if(chapterURLs.length)x.append(el("p","章节与规范"),list(chapterURLs.map(u=>{const v=new URL(safeURL(u));return link(chapterLabel(v),v.href);})));
       const missing=node.required.filter(id=>state.nodes[id]?.status!=="completed");
       if(missing.length)x.append(el("p","尚未完成的硬先修："+missing.map(id=>nodes.get(id).title).join("、"),"muted"));
       const status=el("select");status.id="status-"+node.id;status.setAttribute("aria-label",node.title+"学习状态");
       status.add(new Option("未开始",""));status.add(new Option("学习中","learning"));status.add(new Option("已完成","completed"));status.value=state.nodes[node.id]?.status||"";
       const save=button("保存状态",()=>act(()=>store.node(node.id,status.value),()=>{renderNodes();renderProgress();},save.id),"save-"+node.id);
-      save.disabled=!canWrite();
+      named(save,node.title);save.disabled=!canWrite();
       const actions=el("div",undefined,"actions");actions.append(status,save);x.append(actions);$("nodes").append(x);
     }
   }
@@ -93,12 +95,12 @@ async function boot(){
     const state=snapshot();$("labs").replaceChildren();
     for(const n of catalog.nodes)for(const p of n.practice){
       const x=card(p.title);x.append(nodeLink(n.id),el("p",p.prompt),el("p","完成标准"),list(p.completion_criteria.map(t=>el("span",t))));
-      const reveal=el("details");reveal.append(el("summary","核对答案与验证脚本"),el("p",p.solution,"answer"));
+      const reveal=el("details");reveal.append(named(el("summary","核对答案与验证脚本"),p.title),el("p",p.solution,"answer"));
       if(labFiles[p.id]){const run=link("下载原创 "+(labFiles[p.id].endsWith(".js")?"JavaScript":"Python")+" 验证脚本","./"+labFiles[p.id]);run.download=labFiles[p.id];reveal.append(run);}
-      reveal.append(list(p.sources.map((u,i)=>link("来源 "+(i+1),safeURL(u)))));x.append(reveal);
+      reveal.append(list(p.sources.map((u,i)=>named(link("来源 "+(i+1),safeURL(u)),p.title))));x.append(reveal);
       const completed=!!state.practice[p.id];
       const complete=button(completed?"取消完成":"标记完成",()=>act(()=>store.practice(p.id,!completed),()=>{renderPractice();renderProgress();},"done-"+p.id),"done-"+p.id);
-      complete.disabled=!canWrite();x.append(complete);$("labs").append(x);
+      named(complete,p.title);complete.disabled=!canWrite();x.append(complete);$("labs").append(x);
     }
   }
   function renderProgress(){
@@ -113,10 +115,10 @@ async function boot(){
     for(const n of catalog.nodes)for(const q of n.review){
       const record=s.review[q.id];if($("due-only").checked&&!progress.due(record))continue;
       const x=card(n.title);x.append(el("p",q.prompt),el("p",record?"下次复习："+new Date(record.due).toLocaleString():"尚未复习","muted"));
-      const reveal=el("details");reveal.append(el("summary","回忆后查看答案"),el("p",q.answer,"answer"));
+      const reveal=el("details");reveal.append(named(el("summary","回忆后查看答案"),q.prompt),el("p",q.answer,"answer"));
       const actions=el("div",undefined,"actions");
       for(const [label,correct] of [["没想起来",false],["独立答对",true]]){
-        const b=button(label,()=>act(()=>store.review(q.id,correct),()=>{renderReview();renderProgress();},"due-only"));b.disabled=!canWrite();actions.append(b);
+        const b=button(label,()=>act(()=>store.review(q.id,correct),()=>{renderReview();renderProgress();},"due-only"));named(b,q.prompt);b.disabled=!canWrite();actions.append(b);
       }
       reveal.append(actions);x.append(reveal);$("cards").append(x);
     }
