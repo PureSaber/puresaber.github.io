@@ -408,6 +408,10 @@
         {
           "resource_id": "res.dordal.networks.2.0.11",
           "role": "supplementary"
+        },
+        {
+          "resource_id": "res.ietf.rfc9293",
+          "role": "supplementary"
         }
       ],
       "practice": [
@@ -449,12 +453,18 @@
       "id": "cs.net.tcp",
       "title": "TCP 字节流",
       "objectives": [
-        "解释字节流、序号及确认"
+        "解释字节流、序号及确认",
+        "通过真实TCP socket区分传输字节流与应用记录、循环读取、截断和半关闭后的反向通信"
       ],
       "concepts": [
         "字节流",
         "序号",
-        "累计确认"
+        "累计确认",
+        "应用层长度前缀",
+        "短读与循环读取",
+        "零长度应用记录",
+        "有序流结束（EOF）",
+        "半关闭（SHUT_WR）"
       ],
       "required": [
         "cs.net.reliability"
@@ -464,6 +474,10 @@
         {
           "resource_id": "res.stanford.cs144.2026fall",
           "role": "primary"
+        },
+        {
+          "resource_id": "res.ietf.rfc9293",
+          "role": "supplementary"
         }
       ],
       "practice": [
@@ -480,6 +494,24 @@
           "sources": [
             "https://www.rfc-editor.org/rfc/rfc9293.html"
           ]
+        },
+        {
+          "id": "practice.net.tcp.framing-half-close",
+          "title": "真实 TCP：长度前缀、短读与半关闭",
+          "prompt": "在127.0.0.1随机端口建立TCP连接，采用一字节无符号长度前缀（0–255）和对应负载的教学协议。A连续发送十六进制字节 03 61 62 63 00 与 04 64 65 66 67（两次sendall），随后shutdown(SHUT_WR)。B每次recv最多2字节，循环读取指定长度，解出三个记录，再调用recv(1)。B向A发送OK，关闭自己的发送方向；A读取两字节，再recv(1)。另建连接，A发送03 61 62并半关闭，B尝试解一个记录。先预测六个返回值与截断情况，再运行原创Python脚本。",
+          "completion_criteria": [
+            "记录三个应用层记录及两端读到流结束时的观察",
+            "说明为何不能把一次sendall与一次recv或一个TCP段等同",
+            "区分零长度应用记录与TCP流结束，解释长度不足的处理及半关闭后反向通信"
+          ],
+          "solution": "三个记录是abc、空字节串、defg；B随后recv(1)返回b''表示A发送方向的有序结束；A仍可接收B的OK，之后才读到B方向的b''。第二连接宣称3字节负载但仅收到ab后结束，exact抛EOFError。两字节上限是人为读取切分，不代表观测到的TCP报文边界或固定分段；正常有序结束不同于RST/超时。长度0由应用层前缀表示；exact(0)不调用recv。仅回环、少量负载、阻塞socket及两秒超时；未抓包、未测试拥塞、丢包、重传或生产协议。运行 lab-tcp-v026.py。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2",
+            "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.6.1",
+            "https://docs.python.org/3.13/howto/sockets.html",
+            "https://docs.python.org/3.13/library/socket.html#socket.socket.recv",
+            "https://docs.python.org/3.13/library/socket.html#socket.socket.shutdown"
+          ]
         }
       ],
       "review": [
@@ -490,6 +522,15 @@
           "sources": [
             "https://www.rfc-editor.org/rfc/rfc9293.html"
           ]
+        },
+        {
+          "id": "review.net.tcp.framing-half-close",
+          "prompt": "TCP连接中A调用shutdown(SHUT_WR)，B已读完A的数据并读到b''。此时B还能向A发送数据吗？一个长度前缀为0的应用记录是否等于这个b''？",
+          "answer": "可以，前提是反向仍开放且连接正常。两个方向独立关闭。零长度应用记录由协议定义，读取完长度字段后返回空负载；正长度recv返回空则表示该方向有序结束，不能把两者当作同一事件。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.6.1",
+            "https://docs.python.org/3.13/library/socket.html#socket.socket.shutdown"
+          ]
         }
       ],
       "next_refs": [
@@ -498,7 +539,8 @@
       "next_notes": [
         "CS144 week3–4（目录定位）",
         "画丢失字节段后的累计确认。",
-        "继续区分接收方流量限制与网络拥塞限制。"
+        "继续区分接收方流量限制与网络拥塞限制。",
+        "先做累计ACK，再阅读RFC 9293 §§2.2、3.4、3.6.1及Python socket HOWTO，完成长度前缀与半关闭实验；随后理解HTTP消息分帧及连接复用。实验建议具备基础编程。"
       ]
     },
     {
@@ -2660,6 +2702,31 @@
       ],
       "audio_grade": "A",
       "audio_evidence": "仅16:33–20:27：逐段阅读发布者带时间戳全文；16:38–18:33用语言说明树、root及转介，18:48–20:03用文字化口述说明缓存与时效；未见依赖屏幕的指示、代码或图表。A为字幕/转录内容证据，不是实际音轨播放核验；不推广至53:54全期。",
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc9293",
+      "title": "Transmission Control Protocol (TCP)",
+      "authors": [
+        "W. Eddy (Ed.)"
+      ],
+      "institution": "IETF",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "resolved_url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "observed_version": "RFC 9293 / STD 7 (2022-08); RFC Editor info identifies Internet Standard; errata/updates not exhaustively audited",
+      "checked_at": "2026-11-29",
+      "evidence": "RFC Editor https://www.rfc-editor.org/info/rfc9293/ metadata; full HTML §2.2 ordered byte stream, retransmission, bidirectional communication; §3.4 octet sequence numbers and cumulative ACK; §3.6.1 independently closed directions. RFC 9293 obsoletes RFC 793. Read these sections; not a complete protocol-update audit.",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "在CS144主线之后按小节查阅协议定义；先看§2.2，再结合累计ACK实验看§3.4，做半关闭实验时看§3.6.1。不要求初学者通读规范。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
       "parent_id": null
     }
   ],

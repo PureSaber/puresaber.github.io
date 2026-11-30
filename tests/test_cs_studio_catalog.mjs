@@ -228,6 +228,18 @@ function check(catalog,studio,exists){
   ok(practiceById.get("practice.os.files.indirect-blocks").solution.includes("不是 ext4 真实格式"),"inode model scope");
   ok(fileNode.review.find(q=>q.id==="review.os.files.indirect-blocks").answer.includes("1216"),"inode review capacity");
   ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.25")&&res.get("res.ostep.v1-10").audio_grade==="U","v025 evidence");
+  // V-030: verified TCP framing, a single RFC resource shared by two nodes.
+  const tcp=nodes.get("cs.net.tcp"), rel=nodes.get("cs.net.reliability"), rfc=res.get("res.ietf.rfc9293");
+  ok(tcp.practice.some(p=>p.id==="practice.net.tcp.framing-half-close")&&tcp.review.some(q=>q.id==="review.net.tcp.framing-half-close"),"v026 TCP ownership");
+  ok(labFiles["practice.net.tcp.framing-half-close"]==="lab-tcp-v026.py","v026 TCP download");
+  ok(["应用层长度前缀","短读与循环读取","零长度应用记录","有序流结束（EOF）","半关闭（SHUT_WR）"].every(t=>tcp.concepts.includes(t)),"v026 TCP concepts");
+  ok(tcp.objectives.some(o=>o.includes("半关闭后的反向通信")),"v026 TCP objective");
+  ok(tcp.next_notes.some(o=>o.includes("RFC 9293")&&o.includes("HTTP消息分帧")),"v026 reading");
+  ok(practiceById.get("practice.net.tcp.framing-half-close").solution.includes("不代表观测到的TCP报文边界"),"v026 short read scope");
+  ok(rfc.audio_grade==="U"&&!rfc.scenes.includes("audio_only")&&rfc.duration_minutes===null,"v026 RFC audio and unknown duration");
+  ok([tcp,rel].every(n=>n.resource_refs.some(r=>r.resource_id===rfc.id&&r.role==="supplementary")&&n.resource_refs.some(r=>r.resource_id==="res.stanford.cs144.2026fall"&&r.role==="primary")),"v026 shared RFC and main course");
+  ok(catalog.resources.filter(r=>r.resolved_url===rfc.resolved_url).length===1,"v026 canonical RFC");
+  ok(JSON.stringify(tcp.required)===JSON.stringify(["cs.net.reliability"])&&tcp.suggested.length===0,"v026 unchanged prerequisites");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }
