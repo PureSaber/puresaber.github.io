@@ -3,6 +3,7 @@
 Run on isolated built site with xvfb-run; never deploy. Screenshots are synthetic progress only.
 """
 import argparse
+import base64
 import ctypes as C
 from ctypes.util import find_library
 from contextlib import contextmanager
@@ -52,6 +53,54 @@ def metrics(page):
     })""")
 
 
+def capture_viewport(page, cdp, path, target=None):
+    """Capture the real physical viewport, without Playwright's CSS-sized clip."""
+    bounds = None
+    if target is not None:
+        target.evaluate("el => el.scrollIntoView({block:'center', inline:'nearest', behavior:'instant'})")
+        bounds = target.evaluate("el => el.getBoundingClientRect().toJSON()")
+        assert target.evaluate("el => document.activeElement === el"), bounds
+    page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+    observed = page.evaluate("() => ({width: innerWidth, height: innerHeight, dpr: devicePixelRatio})")
+    if bounds:
+        assert bounds["left"] >= -1 and bounds["right"] <= observed["width"] + 1, bounds
+        assert bounds["top"] >= -1 and bounds["bottom"] <= observed["height"] + 1, bounds
+    encoded = cdp.send("Page.captureScreenshot", {"format": "png", "fromSurface": True,
+                                                  "captureBeyondViewport": False})["data"]
+    path.write_bytes(base64.b64decode(encoded))
+    pixels = page.evaluate("""async ({encoded, bounds, dpr}) => {
+        const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(encoded), c => c.charCodeAt(0))], {type:'image/png'}));
+        const canvas = document.createElement('canvas');
+        canvas.width = bitmap.width; canvas.height = bitmap.height;
+        const ctx = canvas.getContext('2d', {willReadFrequently:true});
+        ctx.drawImage(bitmap, 0, 0); bitmap.close();
+        function region(x, y, w, h) {
+            const data = ctx.getImageData(x,y,w,h).data;
+            let min=255, max=0, different=0;
+            for(let i=0;i<data.length;i+=4) {
+                const gray=(data[i]+data[i+1]+data[i+2])/3;
+                min=Math.min(min,gray); max=Math.max(max,gray);
+                if(data[i]!==data[0] || data[i+1]!==data[1] || data[i+2]!==data[2]) different++;
+            }
+            return {x,y,w,h,range:max-min,different};
+        }
+        let crop=null;
+        if(bounds) {
+            const x=Math.max(0,Math.floor(bounds.left*dpr)), y=Math.max(0,Math.floor(bounds.top*dpr));
+            const right=Math.min(canvas.width,Math.ceil(bounds.right*dpr)), bottom=Math.min(canvas.height,Math.ceil(bounds.bottom*dpr));
+            crop=region(x,y,right-x,bottom-y);
+        }
+        return {width:canvas.width,height:canvas.height,viewport:region(0,0,canvas.width,canvas.height),target:crop};
+    }""", {"encoded": encoded, "bounds": bounds, "dpr": observed["dpr"]})
+    for dimension in ("width", "height"):
+        assert abs(pixels[dimension] - observed[dimension]*observed["dpr"]) <= observed["dpr"]+1, pixels
+    for region in (pixels["viewport"], pixels["target"]):
+        if region is not None:
+            assert region["range"] >= 16 and region["different"] >= 20, (path.name, region)
+    return {"file": path.name, "capture": "CDP viewport without clip", "metrics": observed,
+            "target_bounds": bounds, "pixels": pixels}
+
+
 def run(site, out):
     catalog = json.loads((site / "learn/computer-science/studio/catalog.json").read_text())
     assert catalog["status"] == "reviewed", "use reviewed rehearsal build"
@@ -66,6 +115,7 @@ def run(site, out):
             ctx.route("**/*", lambda route: route.continue_()
                       if route.request.url.startswith(origin + "/") else route.abort())
             page = ctx.pages[0]
+            cdp = ctx.new_cdp_session(page)
             assert page.goto(origin + "/learn/computer-science/studio/").ok
             expect(page.locator("#nodes article")).to_have_count(len(catalog["nodes"]))
             page.bring_to_front()
@@ -82,11 +132,11 @@ def run(site, out):
                         page.wait_for_function("before => devicePixelRatio > before + .01", arg=before)
                 page.wait_for_function("level => Math.abs(devicePixelRatio - level) < .01 && Math.abs(innerWidth - 1280/level) <= 1", arg=level)
                 observed = metrics(page)
-                record = {"target": level, "metrics": observed, "checks": []}
+                record = {"target": level, "metrics": observed, "checks": [], "screenshots": []}
                 evidence.append(record)
                 name = f"zoom-{len(evidence)}-{level*100}"
                 page.evaluate("scrollTo(0,0)")
-                page.screenshot(path=out / f"{name}-top.png")
+                record["screenshots"].append(capture_viewport(page, cdp, out / f"{name}-top.png"))
                 assert observed["outer"] == initial["outer"] and observed["scale"] == 1, observed
                 assert observed["scrollWidth"] <= observed["width"] + 1, observed
                 record["checks"].append("native zoom and no horizontal document overflow")
@@ -94,13 +144,16 @@ def run(site, out):
                 query.focus()
                 page.keyboard.type("zzzz-no-matching-resource-zzzz")
                 expect(page.locator("#resources article")).to_have_count(0)
+                record["screenshots"].append(capture_viewport(page, cdp, out / f"{name}-query.png", query))
                 for field in ("type", "scene", "language", "difficulty", "topic", "route-filter"):
                     page.keyboard.press("Tab")
                     expect(page.locator("#" + field)).to_be_focused()
+                    if field == "route-filter":
+                        record["screenshots"].append(capture_viewport(page, cdp, out / f"{name}-route.png", page.locator("#" + field)))
                 page.keyboard.press("Tab")
                 reset = page.get_by_role("button", name="清除筛选")
                 expect(reset).to_be_focused()
-                page.screenshot(path=out / f"{name}-filters.png")
+                record["screenshots"].append(capture_viewport(page, cdp, out / f"{name}-filters.png", reset))
                 page.keyboard.press("Enter")
                 expect(page.locator("#resources article")).to_have_count(len(catalog["resources"]))
                 record["checks"].append("keyboard search, facets and reset")
@@ -109,7 +162,7 @@ def run(site, out):
                 expect(file_input).to_be_focused()
                 bounds = file_input.bounding_box()
                 assert bounds and bounds["x"] >= -1 and bounds["x"] + bounds["width"] <= observed["width"] + 1, bounds
-                page.screenshot(path=out / f"{name}-import.png")
+                record["screenshots"].append(capture_viewport(page, cdp, out / f"{name}-import.png", file_input))
                 record["checks"].append("file input focus and horizontal bounds")
                 assert metrics(page)["scrollWidth"] <= observed["width"] + 1
                 print(name, json.dumps(record, ensure_ascii=False), flush=True)
