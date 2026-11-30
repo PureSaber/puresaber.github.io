@@ -606,7 +606,8 @@
       "objectives": [
         "解释分组交换与转发",
         "计算IPv4前缀掩码、地址集合和常规LAN主机范围，并判断精确前缀聚合",
-        "给定IPv4转发失败原因与数据报类别，区分ICMP差错生成、抑制及反馈送达"
+        "给定IPv4转发失败原因与数据报类别，区分ICMP差错生成、抑制及反馈送达",
+        "计算IPv4分片的负载与偏移，比较IPv4 DF和IPv6路径MTU反馈，并预测固定路径的PMTU估计变化"
       ],
       "concepts": [
         "转发表",
@@ -620,7 +621,13 @@
         "ICMP Type/Code",
         "Time Exceeded",
         "Destination Unreachable",
-        "ICMP差错抑制"
+        "ICMP差错抑制",
+        "链路MTU与路径MTU",
+        "IPv4 DF/MF",
+        "分片偏移（8字节单位）",
+        "IPv6源分片",
+        "ICMPv6 Packet Too Big",
+        "路径MTU发现（PMTUD）"
       ],
       "required": [
         "cs.net.layering"
@@ -641,6 +648,10 @@
         },
         {
           "resource_id": "res.ietf.rfc1812",
+          "role": "supplementary"
+        },
+        {
+          "resource_id": "res.ietf.rfc8201",
           "role": "supplementary"
         }
       ],
@@ -703,6 +714,25 @@
             "https://www.rfc-editor.org/rfc/rfc792.html",
             "https://www.rfc-editor.org/rfc/rfc1812.html"
           ]
+        },
+        {
+          "id": "practice.net.forwarding.mtu-pmtud",
+          "title": "路径 MTU：IPv4 分片与 IPv6 PMTU 发现",
+          "prompt": "固定路径，合法普通单播数据报、路由和TTL/Hop Limit均有效，无隧道、IPv4选项或其他丢包。IPv4初始数据报总长2000字节（20字节首部），下一跳MTU1500；分别考虑DF=0与DF=1，计算分片负载、总长、以8字节为单位的offset及MF，另测总长1500的边界与MTU1501/负载1981。IPv6路径各链路MTU为1500、1400、1280，源从首跳MTU估计开始，假定有效ICMPv6 PTB总能送达且源按反馈重新分包；预测估计序列，再判断已匹配的1400、较大的1500、低于1280的1200及未匹配的PTB是否能更新估计。先独立作答再运行脚本。",
+          "completion_criteria": [
+            "写出各IPv4分片负载、总长、偏移、MF及DF置位后的处理",
+            "记录IPv6估计序列并说明为何中间路由器不分片",
+            "区分链路MTU、路径MTU和应用负载；解释四种PTB的更新规则"
+          ],
+          "solution": "IPv4 DF=0：负载1480和500，总长1500和520，offset 0和185，MF 1和0；DF=1时丢弃并在题设允许差错反馈的情况下返回ICMP Destination Unreachable Type 3 Code 4，报告下一跳MTU。总长1500无需分片；MTU1501、负载1981时首片仍须8字节对齐，负载1480/501，总长1500/521。IPv6中间路由器不分片，过大包被丢弃并反馈ICMPv6 PTB；本题估计1500→1400→1280，固定路径最小MTU为1280。有效且匹配已发送包的更小MTU可降低估计；PTB不能提高估计，低于1280的报告应丢弃，未匹配反馈不采信。IPv6源可以使用Fragment Header，但本题采用重新分包而非源分片。MTU计入IP首部，非应用有效负载。运行 lab-mtu-v029.py。仅初始未分片IPv4、固定20字节首部、正负载且合法IPv4长度、MTU至少68；仅合法IPv6链路MTU≥1280、固定路径及理想反馈。无真实发包、重组、计时、丢失PTB、路径变化或完整协议栈。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc791.html#section-2.3",
+            "https://www.rfc-editor.org/rfc/rfc1191.html#section-4",
+            "https://www.rfc-editor.org/rfc/rfc8200.html#section-4.5",
+            "https://www.rfc-editor.org/rfc/rfc8200.html#section-5",
+            "https://www.rfc-editor.org/rfc/rfc8201.html#section-3",
+            "https://www.rfc-editor.org/rfc/rfc8201.html#section-4"
+          ]
         }
       ],
       "review": [
@@ -738,6 +768,17 @@
           "sources": [
             "https://www.rfc-editor.org/rfc/rfc1812.html"
           ]
+        },
+        {
+          "id": "review.net.forwarding.mtu-pmtud",
+          "prompt": "一个1500字节的IPv6包从MTU1500链路进入下一跳MTU1280的路由器；它会像允许分片的IPv4一样由路由器分片吗？源收到对应的有效PTB后如何处理？",
+          "answer": "不会。路由器丢弃过大的IPv6包并返回PTB，源降低路径MTU估计并调整分包（或由源使用分片扩展首部）。路径MTU是路径上各链路MTU的最小值，不是应用负载；PTB不能用于提高估计。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc8200.html#section-4.5",
+            "https://www.rfc-editor.org/rfc/rfc8200.html#section-5",
+            "https://www.rfc-editor.org/rfc/rfc8201.html#section-3",
+            "https://www.rfc-editor.org/rfc/rfc8201.html#section-4"
+          ]
         }
       ],
       "next_refs": [
@@ -747,7 +788,8 @@
         "CS144 week4 Wed（目录定位）",
         "给定前缀表选择最长匹配。",
         "先掌握IPv4前缀与子网边界，再练最长前缀匹配及TTL，最后阅读RFC1812差错反馈小节；基础二进制与位运算为建议学习准备。",
-        "子网计算请读RFC 4632 §3.1及Python ipaddress；Dordal 2.0.11 §9.6的147.126.16.0/20示例第三字节范围应为16–31，不是32–63。"
+        "子网计算请读RFC 4632 §3.1及Python ipaddress；Dordal 2.0.11 §9.6的147.126.16.0/20示例第三字节范围应为16–31，不是32–63。",
+        "先学习IP分组转发与ICMP反馈，再对比RFC791 §2.3、RFC1191 §4、RFC8200 §§4.5、5及RFC8201 §§3、4，完成MTU练习。随后理解传输层分包与MSS。"
       ]
     },
     {
@@ -2906,6 +2948,34 @@
       "fee": "免费阅读",
       "duration_minutes": null,
       "recommendation": "学完IPv4 ARP后对比IPv6邻居发现；阅读§5.2和§7.2.2，并结合RFC5942理解on-link前缀并非地址配置自动推断。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc8201",
+      "title": "Path MTU Discovery for IP version 6",
+      "authors": [
+        "J. McCann",
+        "S. Deering",
+        "J. Mogul",
+        "R. Hinden (Ed.)"
+      ],
+      "institution": "IETF",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc8201.html",
+      "resolved_url": "https://www.rfc-editor.org/rfc/rfc8201.html",
+      "observed_version": "RFC 8201 / STD 87 (2017-07); obsoletes RFC 1981",
+      "checked_at": "2026-11-29",
+      "evidence": "官方正文§3首跳估计、PTB反馈、迭代收敛；§4匹配已发送流量、低于1280丢弃、PTB不提高估计。RFC Editor info https://www.rfc-editor.org/info/rfc8201/ 可读；未全面核对更新与勘误。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "先读§3建立路径MTU直觉，再读§4核对反馈限制；结合IPv4 DF与IPv6路由器不分片练习，不要求通读。",
       "scenes": [
         "focused_reading"
       ],

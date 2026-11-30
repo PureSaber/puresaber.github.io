@@ -268,6 +268,15 @@ function check(catalog,studio,exists){
   ok(nd.resource_refs.some(r=>r.resource_id===ndRes.id&&r.role==="supplementary")&&nd.resource_refs.some(r=>r.resource_id==="res.ietf.rfc826"&&r.role==="primary"),"v028 resources");
   ok(JSON.stringify(nd.required)===JSON.stringify(["cs.net.layering"])&&JSON.stringify(nd.suggested)===JSON.stringify(["cs.net.forwarding"]),"v028 prerequisites unchanged");
   ok(practiceById.get("practice.net.link.ipv6-ndp").solution.includes("不模拟实际NA、NUD、DAD、RA"),"v028 scope");
+  // V-033: reviewed MTU model and scoped RFC resource.
+  const mtu=practiceById.get("practice.net.forwarding.mtu-pmtud"), mtuRes=res.get("res.ietf.rfc8201");
+  ok(fwd.practice.includes(mtu)&&fwd.review.some(q=>q.id==="review.net.forwarding.mtu-pmtud"),"v029 ownership");
+  ok(labFiles[mtu.id]==="lab-mtu-v029.py","v029 download");
+  ok(fwd.objectives.some(o=>o.includes("PMTU估计"))&&["IPv4 DF/MF","IPv6源分片","路径MTU发现（PMTUD）"].every(t=>fwd.concepts.includes(t)),"v029 teaching");
+  ok(fwd.next_notes.some(s=>s.includes("RFC8201")),"v029 reading");
+  ok(mtu.solution.includes("无真实发包")&&mtu.solution.includes("低于1280的报告应丢弃"),"v029 scope");
+  ok(mtuRes.audio_grade==="U"&&mtuRes.duration_minutes===null&&!mtuRes.scenes.includes("audio_only"),"v029 audio");
+  ok(fwd.resource_refs.some(r=>r.resource_id===mtuRes.id&&r.role==="supplementary")&&fwd.resource_refs.some(r=>r.resource_id==="res.stanford.cs144.2026fall"&&r.role==="primary"),"v029 resource roles");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }
