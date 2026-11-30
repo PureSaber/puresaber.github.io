@@ -17,7 +17,7 @@ async function boot(){
   const response=await fetch("./catalog.json");
   if(!response.ok)throw Error("Catalog request failed");
   const catalog=await response.json();
-  if(catalog.status!=="candidate")throw Error("Expected candidate catalog");
+  if(!["candidate","reviewed"].includes(catalog.status))throw Error("Unsupported catalog status");
   const nodes=new Map(catalog.nodes.map(n=>[n.id,n])),resources=new Map(catalog.resources.map(r=>[r.id,r]));
   const nodeLink=id=>link(nodes.get(id).title,nodeHref(id));
   let store=null;
@@ -39,7 +39,7 @@ async function boot(){
   function renderNodes(){
     const state=snapshot();$("nodes").replaceChildren();
     for(const node of catalog.nodes){
-      const x=card(node.title);x.id="node-"+node.id;
+      const x=card(node.title);x.id="node-"+node.id;x.tabIndex=-1;
       x.append(list(node.objectives.map(t=>el("span",t))),el("p","核心概念："+node.concepts.join(" · "),"muted"));
       for(const [label,refs] of [["硬先修",node.required],["建议先修",node.suggested],["后续",node.next_refs]]){
         if(refs.length)x.append(el("p",label),list(refs.map(nodeLink)));

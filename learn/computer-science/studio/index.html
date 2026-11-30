@@ -16,14 +16,14 @@
 <p class="intro">从学习路线到动手实践，建立可以持续复习的知识体系。</p>
 <p class="preview">编程基础、数字逻辑、计算机组成、操作系统与计算机网络</p>
 </div></header>
-<main id="main" class="wrap studio">
+<main id="main" class="wrap studio" tabindex="-1">
 <nav class="section-links" aria-label="学习工作台">
 <a href="#roadmap">学习路线</a><a href="#knowledge">知识体系</a><a href="#library">资源库</a><a href="#practice">实践与项目</a><a href="#progress">学习进度</a><a href="#review">复习</a>
 </nav>
 <p id="notice" role="status"></p>
-<section id="roadmap" class="section"><h2>学习路线</h2><div id="routes"></div></section>
-<section id="knowledge" class="section"><h2>知识体系</h2><div id="nodes" class="project-grid"></div></section>
-<section id="library" class="section"><h2>资源库</h2>
+<section id="roadmap" class="section" tabindex="-1"><h2>学习路线</h2><div id="routes"></div></section>
+<section id="knowledge" class="section" tabindex="-1"><h2>知识体系</h2><div id="nodes" class="project-grid"></div></section>
+<section id="library" class="section" tabindex="-1"><h2>资源库</h2>
 <form id="filters" class="filters" role="search">
 <label>搜索<input id="query" type="search" placeholder="名称、作者、知识点"></label>
 <label>类型<select id="type"></select></label><label>场景<select id="scene"></select></label>
@@ -32,12 +32,12 @@
 <button type="reset">清除筛选</button></form>
 <p id="resource-count" role="status"></p><div id="resources" class="project-grid"></div>
 </section>
-<section id="practice" class="section"><h2>实践与项目</h2><div id="labs" class="project-grid"></div></section>
-<section id="progress" class="section"><h2>学习进度</h2><div id="summary" class="route"></div>
+<section id="practice" class="section" tabindex="-1"><h2>实践与项目</h2><div id="labs" class="project-grid"></div></section>
+<section id="progress" class="section" tabindex="-1"><h2>学习进度</h2><div id="summary" class="route"></div>
 <p class="intro">进度仅保存在当前浏览器，同一浏览器的标签页共享进度。导出可备份，导入将替换当前进度。</p>
 <div class="actions"><button id="export" type="button">导出 JSON</button><label class="import-label">导入并替换<input id="import" type="file" accept=".json,application/json"></label></div>
 </section>
-<section id="review" class="section"><h2>主动回忆与复习</h2>
+<section id="review" class="section" tabindex="-1"><h2>主动回忆与复习</h2>
 <label><input type="checkbox" id="due-only" checked> 仅显示到期题目</label><div id="cards" class="project-grid"></div>
 </section>
 <noscript>启用 JavaScript 后即可使用学习工作台。</noscript>

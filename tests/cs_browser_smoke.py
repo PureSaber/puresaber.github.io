@@ -5,6 +5,7 @@ import hashlib
 import json
 import threading
 import traceback
+from time import perf_counter
 import re
 from contextlib import contextmanager
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -241,6 +242,114 @@ def run_legacy(browser, baseline, candidate, label, viewport):
         ctx.close()
 
 
+def run_keyboard_and_lifecycle(browser, candidate, catalog, label, viewport, out):
+    """Real built route, isolated storage. Status variants are response-only fixtures."""
+    url = candidate + "/learn/computer-science/studio/"
+    ctx = browser.new_context(viewport=viewport)
+    ctx.route("**/*", lambda route: route.continue_()
+              if route.request.url.startswith(candidate + "/") else route.abort())
+    try:
+        page = ctx.new_page()
+        start = perf_counter()
+        assert page.goto(url).ok
+        expect(page.locator("#nodes article")).to_have_count(len(catalog["nodes"]))
+        ready_ms = (perf_counter() - start) * 1000
+        timing = page.evaluate("""() => {
+          const nav = performance.getEntriesByType("navigation")[0];
+          const resources = performance.getEntriesByType("resource");
+          return {domContentLoaded_ms:nav.domContentLoadedEventEnd,
+                  load_ms:nav.loadEventEnd, dom_elements:document.querySelectorAll("*").length,
+                  local_encoded_bytes:nav.encodedBodySize + resources.reduce((n,r)=>n+r.encodedBodySize,0)};
+        }""")
+        # Native fragment navigation: skip header, enter route, then reach node.
+        page.keyboard.press("Tab")
+        expect(page.get_by_role("link", name="跳到正文")).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#main")).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(page.locator('nav a[href="#roadmap"]')).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#roadmap")).to_be_focused()
+        page.keyboard.press("Tab")
+        first = page.locator("#routes article a").first
+        expect(first).to_be_focused()
+        href = first.get_attribute("href")
+        page.keyboard.press("Enter")
+        expect(page.locator(f'[id="{href[1:]}"]')).to_be_focused()
+        # Search and reset with keyboard; traverse all six facet controls.
+        query = page.locator("#query")
+        query.focus()
+        page.keyboard.type("zzzz-no-matching-resource-zzzz")
+        expect(page.locator("#resources article")).to_have_count(0)
+        for field in ("type", "scene", "language", "difficulty", "topic", "route-filter"):
+            page.keyboard.press("Tab")
+            expect(page.locator("#" + field)).to_be_focused()
+        page.keyboard.press("Tab")
+        reset = page.get_by_role("button", name="清除筛选")
+        expect(reset).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#resources article")).to_have_count(len(catalog["resources"]))
+        expect(reset).to_be_focused()
+        samples = []
+        for i in range(5):
+            for term, count in (("zzzz-no-matching-resource-zzzz", 0), ("", len(catalog["resources"]))):
+                start = perf_counter()
+                query.fill(term)
+                expect(page.locator("#resources article")).to_have_count(count)
+                samples.append(round((perf_counter() - start) * 1000, 2))
+        node = catalog["nodes"][0]
+        p, q = node["practice"][0], node["review"][0]
+        status = page.locator(f'[id="status-{node["id"]}"]')
+        status.focus()
+        page.keyboard.press("End")
+        expect(status).to_have_value("completed")
+        page.keyboard.press("Tab")
+        save = page.locator(f'[id="save-{node["id"]}"]')
+        expect(save).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#summary h3")).to_have_text(f'1 / {len(catalog["nodes"])} 知识点已完成')
+        expect(save).to_be_focused()
+        done = page.locator(f'[id="done-{p["id"]}"]')
+        lab = done.locator("..")
+        lab.locator("summary").focus()
+        page.keyboard.press("Enter")
+        expect(lab.locator(".answer")).to_be_visible()
+        done.focus()
+        page.keyboard.press("Enter")
+        expect(done).to_have_text("取消完成")
+        expect(done).to_be_focused()
+        card = page.locator("#cards article").first
+        expect(card).to_contain_text(q["prompt"])
+        card.locator("summary").focus()
+        page.keyboard.press("Enter")
+        expect(card.locator(".answer")).to_be_visible()
+        page.keyboard.press("Tab")
+        expect(card.get_by_role("button", name="没想起来")).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(card.get_by_role("button", name="独立答对")).to_be_focused()
+        page.keyboard.press("Enter")
+        expect(page.locator("#due-only")).to_be_focused()
+        timing.update({"ready_observed_ms":round(ready_ms,2), "filter_observed_ms":samples,
+                       "viewport":viewport, "scope":"local Chromium, no external network; observed wall times include Playwright"})
+        (out / f"{label}-performance.json").write_text(json.dumps(timing, indent=2), encoding="utf-8")
+        print(f"{label}: PASS — keyboard skip/fragment, facets/reset, save, reveal, review focus; local timing recorded")
+        # Keep the actual catalog untouched. Replace only HTTP response in this test.
+        for variant in ("reviewed", "fixture"):
+            page.route("**/catalog.json", lambda route, v=variant: route.fulfill(
+                json={**catalog, "status":v}))
+            page.goto(url)
+            if variant == "reviewed":
+                expect(page.locator("#nodes article")).to_have_count(len(catalog["nodes"]))
+                expect(page.locator(f'[id="status-{node["id"]}"]')).to_have_value("completed")
+            else:
+                expect(page.locator("#notice")).to_contain_text("Unsupported catalog status")
+                expect(page.locator("#nodes article")).to_have_count(0)
+            page.unroute("**/catalog.json")
+        print(f"{label}: PASS — reviewed-response boot and retained progress; fixture response rejected")
+    finally:
+        ctx.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     for name in ("candidate-root", "baseline-root", "output"):
@@ -268,6 +377,8 @@ def main():
         try:
             for label, viewport in viewports:
                 attempt(label, lambda: run(browser, candidate_url, baseline_url, root, out, catalog, label, viewport))
+            for label, viewport in viewports:
+                attempt(label + "-keyboard-lifecycle", lambda: run_keyboard_and_lifecycle(browser, candidate_url, catalog, label, viewport, out))
             for label, viewport in viewports:
                 attempt(label + "-legacy", lambda: run_legacy(browser, baseline_url, candidate_url, label, viewport))
         finally:
