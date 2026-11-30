@@ -178,6 +178,23 @@ function check(catalog,studio,exists){
   ok(nodes.get("cs.net.http").next_notes.some(o=>o.includes("Content-Length 与 chunked"))&&!nodes.get("cs.net.http").next_notes.some(o=>o.includes("普通有长度响应体")),"V-026-01 current scope");
   ok(practiceById.get("practice.net.http.chunked-body").solution.includes("该标签只表示脚本拒绝处理")&&practiceById.get("practice.net.http.chunked-body").solution.includes("合法语法的 trailer"),"V-026-01 distinction");
   ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.22")&&res.get("res.ietf.rfc9112").evidence.includes("V-026-01"),"v022 evidence");
+  // V-027: reviewed Clock and COW models, preserve existing prerequisites.
+  for(const [nodeId,practiceId,reviewId,terms,chapter] of [
+    ["cs.os.paging","practice.os.paging.clock","review.os.paging.clock-bit",["Clock","引用位","second chance"],"§22.8"],
+    ["cs.os.process","practice.os.process.cow-page","review.os.process.cow-isolation",["写时复制（COW）","写保护故障","物理页引用计数"],"MIT 6.1810"]
+  ]){
+    const n=nodes.get(nodeId);
+    ok(n.practice.some(p=>p.id===practiceId)&&n.review.some(q=>q.id===reviewId),"v023 ownership "+nodeId);
+    ok(labFiles[practiceId]==="lab-os-v023.js","v023 mapping "+nodeId);
+    ok(terms.every(t=>n.concepts.includes(t)),"v023 concepts "+nodeId);
+    ok(n.next_notes.some(s=>s.includes(chapter)),"v023 reading "+nodeId);
+  }
+  ok(nodes.get("cs.os.paging").objectives.some(o=>o.includes("Clock")&&o.includes("精确LRU")),"Clock objective");
+  ok(nodes.get("cs.os.process").objectives.some(o=>o.includes("写时复制")&&o.includes("引用数")),"COW objective");
+  ok(nodes.get("cs.os.process").next_notes.some(o=>o.includes("cs.os.paging")&&o.includes("不新增硬边")),"COW recommended reading");
+  ok(practiceById.get("practice.os.process.cow-page").solution.includes("原本只读页不能借COW变可写"),"COW original read-only distinction");
+  ok(practiceById.get("practice.os.paging.clock").solution.includes("非精确访问时间顺序"),"Clock approximation");
+  ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.23")&&res.get("res.ostep.v1-10").audio_grade==="U","v023 evidence");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }

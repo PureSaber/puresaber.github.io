@@ -1318,7 +1318,8 @@
         "给定有效虚拟页访问序列和有限物理页框，逐步记录驻留集、缺页、淘汰及 FIFO/LRU 置换结果",
         "区分 TLB 未命中、有效页不驻留引起的缺页及非法地址或权限异常；说明 FIFO 可能出现 Belady 异常而 LRU 具有栈性质",
         "给定有后备副本的有限页框模型，追踪缺页调入、FIFO淘汰、脏页写回与重新读取的数据值",
-        "解释合法不驻留与非法访问的不同处理，以及脏页写回与真实文件持久化的区别"
+        "解释合法不驻留与非法访问的不同处理，以及脏页写回与真实文件持久化的区别",
+        "给定Clock有限页框访问序列，跟踪引用位、环形指针、淘汰页并比较精确LRU"
       ],
       "concepts": [
         "页号",
@@ -1337,7 +1338,10 @@
         "按需调页",
         "后备存储",
         "脏位",
-        "写回"
+        "写回",
+        "Clock",
+        "引用位",
+        "second chance"
       ],
       "required": [
         "cs.os.address-space"
@@ -1406,6 +1410,20 @@
             "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf",
             "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
           ]
+        },
+        {
+          "id": "practice.os.paging.clock",
+          "title": "Clock 页面置换：引用位和环形指针",
+          "prompt": "3个物理页框按0,1,2排列，初始均空、引用位0、指针0。访问 A,B,C,A,D,B,E,A；命中将对应位设1、指针不动；缺页从指针开始，遇空位或引用位0则装入（记录原页），遇1则清0并移至下一位置继续；装入后引用位设1、指针移至下一位置。逐步记录命中/缺页、淘汰页、被清零位置、三个页框与位、下一指针和总缺页数。",
+          "completion_criteria": [
+            "逐步记录全部八次状态",
+            "解释全为1时的环形扫描与命中后的引用位变化",
+            "对比精确LRU和Clock记录的历史信息"
+          ],
+          "solution": "每行：结果/淘汰/清零位置/页框/位/下一指针。M/-/-/[A,-,-]/100/1；M/-/-/[A,B,-]/110/2；M/-/-/[A,B,C]/111/0；H/-/-/[A,B,C]/111/0；M/A/0,1,2/[D,B,C]/100/1；H/-/-/[D,B,C]/110/1；M/C/1/[D,B,E]/101/0；M/B/0/[D,A,E]/011/2。共6次缺页。Clock只记录近期是否访问，而非精确访问时间顺序；本模型固定槽位、有效页、无脏位或并发，不是实际内核。运行clock段。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+          ]
         }
       ],
       "review": [
@@ -1440,6 +1458,14 @@
           "sources": [
             "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
           ]
+        },
+        {
+          "id": "review.os.paging.clock-bit",
+          "prompt": "Clock 扫描候选页时发现引用位1，为什么先清零并跳过，而非立即淘汰？",
+          "answer": "给予近期访问页第二次机会；清零后若没有再次访问，后续扫描可选择它。该位不表示精确最近访问顺序。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+          ]
         }
       ],
       "next_refs": [],
@@ -1447,7 +1473,8 @@
         "OSTEP Chapters 18–20；§18.1 页表地址转换",
         "OSTEP 第19章 §19.1、§19.5、§19.6：TLB、ASID 与替换",
         "OSTEP 第22章 §22.1–22.5，图22.2及 Belady 异常旁注；先区分页表与 TLB，再做有限物理页框替换实验。这里的缺页模型只处理有效页不驻留，不覆盖权限异常、写回或真实内核。",
-        "OSTEP 第21章 §21.2–21.5 Fig21.2/21.3 https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf，第22章 §22.9–22.10 https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。先做页框置换，再加入数据与脏位；限定已有后备副本的同步模型。"
+        "OSTEP 第21章 §21.2–21.5 Fig21.2/21.3 https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf，第22章 §22.9–22.10 https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。先做页框置换，再加入数据与脏位；限定已有后备副本的同步模型。",
+        "OSTEP 第22章 §22.8 https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf；先比较FIFO/LRU，再跟踪Clock引用位。"
       ]
     },
     {
@@ -1838,7 +1865,8 @@
       "objectives": [
         "区分程序文件、进程与 CPU 执行状态",
         "识别就绪、运行、阻塞及其转换事件",
-        "通过真实子进程观察 execve 替换程序映像、保留 PID、传入新参数与环境并返回退出状态"
+        "通过真实子进程观察 execve 替换程序映像、保留 PID、传入新参数与环境并返回退出状态",
+        "解释fork的写时复制，按给定私有页模型追踪物理页共享、首次写入和引用数"
       ],
       "concepts": [
         "进程",
@@ -1851,7 +1879,10 @@
         "PID",
         "argv",
         "环境变量",
-        "退出状态"
+        "退出状态",
+        "写时复制（COW）",
+        "写保护故障",
+        "物理页引用计数"
       ],
       "required": [],
       "suggested": [],
@@ -1904,6 +1935,21 @@
             "https://docs.python.org/3.13/library/os.html#os.execve",
             "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf"
           ]
+        },
+        {
+          "id": "practice.os.process.cow-page",
+          "title": "写时复制：共享物理页与私有写入",
+          "prompt": "单虚拟页教学模型：P映射物理页F0，值10，初始可写。fork得到C后两者映射同页、暂标COW只读。读不复制；写COW页时若引用数大于1则分配新页复制原值，再改为私有可写并写入；若仅有一个引用则本模型直接恢复可写，无需复制。退出释放映射，最后引用消失时释放页。依次 fork(P,C), read(C), write(C,20), read(P), write(P,30), exit(C), exit(P)。记录每步P/C映射、权限、值、物理页引用数、累计复制和存活页数；再解释如果初始页本来不可写且非COW，写入应怎样处理。建议先完成分页节点。",
+          "completion_criteria": [
+            "逐步列出映射、值、模式及引用数",
+            "核对复制次数与物理页释放",
+            "区分COW写保护与本来只读的页"
+          ],
+          "solution": "fork：P/C均F0(COW,10,ref2)，0次复制、1页；read C=10，状态不变；C写：P=F0(COW,10,ref1)，C=F1(W,20,ref1)，复制1、2页；P读10；P写：F0(W,30,ref1)，C仍F1(W,20,ref1)，复制1、2页；C退出释放F1，剩P/F0，复制1、1页；P退出释放F0，复制1、0页。原本只读页不能借COW变可写，模型拒绝。引用数按映射计算；单引用恢复可写是本模型的优化，不保证真实内核一定如此。不涉及真实页表、TLB失效、并发、内存不足或共享可写映射。运行cow段。",
+          "sources": [
+            "https://pdos.csail.mit.edu/6.1810/2024/labs/cow.html",
+            "https://man7.org/linux/man-pages/man2/fork.2.html"
+          ]
         }
       ],
       "review": [
@@ -1930,6 +1976,15 @@
           "sources": [
             "https://docs.python.org/3.13/library/os.html#os.execve"
           ]
+        },
+        {
+          "id": "review.os.process.cow-isolation",
+          "prompt": "fork后父子最初共享同一物理页，为什么子进程修改普通私有页不会改变父进程观察到的值？",
+          "answer": "COW映射在首次需要私有写入时由内核处理写保护故障，将仍共享的页复制并更新写方映射；物理共享不等于共享可写语义。",
+          "sources": [
+            "https://pdos.csail.mit.edu/6.1810/2024/labs/cow.html",
+            "https://man7.org/linux/man-pages/man2/fork.2.html"
+          ]
         }
       ],
       "next_refs": [
@@ -1938,7 +1993,8 @@
       ],
       "next_notes": [
         "OSTEP 4.1、4.4–4.5；后续可结合地址空间与进程API",
-        "OSTEP 第5章 §5.3；Python 3.13 os.execve 官方 API https://docs.python.org/3.13/library/os.html#os.execve；先预测再运行独立子进程，勿在交互宿主直接调用 execve。"
+        "OSTEP 第5章 §5.3；Python 3.13 os.execve 官方 API https://docs.python.org/3.13/library/os.html#os.execve；先预测再运行独立子进程，勿在交互宿主直接调用 execve。",
+        "先完成 cs.os.paging 的页表基础再做COW实践（仅建议学习顺序，不新增硬边）；MIT 6.1810 2024 COW lab https://pdos.csail.mit.edu/6.1810/2024/labs/cow.html；Linux fork(2) Notes。"
       ]
     },
     {
@@ -2416,7 +2472,7 @@
       "resolved_url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
       "observed_version": "v1.10 (2023-11)",
       "checked_at": "2026-11-29",
-      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.\nR-008 v0.19 / V-023 (2026-11-29): Ch5 §§5.1–5.3 Fig5.1 PDF p2 v1.10; Ch30 §30.1, §30.2 and Fig30.3 PDF p3, v1.10; Ch32 §32.3, Fig32.7 PDF p6 and conditions text p7, chapter footer VERSION 1.20 (catalog landing still 1.10; do not label this specific PDF as v1.10). Links https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf. U unchanged; retain resource ID, do not overwrite book-wide version based on one chapter; Reviewer verify edition discrepancy.\n2026-11-29 R-008 v0.20: Ch8 §§8.1,8.3,8.4,8.6，PDF p8 Fig8.5及Rule4 v1.10；Ch22 §§22.2,22.3,22.5，PDF p5 Fig22.2及Belady异常说明，p2正文页脚v1.10；https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。音轨未核查，U不变。\nR-008 v0.21 / V-025 (2026-11-29): Ch5 §5.3 and Ch30 previously verified; supplement API evidence: https://docs.python.org/3.13/library/os.html#os.execve (3.13.18 docs execve replacement/PID/args/env), https://docs.python.org/3.13/library/threading.html#condition-objects (3.13.18 docs Condition while/wait/notify). API docs are practice source locators, not duplicate catalog resources. U unchanged; runtime Python 3.13.5 differs from docs patch version.\nR-008 v0.22: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf §21.2–21.5, PDF printed pp5,7 screenshots (Fig21.3), p4 footer v1.10; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf §22.9–22.10 printed p13 screenshot, p14 footer v1.10, copyright 2008–25 on p13. Existing version/ID and U retained.",
+      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.\nR-008 v0.19 / V-023 (2026-11-29): Ch5 §§5.1–5.3 Fig5.1 PDF p2 v1.10; Ch30 §30.1, §30.2 and Fig30.3 PDF p3, v1.10; Ch32 §32.3, Fig32.7 PDF p6 and conditions text p7, chapter footer VERSION 1.20 (catalog landing still 1.10; do not label this specific PDF as v1.10). Links https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf. U unchanged; retain resource ID, do not overwrite book-wide version based on one chapter; Reviewer verify edition discrepancy.\n2026-11-29 R-008 v0.20: Ch8 §§8.1,8.3,8.4,8.6，PDF p8 Fig8.5及Rule4 v1.10；Ch22 §§22.2,22.3,22.5，PDF p5 Fig22.2及Belady异常说明，p2正文页脚v1.10；https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。音轨未核查，U不变。\nR-008 v0.21 / V-025 (2026-11-29): Ch5 §5.3 and Ch30 previously verified; supplement API evidence: https://docs.python.org/3.13/library/os.html#os.execve (3.13.18 docs execve replacement/PID/args/env), https://docs.python.org/3.13/library/threading.html#condition-objects (3.13.18 docs Condition while/wait/notify). API docs are practice source locators, not duplicate catalog resources. U unchanged; runtime Python 3.13.5 differs from docs patch version.\nR-008 v0.22: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf §21.2–21.5, PDF printed pp5,7 screenshots (Fig21.3), p4 footer v1.10; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf §22.9–22.10 printed p13 screenshot, p14 footer v1.10, copyright 2008–25 on p13. Existing version/ID and U retained.\nR-008 v0.23: OSTEP Ch22 §22.8, printed p12 screenshot, v1.10 footer; use/reference bit, clearing and circular scan. MIT 6.1810 2024 COW lab (problem/solution/implementation) and Linux fork(2) DESCRIPTION/NOTES cited as practice sources, not duplicate OSTEP resource entries. Existing U unchanged.",
       "type": "book",
       "difficulty": "本科",
       "language": "英语",
