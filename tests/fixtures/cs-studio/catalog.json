@@ -925,17 +925,23 @@
     },
     {
       "id": "cs.net.link",
-      "title": "数据链路层与 IPv4 ARP",
+      "title": "数据链路层与邻居发现（ARP / ND）",
       "objectives": [
         "区分网络层目的地址和当前链路下一跳",
-        "理解 ARP 查询及地址缓存的作用"
+        "理解 ARP 查询及地址缓存的作用",
+        "依据已知IPv6链路前缀与默认路由器选择下一跳，并计算地址解析所用请求节点组播地址"
       ],
       "concepts": [
         "以太网链路",
         "MAC 地址",
         "同子网与默认网关",
         "ARP 请求/应答",
-        "邻居缓存"
+        "邻居缓存",
+        "IPv6 Neighbor Discovery",
+        "on-link前缀列表",
+        "Neighbor Solicitation / Advertisement",
+        "solicited-node multicast",
+        "IPv6链路本地地址"
       ],
       "required": [
         "cs.net.layering"
@@ -947,6 +953,10 @@
         {
           "resource_id": "res.ietf.rfc826",
           "role": "primary"
+        },
+        {
+          "resource_id": "res.ietf.rfc4861",
+          "role": "supplementary"
         }
       ],
       "practice": [
@@ -963,6 +973,23 @@
           "sources": [
             "https://www.rfc-editor.org/info/rfc826/"
           ]
+        },
+        {
+          "id": "practice.net.link.ipv6-ndp",
+          "title": "IPv6 邻居发现：下一跳与请求节点组播",
+          "prompt": "单一组播可用链路，已明确配置on-link前缀2001:db8:1::/64及默认路由器fe80::1，链路本地地址也视为on-link。无重定向，邻居缓存初始为空。目标依次为2001:db8:1::12:3456、2001:db8:2::12:3456、fe80::abcd、2001:db8:1::ff:ffff。分别确定下一跳IPv6地址和地址解析所用的solicited-node组播地址；再假设对应下一跳已有可用缓存，判断是否还要执行初始地址解析。比较前缀不同但低24位相同的两个地址。先独立预测，再运行脚本。",
+          "completion_criteria": [
+            "逐项写出下一跳、请求节点组播地址及已有可用缓存时的行为",
+            "说明远程IP目的地址与本链路待解析下一跳的区别",
+            "解释组播地址可能重复，以及为何不能仅由本机IPv6地址推断on-link前缀"
+          ],
+          "solution": "四个下一跳依次为2001:db8:1::12:3456、fe80::1、fe80::abcd、2001:db8:1::ff:ffff；对应组播ff02::1:ff12:3456、ff02::1:ff00:1、ff02::1:ff00:abcd、ff02::1:ffff:ffff。可用缓存存在时不需要初始地址解析（不代表不会有后续NUD）。将目标低24位并入ff02::1:ff00:0/104；不同地址可共享同一组播组。对于远程目的，解析路由器而不是远程地址。NS的target字段仍是完整下一跳地址。该模型只计算地址及已给定可用缓存，不模拟实际NA、NUD、DAD、RA、重定向或网络报文；单接口、有默认路由器、输入限定合法非本机单播地址。运行 lab-ndp-v028.py。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc4861.html#section-5.2",
+            "https://www.rfc-editor.org/rfc/rfc4861.html#section-7.2.2",
+            "https://www.rfc-editor.org/rfc/rfc5942.html#section-3",
+            "https://www.rfc-editor.org/rfc/rfc4291.html#section-2.7.1"
+          ]
         }
       ],
       "review": [
@@ -973,13 +1000,23 @@
           "sources": [
             "https://www.rfc-editor.org/info/rfc826/"
           ]
+        },
+        {
+          "id": "review.net.link.ipv6-ndp",
+          "prompt": "IPv6主机已配置on-link前缀2001:db8:1::/64、默认路由器fe80::1。要向2001:db8:2::abcd发包，初始邻居缓存为空，地址解析的目标是谁？能否仅根据主机自己的IPv6地址推出on-link前缀？",
+          "answer": "解析fe80::1的链路层地址，远程目的仍为2001:db8:2::abcd。不能仅凭本机地址推导on-link前缀，应有明确配置或有效的路由器公告等信息。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc4861.html#section-5.2",
+            "https://www.rfc-editor.org/rfc/rfc5942.html#section-3"
+          ]
         }
       ],
       "next_refs": [
         "cs.net.forwarding"
       ],
       "next_notes": [
-        "后续补 Ethernet 帧格式、交换机学习、IPv6 NDP；不将 ARP 泛化至 IPv6。"
+        "先学习以太网帧与交换机，再比较 IPv4 ARP 和 IPv6 邻居发现的地址解析过程。",
+        "对比IPv4 ARP与IPv6 ND；RFC4861 §5.2、§7.2.2与RFC5942 §3明确下一跳选择；RFC4291 §2.7.1计算组播地址。这里的on-link前缀已显式配置，不由本机IPv6地址自动推出。"
       ]
     },
     {
@@ -2841,6 +2878,34 @@
       "fee": "免费阅读",
       "duration_minutes": null,
       "recommendation": "阅读指定ICMP/TTL小节，联系逐跳转发与差错反馈模型；不要求通读。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc4861",
+      "title": "Neighbor Discovery for IP version 6 (IPv6)",
+      "authors": [
+        "T. Narten",
+        "E. Nordmark",
+        "W. Simpson",
+        "H. Soliman"
+      ],
+      "institution": "IETF",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc4861.html",
+      "resolved_url": "https://www.rfc-editor.org/rfc/rfc4861.html",
+      "observed_version": "RFC 4861 (2007-09), Standards Track; on-link interpretation explicitly paired with RFC 5942 (2010-07); limited section review",
+      "checked_at": "2026-11-29",
+      "evidence": "RFC Editor HTML metadata and §§5.2, 7.2.2: next-hop determination, neighbor cache, multicast NS; RFC 5942 §§3,6 clarifies explicit on-link configuration; RFC 4291 §2.7.1 low 24 bits. No complete update audit.",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "学完IPv4 ARP后对比IPv6邻居发现；阅读§5.2和§7.2.2，并结合RFC5942理解on-link前缀并非地址配置自动推断。",
       "scenes": [
         "focused_reading"
       ],

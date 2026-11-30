@@ -256,6 +256,18 @@ function check(catalog,studio,exists){
     ok(fwd.resource_refs.some(r=>r.resource_id===id&&r.role==="supplementary"),"v027 reference "+id);
   }
   ok(JSON.stringify(fwd.required)===JSON.stringify(["cs.net.layering"])&&fwd.suggested.length===0,"v027 edges unchanged");
+  // V-032 / V-032-01: reviewed IPv6 ND model and learner-facing title.
+  const nd=nodes.get("cs.net.link"), ndRes=res.get("res.ietf.rfc4861");
+  ok(nd.title==="数据链路层与邻居发现（ARP / ND）","v028 title");
+  ok(nd.next_notes[0]==="先学习以太网帧与交换机，再比较 IPv4 ARP 和 IPv6 邻居发现的地址解析过程。","v028 updated reading");
+  ok(nd.next_notes.some(s=>s.includes("不由本机IPv6地址自动推出")),"v028 preserve new note");
+  ok(nd.practice.some(p=>p.id==="practice.net.link.ipv6-ndp")&&nd.review.some(q=>q.id==="review.net.link.ipv6-ndp"),"v028 items");
+  ok(labFiles["practice.net.link.ipv6-ndp"]==="lab-ndp-v028.py","v028 download");
+  ok(nd.objectives.some(o=>o.includes("请求节点组播地址"))&&nd.concepts.includes("solicited-node multicast"),"v028 teaching");
+  ok(ndRes.audio_grade==="U"&&!ndRes.scenes.includes("audio_only")&&ndRes.duration_minutes===null,"v028 audio");
+  ok(nd.resource_refs.some(r=>r.resource_id===ndRes.id&&r.role==="supplementary")&&nd.resource_refs.some(r=>r.resource_id==="res.ietf.rfc826"&&r.role==="primary"),"v028 resources");
+  ok(JSON.stringify(nd.required)===JSON.stringify(["cs.net.layering"])&&JSON.stringify(nd.suggested)===JSON.stringify(["cs.net.forwarding"]),"v028 prerequisites unchanged");
+  ok(practiceById.get("practice.net.link.ipv6-ndp").solution.includes("不模拟实际NA、NUD、DAD、RA"),"v028 scope");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }
