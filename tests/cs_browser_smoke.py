@@ -451,6 +451,67 @@ def run_filter_layout(browser, candidate, catalog, label, viewport, out):
         ctx.close()
 
 
+def run_accessible_names(browser, candidate, catalog, label, viewport, out):
+    """Chapter links retain section identity; repeated controls name their task."""
+    from urllib.parse import urlsplit
+    ctx = browser.new_context(viewport=viewport)
+    ctx.route("**/*", lambda route: route.continue_()
+              if route.request.url.startswith(candidate + "/") else route.abort())
+    try:
+        page = ctx.new_page()
+        assert page.goto(candidate + "/learn/computer-science/studio/").ok
+        expect(page.locator("#nodes article")).to_have_count(len(catalog["nodes"]))
+        chapters = []
+        for node in catalog["nodes"]:
+            card = page.locator(f'[id="node-{node["id"]}"]')
+            expect(card.locator(f'[id="save-{node["id"]}"]')).to_have_accessible_name(
+                "保存状态 · " + node["title"])
+            urls = list(dict.fromkeys(u for item in node["practice"] + node["review"] for u in item["sources"]))
+            if not urls:
+                continue
+            links = card.get_by_text("章节与规范", exact=True).locator("xpath=following-sibling::ul[1]").get_by_role("link")
+            expect(links).to_have_count(len(urls))
+            records = []
+            for link, url in zip(links.all(), urls):
+                parts = urlsplit(url)
+                name = parts.hostname + parts.path.removesuffix("/") + ("?" + parts.query if parts.query else "") + ("#" + parts.fragment if parts.fragment else "")
+                expect(link).to_have_text(name)
+                expect(link).to_have_accessible_name(name)
+                expect(link).to_have_attribute("href", url)
+                records.append({"name": name, "href": url})
+            assert len({r["name"] for r in records}) == len(records), node["id"]
+            chapters.extend(records)
+        node = catalog["nodes"][0]
+        practice = node["practice"][0]
+        done = page.locator(f'[id="done-{practice["id"]}"]')
+        expect(done).to_have_accessible_name("标记完成 · " + practice["title"])
+        lab = done.locator("..")
+        reveal = lab.locator("summary")
+        expect(reveal).to_have_accessible_name("核对答案与验证脚本 · " + practice["title"])
+        reveal.click()
+        for i, url in enumerate(practice["sources"], 1):
+            source = lab.get_by_role("link", name=f"来源 {i} · {practice['title']}", exact=True)
+            expect(source).to_have_attribute("href", url)
+        done.click()
+        expect(done).to_have_accessible_name("取消完成 · " + practice["title"])
+        q = node["review"][0]
+        review = page.locator("#cards article").first
+        expect(review).to_contain_text(q["prompt"])
+        reveal = review.locator("summary")
+        expect(reveal).to_have_accessible_name("回忆后查看答案 · " + q["prompt"])
+        reveal.click()
+        for action in ("没想起来", "独立答对"):
+            expect(review.get_by_role("button", name=action + " · " + q["prompt"], exact=True)).to_be_visible()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        (out / f"{label}-accessible-names.json").write_text(
+            json.dumps({"viewport": viewport, "chapter_links": chapters,
+                        "save_controls": len(catalog["nodes"]), "practice": practice["id"],
+                        "review": q["id"]}, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"{label}: PASS — {len(chapters)} section links, contextual save/practice/review names")
+    finally:
+        ctx.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     for name in ("candidate-root", "baseline-root", "output"):
@@ -482,6 +543,8 @@ def main():
                 attempt(label + "-keyboard-lifecycle", lambda: run_keyboard_and_lifecycle(browser, candidate_url, catalog, label, viewport, out))
             for label, viewport in viewports:
                 attempt(label + "-legacy", lambda: run_legacy(browser, baseline_url, candidate_url, label, viewport))
+            for label, viewport in viewports:
+                attempt(label + "-accessible-names", lambda: run_accessible_names(browser, candidate_url, catalog, label, viewport, out))
             for width in (390, 600, 768, 1024, 1440):
                 label = f"filter-{width}"
                 viewport = {"width": width, "height": 900}
