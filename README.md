@@ -14,6 +14,8 @@
 
 - 首页：[`index.html`](index.html)。主要目录入口包括 `/tools/`、`/components/`、`/resources/`；手机应用与统一学习入口另有独立页面。
 - 手机应用：[`mobile/index.html`](mobile/index.html)；停用应用归档见 [`mobile/archive/index.html`](mobile/archive/index.html)，图标见 `mobile/icons/`。
+
+手机应用清单维护在 [`_data/mobile_apps.yml`](_data/mobile_apps.yml)，按大类、子类管理应用名称、关键词、平台、图标和已有桌面端入口；[`mobile/index.html`](mobile/index.html) 只负责页面结构。停用应用统一维护在 [`_data/mobile_archive.yml`](_data/mobile_archive.yml)，应用归档页面和主页面的归档数量、搜索关键词都从这里生成。页面样式与交互分别在 `assets/mobile.css`、`assets/mobile.js`、`assets/mobile-archive.css`、`assets/mobile-archive.js`。
 - 项目与服务：[`projects/index.html`](projects/index.html)。统一学习入口见 [`learn/index.html`](learn/index.html)，其中包含五大学科和三条职业路线；职业详情保留在 [`career/`](career/) 目录，旧 URL 继续可用。
 - 网站样式与交互：公用样式在 `assets/`，修改对应页面后检查链接与 GitHub Pages 部署结果。
 
