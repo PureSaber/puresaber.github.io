@@ -177,6 +177,13 @@ jobs:
             --candidate-root reviewed-rehearsal --baseline-root "$GITHUB_WORKSPACE/cs-baseline-site" \
             --candidate-site "$GITHUB_WORKSPACE/cs-reviewed-site" \
             --output "$RUNNER_TEMP/cs-evidence/rehearsal-browser" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/rehearsal-browser.log"
+      - name: Actual native browser zoom on reviewed rehearsal
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1600x1200x24" \
+            "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_native_zoom.py \
+            --site "$GITHUB_WORKSPACE/cs-reviewed-site" \
+            --output "$RUNNER_TEMP/cs-evidence/native-zoom" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/native-zoom.log"
       - name: Save test evidence (no site or deployment)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
