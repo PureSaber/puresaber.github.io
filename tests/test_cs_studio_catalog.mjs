@@ -2,9 +2,11 @@ import {readFileSync,existsSync} from "node:fs";
 const root=new URL("../learn/computer-science/studio/",import.meta.url);
 const catalog=JSON.parse(readFileSync(new URL("catalog.json",root),"utf8"));
 const studio=readFileSync(new URL("studio.mjs",root),"utf8");
-const count=check(catalog,studio,file=>existsSync(new URL(file,root)));
+const args=process.argv.slice(2);
+if(args.length && (args.length!==1 || args[0]!=="--reviewed-rehearsal"))throw Error("Unknown catalog test argument");
+const count=check(catalog,studio,file=>existsSync(new URL(file,root)),args.length?"reviewed":"candidate");
 console.log(count+" catalog integration checks PASS");
-function check(catalog,studio,exists){
+function check(catalog,studio,exists,expectedStatus){
   let count=0;
   const ok=(condition,label)=>{if(!condition)throw Error(label);count++;};
   const unique=(items,label)=>ok(new Set(items).size===items.length,label);
@@ -305,6 +307,6 @@ function check(catalog,studio,exists){
     const item=catalog.nodes.flatMap(n=>[...n.practice,...n.review]).find(p=>p.id===id);
     ok(item.sources.includes("https://composingprograms.com/pages/17-recursive-functions.html")&&!item.sources.includes("https://cs50.harvard.edu/x/notes/3/#recursion"),"V-045-01 source "+id);
   }
-  ok(catalog.status==="candidate","candidate only");
+  ok(catalog.status===expectedStatus,"expected catalog lifecycle status");
   return count;
 }

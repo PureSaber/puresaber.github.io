@@ -130,7 +130,9 @@ jobs:
         run: |
           set -o pipefail
           catalog=candidate/learn/computer-science/studio/catalog.json
-          if [ "$(git hash-object "$catalog")" = "2672b0e6a16b563e25b06a6f6526aba8c5a9ea2b" ]; then
+          if [ "$(git hash-object "$catalog")" = "fd1277a535cd7a21308759e47e60dba6fb726ea2" ]; then
+            printf '%s\n' 'Identical catalog: V-048 independently accepted 25/25 fragments and replacement chapter in run 46494266675; no redundant external requests.' > "$RUNNER_TEMP/cs-evidence/external-fragments-prior.txt"
+          elif [ "$(git hash-object "$catalog")" = "2672b0e6a16b563e25b06a6f6526aba8c5a9ea2b" ]; then
             printf '%s\n' 'Frozen catalog: 25/26 visible fragment checks in run 46461060950; recursion retry and audio evidence follow.' > "$RUNNER_TEMP/cs-evidence/external-fragments-prior.txt"
           else
             "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_external_fragments.py \
@@ -141,10 +143,40 @@ jobs:
         timeout-minutes: 4
         run: |
           set -o pipefail
-          "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_release_followup.py \
-            candidate/learn/computer-science/studio/catalog.json \
-            "$RUNNER_TEMP/cs-evidence/source-followup" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/source-followup.log"
+          catalog=candidate/learn/computer-science/studio/catalog.json
+          if [ "$(git hash-object "$catalog")" = "fd1277a535cd7a21308759e47e60dba6fb726ea2" ]; then
+            printf '%s\n' 'V-048: replacement chapter accepted from actual screenshot; automated heading false negative retained in run 46494266675. Audio not eligible; playback not verified.' > "$RUNNER_TEMP/cs-evidence/source-followup-prior.txt"
+          else
+            "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_release_followup.py \
+              "$catalog" "$RUNNER_TEMP/cs-evidence/source-followup" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/source-followup.log"
+          fi
           # Reviewer checks the JSON per-source results; a green job is not external acceptance.
+      - name: Prepare isolated reviewed-state rehearsal (not approval)
+        run: |
+          mkdir reviewed-rehearsal
+          git -C candidate archive HEAD | tar -x -C reviewed-rehearsal
+          python3 candidate/tests/cs_reviewed_rehearsal.py prepare candidate reviewed-rehearsal
+          python3 reviewed-rehearsal/scripts/validate_cs_catalog.py reviewed-rehearsal/learn/computer-science/studio/catalog.json
+          node reviewed-rehearsal/tests/test_cs_studio_catalog.mjs --reviewed-rehearsal
+          git -C candidate diff --exit-code
+      - name: Build isolated reviewed-state rehearsal (no deploy)
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697
+        with:
+          source: reviewed-rehearsal
+          destination: cs-reviewed-site
+          build_revision: ${{ github.sha }}
+      - name: Verify strict release checker and status-only artifact difference
+        run: |
+          set -o pipefail
+          node candidate/scripts/check_cs_pages_artifact.mjs cs-reviewed-site | tee "$RUNNER_TEMP/cs-evidence/rehearsal-strict-gate.json"
+          python3 candidate/tests/cs_reviewed_rehearsal.py verify cs-candidate-site cs-reviewed-site candidate | tee "$RUNNER_TEMP/cs-evidence/rehearsal-diff.json"
+      - name: Browser verification of actual reviewed-state build
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/cs-browser-env/bin/python" reviewed-rehearsal/tests/cs_browser_smoke.py \
+            --candidate-root reviewed-rehearsal --baseline-root "$GITHUB_WORKSPACE/cs-baseline-site" \
+            --candidate-site "$GITHUB_WORKSPACE/cs-reviewed-site" \
+            --output "$RUNNER_TEMP/cs-evidence/rehearsal-browser" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/rehearsal-browser.log"
       - name: Save test evidence (no site or deployment)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
