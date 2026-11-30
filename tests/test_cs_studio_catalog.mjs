@@ -213,6 +213,21 @@ function check(catalog,studio,exists){
   ok(JSON.stringify(nodes.get("cs.os.process").required)==="[]"&&JSON.stringify(nodes.get("cs.os.process").suggested)==="[]","V-028-01 process edges unchanged");
   ok(!nodes.get("cs.os.process").next_notes.some(s=>s.includes("不新增硬边")),"V-028-01 learner wording");
   ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.24")&&res.get("res.ietf.rfc9112").evidence.includes("R-008 v0.24"),"v024 evidence");
+  // V-029: real link lifecycle and bounded inode addressing.
+  const fileNode=nodes.get("cs.os.files");
+  for(const id of ["inode-links","indirect-blocks"]){
+    const p=practiceById.get("practice.os.files."+id);
+    ok(fileNode.practice.some(x=>x.id===p?.id)&&fileNode.review.some(x=>x.id==="review.os.files."+id),"v025 ownership "+id);
+    ok(labFiles[p.id]==="lab-files-v025.py","v025 download "+id);
+    ok(p.sources.every(x=>x.startsWith("https://")),"v025 sources "+id);
+  }
+  ok(["inode","目录项","硬链接","符号链接","链接计数","数据块","直接指针","一级间接指针","文件长度与寻址容量"].every(t=>fileNode.concepts.includes(t)),"v025 file concepts");
+  ok(fileNode.objectives.some(o=>o.includes("inode 身份"))&&fileNode.objectives.some(o=>o.includes("寻址容量")),"v025 objectives");
+  ok(fileNode.next_notes.some(s=>s.includes("第40章")&&s.includes("file-implementation.pdf")),"v025 chapter");
+  ok(practiceById.get("practice.os.files.inode-links").solution.includes("不测实际磁盘空间回收时间"),"link lifecycle scope");
+  ok(practiceById.get("practice.os.files.indirect-blocks").solution.includes("不是 ext4 真实格式"),"inode model scope");
+  ok(fileNode.review.find(q=>q.id==="review.os.files.indirect-blocks").answer.includes("1216"),"inode review capacity");
+  ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.25")&&res.get("res.ostep.v1-10").audio_grade==="U","v025 evidence");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }
