@@ -1,0 +1,120 @@
+name: CS Learning candidate verification
+on:
+  push:
+    branches:
+      - cs-learning/b003-studio
+    paths:
+      - '.github/workflows/cs-learning-candidate.yml'
+      - 'tests/**'
+      - 'scripts/**'
+      - 'assets/sections.css'
+permissions:
+  contents: read
+concurrency:
+  group: cs-learning-candidate-verification
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BASELINE_SHA: ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26
+      PAGES_GEM_VERSION: '233'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26
+          path: baseline
+          persist-credentials: false
+      - name: Bind exact source and environment
+        run: |
+          mkdir -p "$RUNNER_TEMP/cs-evidence"
+          {
+            git -C candidate rev-parse HEAD
+            git -C baseline rev-parse HEAD
+            python3 --version
+            node --version
+            ruby --version
+          } | tee "$RUNNER_TEMP/cs-evidence/versions.txt"
+          test "$(git -C candidate rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C baseline rev-parse HEAD)" = "$BASELINE_SHA"
+      - name: Formal catalog and unit checks
+        working-directory: candidate
+        run: |
+          set -o pipefail
+          {
+            python3 scripts/validate_cs_catalog.py tests/fixtures/cs-studio/catalog.json
+            python3 -m unittest discover -s tests -p 'test_cs_*.py' -v
+            node tests/test_cs_studio_catalog.mjs
+            node tests/test_cs_studio_progress.mjs
+            node tests/test_cs_pages_artifact.mjs
+          } 2>&1 | tee "$RUNNER_TEMP/cs-evidence/unit.log"
+      - name: Original lab regression
+        if: always()
+        working-directory: candidate
+        run: |
+          set -o pipefail
+          {
+            for file in tests/fixtures/cs-studio/lab-*.py; do
+              echo "$file"
+              timeout 20 python3 -I "$file"
+            done
+            for file in tests/fixtures/cs-studio/lab-*.js; do
+              echo "$file"
+              timeout 20 node "$file"
+            done
+          } 2>&1 | tee "$RUNNER_TEMP/cs-evidence/labs.log"
+      - name: Install isolated Pages build dependencies
+        if: always()
+        run: |
+          gem install --user-install github-pages --version "$PAGES_GEM_VERSION" --no-document
+          echo "$(ruby -e 'print Gem.user_dir')/bin" >> "$GITHUB_PATH"
+          gem list --local > "$RUNNER_TEMP/cs-evidence/gems.txt"
+      - name: Non-deploying Pages build and artifact isolation
+        if: always()
+        run: |
+          set -o pipefail
+          export JEKYLL_ENV=production
+          (
+            cd baseline
+            jekyll build --source . --destination "$RUNNER_TEMP/cs-baseline-site"
+          ) 2>&1 | tee "$RUNNER_TEMP/cs-evidence/baseline-build.log"
+          (
+            cd candidate
+            jekyll build --source . --destination "$RUNNER_TEMP/cs-candidate-site" --config tests/cs-pages-isolation.yml
+          ) 2>&1 | tee "$RUNNER_TEMP/cs-evidence/candidate-build.log"
+          node candidate/scripts/check_cs_pages_artifact.mjs "$RUNNER_TEMP/cs-candidate-site" | tee "$RUNNER_TEMP/cs-evidence/isolation.json"
+          (cd "$RUNNER_TEMP/cs-baseline-site" && find . -type f | LC_ALL=C sort) > "$RUNNER_TEMP/cs-evidence/baseline-files.txt"
+          (cd "$RUNNER_TEMP/cs-candidate-site" && find . -type f | LC_ALL=C sort) > "$RUNNER_TEMP/cs-evidence/candidate-files.txt"
+          comm -23 "$RUNNER_TEMP/cs-evidence/baseline-files.txt" "$RUNNER_TEMP/cs-evidence/candidate-files.txt" > "$RUNNER_TEMP/cs-evidence/missing-baseline-files.txt"
+          test ! -s "$RUNNER_TEMP/cs-evidence/missing-baseline-files.txt"
+      - name: Install isolated browser dependencies
+        if: always()
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cs-browser-env"
+          "$RUNNER_TEMP/cs-browser-env/bin/pip" install playwright==1.51.0
+          "$RUNNER_TEMP/cs-browser-env/bin/python" -m playwright install --with-deps chromium
+      - name: Desktop and mobile fixture browser verification
+        if: always()
+        run: |
+          set -o pipefail
+          baseline="$GITHUB_WORKSPACE/baseline"
+          if test -f "$RUNNER_TEMP/cs-baseline-site/learn/computer-science/index.html"; then
+            baseline="$RUNNER_TEMP/cs-baseline-site"
+          fi
+          echo "$baseline" > "$RUNNER_TEMP/cs-evidence/browser-baseline.txt"
+          "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_browser_smoke.py \
+            --candidate-root candidate --baseline-root "$baseline" \
+            --output "$RUNNER_TEMP/cs-evidence/browser" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/browser.log"
+      - name: Save test evidence (no site or deployment)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cs-learning-evidence
+          path: ${{ runner.temp }}/cs-evidence
+          retention-days: 3
+          if-no-files-found: error
