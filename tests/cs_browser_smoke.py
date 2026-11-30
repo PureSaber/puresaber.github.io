@@ -1,4 +1,4 @@
-"""Isolated Chromium checks of the actual CS fixture (B-003/B-007)."""
+"""Isolated Chromium checks of the actual built CS route (B-003/B-007)."""
 import argparse
 import functools
 import hashlib
@@ -37,7 +37,7 @@ def run(browser, candidate, baseline, root, out, catalog, label, viewport):
     practice, review = node["practice"][0], node["review"][0]
     total_practice = sum(len(n["practice"]) for n in nodes.values())
     total_review = sum(len(n["review"]) for n in nodes.values())
-    fixture = root / "tests/fixtures/cs-studio"
+    fixture = root / "learn/computer-science/studio"
     ctx = browser.new_context(viewport=viewport, accept_downloads=True)
     errors = []
     def attach(page):
@@ -59,8 +59,13 @@ def run(browser, candidate, baseline, root, out, catalog, label, viewport):
 
         page = ctx.new_page()
         attach(page)
-        url = candidate + "/tests/fixtures/cs-studio/"
-        assert page.goto(url).ok
+        url = candidate + "/learn/computer-science/studio/"
+        assert page.goto(candidate + "/learn/computer-science/").ok
+        page.get_by_role("link", name="进入 CS Learning 学习工作台").click()
+        expect(page).to_have_url(url)
+        assert page.locator("h1").inner_text() == "CS Learning"
+        # Reset focus before checking the skip link and recording the initial viewport.
+        page.reload()
         for selector, count in (("#nodes", len(nodes)), ("#routes", len(catalog["routes"])),
                                 ("#resources", len(catalog["resources"])), ("#labs", total_practice), ("#cards", total_review)):
             expect(page.locator(selector + " article")).to_have_count(count)
@@ -240,14 +245,15 @@ def main():
     parser = argparse.ArgumentParser()
     for name in ("candidate-root", "baseline-root", "output"):
         parser.add_argument("--" + name, type=Path, required=True)
-    parser.add_argument("--candidate-site", type=Path, help="Actual candidate build for old-site regression")
+    parser.add_argument("--candidate-site", type=Path, required=True, help="Actual candidate Pages build")
     args = parser.parse_args()
     root = args.candidate_root.resolve(strict=True)
     baseline = args.baseline_root.resolve(strict=True)
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
-    catalog = json.loads((root / "tests/fixtures/cs-studio/catalog.json").read_text(encoding="utf-8"))
-    with server(root) as candidate_url, server(baseline) as baseline_url, sync_playwright() as pw:
+    catalog = json.loads((root / "learn/computer-science/studio/catalog.json").read_text(encoding="utf-8"))
+    built = args.candidate_site.resolve(strict=True)
+    with server(built) as candidate_url, server(baseline) as baseline_url, sync_playwright() as pw:
         browser = pw.chromium.launch()
         print("Chromium:", browser.version)
         failures = []
@@ -262,14 +268,8 @@ def main():
         try:
             for label, viewport in viewports:
                 attempt(label, lambda: run(browser, candidate_url, baseline_url, root, out, catalog, label, viewport))
-            if args.candidate_site is not None:
-                def legacy():
-                    with server(args.candidate_site.resolve(strict=True)) as built_url:
-                        for label, viewport in viewports:
-                            attempt(label + "-legacy", lambda: run_legacy(browser, baseline_url, built_url, label, viewport))
-                attempt("legacy-build", legacy)
-            else:
-                print("Legacy built-site regression: NOT RUN (no --candidate-site)")
+            for label, viewport in viewports:
+                attempt(label + "-legacy", lambda: run_legacy(browser, baseline_url, candidate_url, label, viewport))
         finally:
             browser.close()
         if failures:

@@ -1,4 +1,4 @@
-import {progress} from "./fixtures/cs-studio/progress.mjs";
+import {progress} from "../learn/computer-science/studio/progress.mjs";
 async function suite(api) {
   const catalog={schema_version:"0.2.0",nodes:[
     {id:"cs.fixture.one",practice:[{id:"practice.fixture.one"}],review:[{id:"review.fixture.one"}]},

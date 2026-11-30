@@ -22,7 +22,18 @@ try {
   symlinkSync(join(root,"index.html"),join(root,"linked.html"));
   assert(inspectArtifact(root).errors.includes("Unexpected symlink: linked.html"));
   rmSync(join(root,"linked.html"));
+  const studio="learn/computer-science/studio/";
+  for(const p of ["index.html","catalog.json","studio.mjs","studio.css","progress.mjs"])put(studio+p,p==="catalog.json"?JSON.stringify({schema_version:"0.2.0",status:"candidate"}):"");
+  assert(inspectArtifact(root).errors.includes("Unreviewed catalog: "+studio+"catalog.json"));
+  assert.deepEqual(inspectArtifact(root,{candidate:true}).errors,[]);
+  put("relocated/catalog.json",JSON.stringify({schema_version:"0.2.0",status:"candidate"}));
+  assert(inspectArtifact(root,{candidate:true}).errors.includes("Unreviewed catalog: relocated/catalog.json"));
+  rmSync(join(root,"relocated"),{recursive:true});
+  put(studio+"catalog.json",JSON.stringify({schema_version:"0.2.0",status:"fixture"}));
+  assert(inspectArtifact(root,{candidate:true}).errors.includes("Unreviewed catalog: "+studio+"catalog.json"));
+  rmSync(join(root,studio,"studio.mjs"));
+  assert(inspectArtifact(root,{candidate:true}).errors.includes("Missing candidate route file: "+studio+"studio.mjs"));
   put("tests/fixtures/cs-studio/index.html");
   assert(inspectArtifact(root).errors.includes("Unexpected development artifact: tests/fixtures/cs-studio/index.html"));
 } finally {rmSync(root,{recursive:true,force:true});}
-console.log("13 isolation guard assertions PASS");
+console.log("18 isolation guard assertions PASS");

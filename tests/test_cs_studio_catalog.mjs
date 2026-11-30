@@ -1,5 +1,5 @@
 import {readFileSync,existsSync} from "node:fs";
-const root=new URL("./fixtures/cs-studio/",import.meta.url);
+const root=new URL("../learn/computer-science/studio/",import.meta.url);
 const catalog=JSON.parse(readFileSync(new URL("catalog.json",root),"utf8"));
 const studio=readFileSync(new URL("studio.mjs",root),"utf8");
 const count=check(catalog,studio,file=>existsSync(new URL(file,root)));
