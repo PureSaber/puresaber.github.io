@@ -288,6 +288,19 @@ function check(catalog,studio,exists){
   ok(cc.resource_refs.some(r=>r.resource_id===ccRes.id)&&ccRes.audio_grade==="U"&&!ccRes.scenes.includes("audio_only"),"v030 existing resource");
   ok(ccRes.recommendation.includes("首次")===false&&ccRes.recommendation.includes("超时响应"),"v030 recommendation");
   ok(JSON.stringify(cc.required)===JSON.stringify(["cs.net.tcp"])&&cc.suggested.length===0,"v030 prerequisites");
+  // V-035 programming foundations and narrow V-035-01 corrections.
+  ok(JSON.stringify(catalog.routes.find(r=>r.id==="route.programming.core").node_refs)===JSON.stringify(["cs.programming.control","cs.programming.functions","cs.programming.collections","cs.programming.recursion","cs.programming.complexity"]),"v031 route");
+  for(const [id,required,pid,qid] of [["cs.programming.functions",["cs.programming.control"],"practice.programming.functions.fare","review.programming.functions.return"],["cs.programming.collections",["cs.programming.control"],"practice.programming.collections.frequency","review.programming.collections.choice"],["cs.programming.recursion",["cs.programming.functions"],"practice.programming.recursion.triangular","review.programming.recursion.base"],["cs.programming.complexity",["cs.programming.control"],"practice.programming.complexity.count","review.programming.complexity.bounds"]]){
+    const n=nodes.get(id);
+    ok(JSON.stringify(n.required)===JSON.stringify(required),"v031 hard edge "+id);
+    ok(n.practice.some(p=>p.id===pid)&&n.review.some(q=>q.id===qid),"v031 items "+id);
+    ok(labFiles[pid]==="lab-programming-v031.js","v031 lab "+id);
+  }
+  ok(JSON.stringify(nodes.get("cs.programming.control").next_refs)===JSON.stringify(["cs.programming.bits","cs.programming.functions","cs.programming.collections","cs.programming.complexity"]),"v031 navigation");
+  ok(nodes.get("cs.programming.collections").title==="列表、集合与映射","V-035-01 title");
+  ok(res.get("res.mit.6006.2020.rec01").authors===null&&res.get("res.mit.6006.2020.rec01").evidence.includes("课程教师"),"V-035-01 author");
+  ok(nodes.get("cs.programming.recursion").review.find(q=>q.id==="review.programming.recursion.base").sources.includes("https://docs.python.org/3.13/library/exceptions.html#RecursionError"),"V-035-01 source");
+  for(const id of ["res.python.tutorial.3-13","res.cs50x.2026.w3.notes","res.mit.6006.2020.rec01"])ok(res.get(id).audio_grade==="U"&&!res.get(id).scenes.includes("audio_only"),"v031 audio "+id);
   ok(catalog.status==="candidate","candidate only");
   return count;
 }

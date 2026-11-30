@@ -1330,7 +1330,10 @@
         }
       ],
       "next_refs": [
-        "cs.programming.bits"
+        "cs.programming.bits",
+        "cs.programming.functions",
+        "cs.programming.collections",
+        "cs.programming.complexity"
       ],
       "next_notes": [
         "CS50x Week 1 C；CS61C Chapter 2（背景）"
@@ -2565,6 +2568,252 @@
         "OSTEP 26、28.1–28.2；后续学习条件变量、死锁与真实线程API",
         "Python 3.13 threading.Condition https://docs.python.org/3.13/library/threading.html#condition-objects；先学习 OSTEP 第30章与已有条件变量模型，再运行无数据通知与真实入队的实验。"
       ]
+    },
+    {
+      "id": "cs.programming.functions",
+      "title": "函数、参数与返回值",
+      "objectives": [
+        "将重复逻辑封装为可独立测试的函数",
+        "区分返回值、输出与局部变量"
+      ],
+      "concepts": [
+        "函数定义",
+        "参数",
+        "返回值",
+        "局部作用域",
+        "边界测试"
+      ],
+      "required": [
+        "cs.programming.control"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.python.tutorial.3-13",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.cs50x.2026.w1",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.programming.functions.fare",
+          "title": "分解计算与展示",
+          "prompt": "设计 fare(units, rate)，非负整数输入，前2单位免费，其余按rate计费。先写返回值，再由调用者打印。预测 (0,3),(2,3),(5,3),(5,0) 的结果；连续调用两次，解释为何不累计历史费用。",
+          "completion_criteria": [
+            "四组输入和重复调用正确",
+            "函数返回计算结果，调用者决定如何展示",
+            "解释局部变量与函数边界"
+          ],
+          "solution": "依次0、0、9、0；可返回 max(0, units-2)*rate；每次调用独立计算。",
+          "sources": [
+            "https://docs.python.org/3.13/tutorial/controlflow.html#defining-functions"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.programming.functions.return",
+          "prompt": "Python函数只执行 print(7)，没有 return 表达式；调用者把返回值赋给 x，x 是什么？",
+          "answer": "None；屏幕输出7不等于函数返回7。",
+          "sources": [
+            "https://docs.python.org/3.13/tutorial/controlflow.html#defining-functions"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.programming.collections",
+        "cs.programming.recursion"
+      ],
+      "next_notes": [
+        "Python教程4.8；先预测再执行，再改变收费规则检验迁移。"
+      ]
+    },
+    {
+      "id": "cs.programming.collections",
+      "title": "列表、集合与映射",
+      "objectives": [
+        "根据顺序、重复元素和键值查询需求选择容器",
+        "用遍历构建频次及首次出现顺序"
+      ],
+      "concepts": [
+        "索引",
+        "遍历",
+        "列表",
+        "集合",
+        "字典",
+        "键唯一",
+        "空输入"
+      ],
+      "required": [
+        "cs.programming.control"
+      ],
+      "suggested": [
+        "cs.programming.functions"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.python.tutorial.3-13",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.programming.collections.frequency",
+          "title": "保序去重与频次统计",
+          "prompt": "输入 [4,2,4,3,2] 与 []。用列表保存首次出现顺序，用集合记录已见元素，用字典统计频次；不依赖集合迭代顺序，不修改输入。预测结果并实现。",
+          "completion_criteria": [
+            "同时输出正确的首次出现顺序和各值频次",
+            "空输入结果正确且原列表保持不变",
+            "解释三个容器各自承担的职责"
+          ],
+          "solution": "顺序[4,2,3]，频次{4:2,2:2,3:1}；空输入得到空列表和空字典。每次更新字典，只在首次出现时追加列表并加入集合。Python list 不等同于 C 固定长度数组。",
+          "sources": [
+            "https://docs.python.org/3.13/tutorial/datastructures.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.programming.collections.choice",
+          "prompt": "需要保留重复元素的原始顺序，并查询每个值出现次数，应只用集合吗？",
+          "answer": "不应。列表保存原始顺序和重复，字典保存频次；集合只能辅助判断成员是否已出现。",
+          "sources": [
+            "https://docs.python.org/3.13/tutorial/datastructures.html"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.programming.recursion",
+        "cs.programming.complexity"
+      ],
+      "next_notes": [
+        "读Python教程5.1、5.4、5.5；进一步学习容器实现时再讨论复杂度，不把集合查找描述为无条件常数时间。"
+      ]
+    },
+    {
+      "id": "cs.programming.recursion",
+      "title": "递归、终止条件与调用栈",
+      "objectives": [
+        "确定递归的终止条件与严格缩小的问题",
+        "追踪调用返回顺序，比较递归与循环"
+      ],
+      "concepts": [
+        "base case",
+        "recursive case",
+        "调用帧",
+        "返回传播",
+        "递归深度"
+      ],
+      "required": [
+        "cs.programming.functions"
+      ],
+      "suggested": [
+        "cs.programming.collections"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cs50x.2026.w3.notes",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.python.tutorial.3-13",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.programming.recursion.triangular",
+          "title": "递归求和与调用轨迹",
+          "prompt": "对非负小整数 n 定义 S(n)=1+…+n。实现 S(0)=0、S(n)=n+S(n-1)；记录 n=4 的进入和退出顺序，比较迭代版本，测试 n=0、1、4、8。仅讨论小整数，不扩大解释器递归限制。",
+          "completion_criteria": [
+            "四组结果与迭代一致",
+            "正确记录进入与返回顺序",
+            "解释终止条件和问题严格缩小"
+          ],
+          "solution": "结果0、1、10、36；进入4,3,2,1,0，返回0,1,3,6,10；深度为n+1个递归函数调用帧（不计外部调用）。迭代累加可避免线性递归调用栈。",
+          "sources": [
+            "https://cs50.harvard.edu/x/notes/3/#recursion",
+            "https://docs.python.org/3.13/tutorial/controlflow.html#defining-functions"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.programming.recursion.base",
+          "prompt": "若 S(0) 也调用 S(-1)，且没有其他终止条件，会怎样？",
+          "answer": "问题不再朝有效终止条件推进；Python通常在达到递归深度限制时抛出 RecursionError，而不是返回预期和。",
+          "sources": [
+            "https://cs50.harvard.edu/x/notes/3/#recursion",
+            "https://docs.python.org/3.13/library/exceptions.html#RecursionError"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "先画调用轨迹再运行。后续可迁移到树遍历、分治与回溯；这些不是本节点的硬性先修。"
+      ]
+    },
+    {
+      "id": "cs.programming.complexity",
+      "title": "操作计数与渐近复杂度",
+      "objectives": [
+        "在明确计数模型下比较常数、线性、对数、平方增长",
+        "区分渐近上界、下界、紧界与最佳最坏输入"
+      ],
+      "concepts": [
+        "输入规模",
+        "基本操作",
+        "O",
+        "Ω",
+        "Θ",
+        "最好情况",
+        "最坏情况"
+      ],
+      "required": [
+        "cs.programming.control"
+      ],
+      "suggested": [
+        "cs.programming.collections"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.mit.6006.2020.rec01",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.programming.complexity.count",
+          "title": "从循环次数推导增长阶",
+          "prompt": "对 n=1,2,4,8：A 固定执行一次计数操作；B 遍历 n 次；C 两个独立嵌套循环各 n 次；D 初始 m=n，每轮计数一次再令 m=floor(m/2)，直到m=0。预测各次数与紧界，再说明 n 加倍的变化。仅计指定操作，不计 Python 大整数成本。",
+          "completion_criteria": [
+            "正确计算四组操作次数",
+            "说明渐近紧界及计数模型",
+            "解释上界不必是紧界，最坏情况是另一维度"
+          ],
+          "solution": "A为1；B为1,2,4,8；C为1,4,16,64；D为1,2,3,4（正整数 n 时 floor(log2 n)+1）。分别为Θ(1)、Θ(n)、Θ(n²)、Θ(log n)（渐近 n→∞）；线性函数也属于O(n²)。",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/c6d8f06c6f11e3342633dec85498f551_MIT6_006S20_r01.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.programming.complexity.bounds",
+          "prompt": "一个算法最坏情况恰为 3n+2 次操作。O(n²) 是否成立？Θ(n²) 是否成立？",
+          "answer": "O(n²)成立但不紧；Θ(n²)不成立。最坏情况的紧界是Θ(n)，O和Ω是所选函数的上下界，不等价于最坏和最好情况。",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/c6d8f06c6f11e3342633dec85498f551_MIT6_006S20_r01.pdf"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "MIT Recitation 1第2–3页；后续搜索、排序和数据结构分析可复用这一计数方法。"
+      ]
     }
   ],
   "resources": [
@@ -3014,6 +3263,83 @@
       "audio_grade": "U",
       "audio_evidence": null,
       "parent_id": null
+    },
+    {
+      "id": "res.python.tutorial.3-13",
+      "title": "The Python Tutorial (3.13)",
+      "authors": null,
+      "institution": "Python Software Foundation",
+      "requested_url": "https://docs.python.org/3.13/tutorial/",
+      "resolved_url": "https://docs.python.org/3.13/tutorial/",
+      "observed_version": "3.13.18（本次页面显示）",
+      "checked_at": "2026-11-29",
+      "evidence": "官方教程首页说明读者须已有基本编程知识；§4.8 函数、return；§5.1、5.4、5.5 列表、集合、字典正文核查；未逐章验证。",
+      "type": "documentation",
+      "difficulty": "有控制流基础的入门者",
+      "language": "英语",
+      "fee": "公开页面免费",
+      "duration_minutes": null,
+      "recommendation": "已有变量与循环基础后，按4.8及5.1/5.4/5.5学习；不必从头通读。",
+      "scenes": [
+        "focused_reading",
+        "hands_on",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cs50x.2026.w3.notes",
+      "title": "CS50x 2026 Lecture 3: Algorithms — Notes",
+      "authors": [
+        "David J. Malan"
+      ],
+      "institution": "Harvard University",
+      "requested_url": "https://cs50.harvard.edu/x/2026/notes/3/",
+      "resolved_url": "https://cs50.harvard.edu/x/notes/3/",
+      "observed_version": "2026",
+      "checked_at": "2026-11-29",
+      "evidence": "版本路径重定向至当前课程；Recursion 小节阐述终止条件及缩小问题。Running Time 小节对O/Ω与最坏/最好情况的联系表述过于简化，本候选不以其为复杂度定义。",
+      "type": "documentation",
+      "difficulty": "入门",
+      "language": "英语",
+      "fee": "公开页面免费",
+      "duration_minutes": null,
+      "recommendation": "先读 Recursion 小节；复杂度定义另读MIT Recitation 1。",
+      "scenes": [
+        "focused_reading",
+        "hands_on",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.mit.6006.2020.rec01",
+      "title": "MIT 6.006 Spring 2020 — Recitation 1",
+      "authors": null,
+      "institution": "MIT",
+      "requested_url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/c6d8f06c6f11e3342633dec85498f551_MIT6_006S20_r01.pdf",
+      "resolved_url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/c6d8f06c6f11e3342633dec85498f551_MIT6_006S20_r01.pdf",
+      "observed_version": "Spring 2020",
+      "checked_at": "2026-11-29",
+      "evidence": "此前核查PDF第2–4页：第3页渐近界定义。课程教师 Erik Demaine、Jason Ku、Justin Solomon；讲义具体编写者未知，authors置null。",
+      "type": "documentation",
+      "difficulty": "入门至中级",
+      "language": "英语",
+      "fee": "公开页面免费",
+      "duration_minutes": null,
+      "recommendation": "精读第2–3页，先学操作计数与渐近界，不要求完成全课。",
+      "scenes": [
+        "focused_reading",
+        "hands_on",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
     }
   ],
   "routes": [
@@ -3076,6 +3402,17 @@
         "cs.os.paging",
         "cs.os.concurrency",
         "cs.os.files"
+      ]
+    },
+    {
+      "id": "route.programming.core",
+      "title": "编程基础：控制流、函数、容器与算法思维",
+      "node_refs": [
+        "cs.programming.control",
+        "cs.programming.functions",
+        "cs.programming.collections",
+        "cs.programming.recursion",
+        "cs.programming.complexity"
       ]
     }
   ],
