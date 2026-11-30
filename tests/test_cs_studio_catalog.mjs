@@ -51,7 +51,7 @@ function check(catalog,studio,exists){
     ok(p.solution.includes(answer),"answer retained "+id);
   }
   for(const id of ["practice.net.layering.demux","practice.net.forwarding.ttl"])ok(labFiles[id]==="lab-systems-v013.js","systems lab mapping "+id);
-  ok(studio.includes('reveal.append(el("summary","核对答案与验证脚本"),el("p",p.solution,"answer"))'),"answer inside details");
+  ok(studio.includes('reveal.append(named(el("summary","核对答案与验证脚本"),p.title),el("p",p.solution,"answer"))'),"answer inside details");
   ok(studio.includes('run.download=labFiles[p.id];reveal.append(run)'),"script inside details");
   for(const [id,file] of [["practice.arch.encoding.addi-roundtrip","lab-systems-v011.py"],["practice.os.paging.translate","lab-systems-v011.py"],["practice.os.files.redo-crash","lab-systems-v011.py"],["practice.net.routing.spf","lab-systems-v013.js"]])ok(labFiles[id]===file,"system lab "+id);
   for(const [id,req] of [["cs.digital-logic.representation",[]],["cs.programming.control",[]],["cs.programming.bits",["cs.programming.control","cs.digital-logic.representation"]],["cs.arch.isa",["cs.digital-logic.representation"]],["cs.arch.encoding",["cs.arch.isa","cs.programming.bits"]],["cs.os.address-space",["cs.digital-logic.representation"]],["cs.os.paging",["cs.os.address-space"]],["cs.os.files",[]],["cs.net.routing",["cs.net.forwarding"]]])ok(JSON.stringify(nodes.get(id).required)===JSON.stringify(req),"research prerequisites "+id);
