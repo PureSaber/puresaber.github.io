@@ -530,6 +530,11 @@ def run_reflow(browser, candidate, catalog, label, viewport, out):
         (out / f"{label}-reflow.json").write_text(json.dumps(geometry, indent=2), encoding="utf-8")
         page.screenshot(path=out / f"{label}-reflow.png")
         assert geometry["scrollWidth"] <= geometry["width"] + 1, geometry
+        file_input = page.locator("#import")
+        file_input.focus()
+        expect(file_input).to_be_focused()
+        bounds = file_input.bounding_box()
+        assert bounds and bounds["x"] >= 0 and bounds["x"] + bounds["width"] <= viewport["width"] + 1, bounds
         # Browser accessibility-tree snapshots are machine evidence, not a screen reader session.
         sections = ("#routes", "#nodes", "#library", "#labs", "#cards")
         snapshot = {selector:page.locator(selector).aria_snapshot() for selector in sections}

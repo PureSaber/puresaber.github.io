@@ -24,7 +24,7 @@
 .studio .progress-meter{width:100%;accent-color:var(--green)}
 .studio #notice:empty{display:none}
 .studio #notice:not(:empty){padding:.75rem 0;color:var(--green)}
-.studio .import-label{display:grid;gap:.2rem;max-width:100%}
-.studio input[type=file]{max-width:100%}
+.studio .import-label{display:grid;gap:.2rem;max-width:100%;min-width:0;grid-template-columns:minmax(0,1fr)}
+.studio input[type=file]{max-width:100%;min-width:0;width:100%}
 .studio .route+.route{margin-top:.7rem}
 .studio [hidden]{display:none!important}

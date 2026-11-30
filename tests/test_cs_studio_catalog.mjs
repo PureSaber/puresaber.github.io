@@ -119,12 +119,12 @@ function check(catalog,studio,exists){
     ok(labFiles[practiceId]===file,"v019 lab mapping "+practiceId);
   }
   const dns=res.get("res.peterman.dns.2026-10-19");
-  ok(dns.audio_grade==="A"&&dns.scenes.includes("audio_only")&&dns.duration_minutes===3.9,"DNS segment A");
-  ok(dns.title.includes("16:33–20:27")&&dns.observed_version.includes("16:33–20:27")&&dns.recommendation.includes("手动定位"),"DNS segment scope");
-  ok(dns.recommendation.includes("TTL不是权威记录在此期间不变的保证"),"V-023-01 TTL wording");
-  ok(dns.audio_evidence.includes("不是实际音轨播放核验")&&dns.evidence.includes("playback not tested"),"DNS evidence scope");
+  ok(dns.audio_grade==="U"&&!dns.scenes.includes("audio_only")&&dns.scenes.includes("focused_reading")&&dns.duration_minutes===3.9,"V-046-01 DNS transcript eligibility");
+  ok(dns.title.includes("16:33–20:27")&&dns.observed_version.includes("16:33–20:27")&&dns.recommendation.includes("指定时间段的访谈转录"),"DNS segment scope");
+  ok(dns.recommendation.includes("TTL是可缓存时长，不保证权威记录在此期间不变"),"V-023-01 TTL wording");
+  ok(dns.audio_evidence.includes("不是实际音轨播放核验")&&dns.evidence.includes("playback not tested")&&dns.audio_evidence.includes("原A级"),"DNS evidence scope");
   ok(nodes.get("cs.net.dns").resource_refs.some(r=>r.resource_id===dns.id&&r.role==="supplementary"),"DNS supplemental");
-  ok(catalog.resources.filter(r=>r.scenes.includes("audio_only")).length===1,"scoped audio catalog");
+  ok(catalog.resources.filter(r=>r.scenes.includes("audio_only")).length===0,"scoped audio catalog");
   ok(studio.includes('if(scene==="audio_only"&&!(r.audio_grade==="A"&&r.scenes.includes(scene)))'),"strict audio filter");
   ok(res.get("res.ostep.v1-10").evidence.includes("VERSION 1.20")&&res.get("res.ostep.v1-10").audio_grade==="U","OSTEP chapter version evidence");
 
@@ -301,6 +301,10 @@ function check(catalog,studio,exists){
   ok(res.get("res.mit.6006.2020.rec01").authors===null&&res.get("res.mit.6006.2020.rec01").evidence.includes("课程教师"),"V-035-01 author");
   ok(nodes.get("cs.programming.recursion").review.find(q=>q.id==="review.programming.recursion.base").sources.includes("https://docs.python.org/3.13/library/exceptions.html#RecursionError"),"V-035-01 source");
   for(const id of ["res.python.tutorial.3-13","res.cs50x.2026.w3.notes","res.mit.6006.2020.rec01"])ok(res.get(id).audio_grade==="U"&&!res.get(id).scenes.includes("audio_only"),"v031 audio "+id);
+  for(const id of ["practice.programming.recursion.triangular","review.programming.recursion.base"]){
+    const item=catalog.nodes.flatMap(n=>[...n.practice,...n.review]).find(p=>p.id===id);
+    ok(item.sources.includes("https://composingprograms.com/pages/17-recursive-functions.html")&&!item.sources.includes("https://cs50.harvard.edu/x/notes/3/#recursion"),"V-045-01 source "+id);
+  }
   ok(catalog.status==="candidate","candidate only");
   return count;
 }

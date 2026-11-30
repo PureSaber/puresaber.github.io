@@ -136,7 +136,7 @@ jobs:
             "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_external_fragments.py \
               "$catalog" "$RUNNER_TEMP/cs-evidence/external-fragments.json" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/external-fragments.log"
           fi
-      - name: Focused recursion and public audio playback evidence
+      - name: Focused recursion and public audio eligibility evidence
         if: always()
         timeout-minutes: 4
         run: |
