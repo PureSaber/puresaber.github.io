@@ -277,6 +277,17 @@ function check(catalog,studio,exists){
   ok(mtu.solution.includes("无真实发包")&&mtu.solution.includes("低于1280的报告应丢弃"),"v029 scope");
   ok(mtuRes.audio_grade==="U"&&mtuRes.duration_minutes===null&&!mtuRes.scenes.includes("audio_only"),"v029 audio");
   ok(fwd.resource_refs.some(r=>r.resource_id===mtuRes.id&&r.role==="supplementary")&&fwd.resource_refs.some(r=>r.resource_id==="res.stanford.cs144.2026fall"&&r.role==="primary"),"v029 resource roles");
+  // V-034: reviewed classic TCP congestion control model.
+  const cc=nodes.get("cs.net.congestion"), ccRes=res.get("res.ietf.rfc5681");
+  const ccPractice=practiceById.get("practice.net.congestion.slow-start-timeout");
+  ok(cc.practice.includes(ccPractice)&&cc.review.some(q=>q.id==="review.net.congestion.slow-start-timeout"),"v030 ownership");
+  ok(labFiles[ccPractice.id]==="lab-congestion-v030.py","v030 download");
+  ok(cc.objectives.some(o=>o.includes("FlightSize"))&&["SMSS","慢启动","拥塞避免","重传超时（RTO）"].every(t=>cc.concepts.includes(t)),"v030 teaching");
+  ok(cc.next_notes.some(s=>s.includes("RFC5681 §2、§3.1")),"v030 reading");
+  ok(ccPractice.solution.includes("原窗口预算")&&ccPractice.solution.includes("超时后若仍有4000未确认")&&ccPractice.solution.includes("不是现代默认"),"v030 distinct budgets and scope");
+  ok(cc.resource_refs.some(r=>r.resource_id===ccRes.id)&&ccRes.audio_grade==="U"&&!ccRes.scenes.includes("audio_only"),"v030 existing resource");
+  ok(ccRes.recommendation.includes("首次")===false&&ccRes.recommendation.includes("超时响应"),"v030 recommendation");
+  ok(JSON.stringify(cc.required)===JSON.stringify(["cs.net.tcp"])&&cc.suggested.length===0,"v030 prerequisites");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }

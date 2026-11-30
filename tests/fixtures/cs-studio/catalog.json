@@ -547,12 +547,19 @@
       "id": "cs.net.congestion",
       "title": "拥塞控制与流量控制",
       "objectives": [
-        "区分拥塞控制与接收端流控"
+        "区分拥塞控制与接收端流控",
+        "在限定的经典TCP模型中预测慢启动、拥塞避免和首次重传超时后的窗口变化，区分FlightSize与窗口上限"
       ],
       "concepts": [
         "拥塞窗口",
         "接收窗口",
-        "瓶颈队列"
+        "瓶颈队列",
+        "SMSS",
+        "慢启动",
+        "拥塞避免",
+        "慢启动阈值（ssthresh）",
+        "FlightSize",
+        "重传超时（RTO）"
       ],
       "required": [
         "cs.net.tcp"
@@ -582,6 +589,21 @@
           "sources": [
             "https://www.rfc-editor.org/info/rfc5681/"
           ]
+        },
+        {
+          "id": "practice.net.congestion.slow-start-timeout",
+          "title": "TCP 慢启动、拥塞避免与超时",
+          "prompt": "经典 RFC 5681 教学模型，SMSS=1000 字节，给定初始 cwnd=2000、ssthresh=8000，接收窗口充足，每轮完整发送窗口并收到每个完整段的新数据 ACK，无丢包，达到阈值时选择拥塞避免，每轮拥塞避免增加一个 SMSS。写出四轮后的窗口序列。另设 cwnd=10000、rwnd=4000、FlightSize=4000，此前该丢失段未因超时重传过；首次 RTO 后选取规范允许的窗口与阈值上界。计算此时及确认至 FlightSize=1000 后（仍为原 cwnd=10000 的独立发送预算场景）的普通新数据预算。独立计算慢启动中新确认400及2000字节的两个 ACK 对初始 cwnd=2000 的影响。先作答再运行脚本。",
+          "completion_criteria": [
+            "记录各轮窗口及算法阶段",
+            "区分接收窗口与拥塞窗口，使用实际在途字节确定超时阈值",
+            "解释每个新数据ACK增量上限，并区分普通新数据与重传"
+          ],
+          "solution": "四轮序列（含初始）：2000、4000、8000、9000、10000。慢启动在本题假设下逐轮翻倍，达到阈值后选择拥塞避免，每轮约增一个SMSS。新确认400与2000字节的两个独立ACK分别令cwnd增至2400与3000。首次RTO后以FlightSize而不是cwnd计算，阈值上界max(4000/2,2000)=2000，cwnd上界1000；原窗口预算max(0,min(10000,4000)-4000)=0；独立的原窗口、flight=1000场景预算3000；超时后若仍有4000未确认，普通新数据预算0，不能据此断言不能重传。运行 lab-congestion-v030.py。只模拟整轮理想增长、恰好达到阈值、RFC推荐的ACK增量与首次超时所允许的上界，不包含ACK时钟、快速重传/恢复、实际RTO计时、窗口探测、延迟ACK或CUBIC/BBR。初始窗口是题设，不是现代默认。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc5681.html#section-2",
+            "https://www.rfc-editor.org/rfc/rfc5681.html#section-3.1"
+          ]
         }
       ],
       "review": [
@@ -592,12 +614,22 @@
           "sources": [
             "https://www.rfc-editor.org/info/rfc5681/"
           ]
+        },
+        {
+          "id": "review.net.congestion.slow-start-timeout",
+          "prompt": "SMSS=1000，cwnd=10000，rwnd=4000，实际FlightSize=4000。若首次因RTO检测到此段丢失，按RFC 5681选择允许的阈值及拥塞窗口上界，分别是多少？为什么不能用cwnd除以2？",
+          "answer": "ssthresh=2000字节、cwnd=1000字节（选取规范上界）。阈值基于尚未累计确认的实际发送数据；cwnd可大于接收窗口和实际在途数据。重传与普通新数据发送预算是不同问题。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc5681.html#section-2",
+            "https://www.rfc-editor.org/rfc/rfc5681.html#section-3.1"
+          ]
         }
       ],
       "next_refs": [],
       "next_notes": [
         "CS144 week5（目录定位）",
-        "区分瓶颈队列积累与接收端流控。"
+        "区分瓶颈队列积累与接收端流控。",
+        "先做普通新数据窗口预算，再阅读RFC5681 §2、§3.1，比较慢启动与拥塞避免，并观察首次超时后的窗口上界；快速恢复和现代拥塞控制算法另学。"
       ]
     },
     {
@@ -2762,7 +2794,7 @@
       "language": "英语",
       "fee": "免费阅读",
       "duration_minutes": null,
-      "recommendation": "拥塞控制节点补充精读；本轮仅窗口预算模型。",
+      "recommendation": "先读§2理解窗口与在途数据，再读§3.1学习慢启动、拥塞避免及超时响应。",
       "scenes": [
         "focused_reading"
       ],
