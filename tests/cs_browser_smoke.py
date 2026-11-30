@@ -387,6 +387,70 @@ def run_keyboard_and_lifecycle(browser, candidate, catalog, label, viewport, out
         ctx.close()
 
 
+def run_filter_layout(browser, candidate, catalog, label, viewport, out):
+    """V-042-01: detect overlapping controls even without page overflow."""
+    ctx = browser.new_context(viewport=viewport)
+    ctx.route("**/*", lambda route: route.continue_()
+              if route.request.url.startswith(candidate + "/") else route.abort())
+    try:
+        page = ctx.new_page()
+        assert page.goto(candidate + "/learn/computer-science/studio/").ok
+        expect(page.locator("#resources article")).to_have_count(len(catalog["resources"]))
+        form = page.locator("#filters")
+        controls = form.locator("input, select, button")
+        expect(controls).to_have_count(8)
+        bounds = controls.evaluate_all("""els => els.map(el => {
+          const r = el.getBoundingClientRect();
+          const cell = (el.closest("label") || el).getBoundingClientRect();
+          const form = el.closest("form").getBoundingClientRect();
+          return {id:el.id || "reset", left:r.left, right:r.right,
+                  top:r.top, bottom:r.bottom, width:r.width, height:r.height,
+                  cellLeft:cell.left, cellRight:cell.right,
+                  formLeft:form.left, formRight:form.right};
+        })""")
+        (out / f"{label}-filter-geometry.json").write_text(
+            json.dumps({"viewport": viewport, "controls": bounds}, indent=2), encoding="utf-8")
+        form.screenshot(path=out / f"{label}-filters-default.png")
+        for i, a in enumerate(bounds):
+            assert a["width"] > 0 and a["height"] > 0, a
+            assert a["left"] >= max(a["cellLeft"], a["formLeft"]) - .5, a
+            assert a["right"] <= min(a["cellRight"], a["formRight"]) + .5, a
+            for b in bounds[i + 1:]:
+                overlap_x = min(a["right"], b["right"]) - max(a["left"], b["left"])
+                overlap_y = min(a["bottom"], b["bottom"]) - max(a["top"], b["top"])
+                assert overlap_x <= .5 or overlap_y <= .5, (label, a["id"], b["id"], overlap_x, overlap_y)
+        for control in controls.all():
+            control.scroll_into_view_if_needed()
+            assert control.evaluate("""el => {
+              const r = el.getBoundingClientRect();
+              return [r.left + 8, (r.left + r.right) / 2, r.right - 8]
+                .every(x => {const hit = document.elementFromPoint(x, (r.top + r.bottom) / 2);
+                             return hit === el || el.contains(hit);});
+            }"""), (label, control.get_attribute("id"))
+            control.click(trial=True)
+        for field in ("topic", "route-filter"):
+            select = page.locator("#" + field)
+            select.focus()
+            expect(select).to_be_focused()
+            select.press("End")
+            last = select.locator("option").last.get_attribute("value")
+            assert last, field
+            expect(select).to_have_value(last)
+            longest = select.locator("option").evaluate_all(
+                "opts => opts.filter(o => o.value).sort((a,b) => b.text.length-a.text.length)[0].value")
+            select.select_option(longest)
+            expect(select).to_have_value(longest)
+        form.screenshot(path=out / f"{label}-filters-selected.png")
+        form.get_by_role("button", name="清除筛选").click()
+        expect(page.locator("#resources article")).to_have_count(len(catalog["resources"]))
+        for field in ("query", "type", "scene", "language", "difficulty", "topic", "route-filter"):
+            expect(page.locator("#" + field)).to_have_value("")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1")
+        print(f"{label}: PASS — eight filter boundaries, hit testing, keyboard and long options, reset")
+    finally:
+        ctx.close()
+
+
 def main():
     parser = argparse.ArgumentParser()
     for name in ("candidate-root", "baseline-root", "output"):
@@ -418,6 +482,10 @@ def main():
                 attempt(label + "-keyboard-lifecycle", lambda: run_keyboard_and_lifecycle(browser, candidate_url, catalog, label, viewport, out))
             for label, viewport in viewports:
                 attempt(label + "-legacy", lambda: run_legacy(browser, baseline_url, candidate_url, label, viewport))
+            for width in (390, 600, 768, 1024, 1440):
+                label = f"filter-{width}"
+                viewport = {"width": width, "height": 900}
+                attempt(label, lambda: run_filter_layout(browser, candidate_url, catalog, label, viewport, out))
         finally:
             browser.close()
         if failures:
