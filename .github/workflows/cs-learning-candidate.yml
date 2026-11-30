@@ -124,6 +124,16 @@ jobs:
             --candidate-root candidate --baseline-root "$baseline" \
             --candidate-site "$GITHUB_WORKSPACE/cs-candidate-site" \
             --output "$RUNNER_TEMP/cs-evidence/browser" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/browser.log"
+      - name: Collect public teaching-document fragment evidence
+        if: always()
+        timeout-minutes: 9
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_external_fragments.py \
+            candidate/learn/computer-science/studio/catalog.json \
+            "$RUNNER_TEMP/cs-evidence/external-fragments.json" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/external-fragments.log"
+          # External availability is evidence, not a deterministic site build result.
+          # Reviewer must inspect all_pass and per-URL statuses before acceptance.
       - name: Save test evidence (no site or deployment)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
