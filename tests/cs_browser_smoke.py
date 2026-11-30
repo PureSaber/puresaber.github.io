@@ -335,8 +335,8 @@ def run_keyboard_and_lifecycle(browser, candidate, catalog, label, viewport, out
         print(f"{label}: PASS — keyboard skip/fragment, facets/reset, save, reveal, review focus; local timing recorded")
         # Keep the actual catalog untouched. Replace only HTTP response in this test.
         for variant in ("reviewed", "fixture"):
-            page.route("**/catalog.json", lambda route, v=variant: route.fulfill(
-                json={**catalog, "status":v}))
+            page.route("**/catalog.json", lambda route: route.fulfill(
+                json={**catalog, "status":variant}))
             page.goto(url)
             if variant == "reviewed":
                 expect(page.locator("#nodes article")).to_have_count(len(catalog["nodes"]))
