@@ -703,7 +703,8 @@
       "objectives": [
         "区分传输字节流与应用层消息",
         "依据已知合法长度识别响应体是否完整",
-        "给定已确定采用 chunked 的简化 ASCII 字节串，根据十六进制长度与终止空行恢复内容并识别不完整输入"
+        "给定已确定采用 chunked 的简化 ASCII 字节串，根据十六进制长度与终止空行恢复内容并识别不完整输入",
+        "在本地真实HTTP/1.1通信中区分请求次数、TCP连接次数及连接关闭后的重新建立"
       ],
       "concepts": [
         "请求与响应",
@@ -716,7 +717,11 @@
         "十六进制块长度",
         "CRLF",
         "终止块",
-        "不完整消息"
+        "不完整消息",
+        "持久连接",
+        "Connection: close",
+        "连接复用",
+        "完整消费响应体"
       ],
       "required": [
         "cs.net.layering"
@@ -758,6 +763,21 @@
           "sources": [
             "https://www.rfc-editor.org/rfc/rfc9112.html"
           ]
+        },
+        {
+          "id": "practice.net.http.persistent-live",
+          "title": "真实 HTTP/1.1：持久连接与重新建立",
+          "prompt": "本地127.0.0.1随机端口HTTP/1.1服务器，依次对GET /one、/two、/three返回200和字节体abc、defg、hi，Content-Length各为实际字节数；只有后两次响应包含Connection: close。同一HTTPConnection对象依次发起三次请求，每次完整读取响应体；服务器每次接受新的TCP连接时累计计数。预测每次状态码、响应体、累计接受连接数、响应是否要求关闭；再运行参考Python的http段。",
+          "completion_criteria": [
+            "预测并核对三条完整观测记录",
+            "解释响应分帧与完整消费如何支持连接复用",
+            "区分HTTPConnection对象、实际TCP连接及HTTP请求次数"
+          ],
+          "solution": "依次为(200,abc,1,False)、(200,defg,1,True)、(200,hi,2,True)。前两次请求共用首个TCP连接，第二次响应要求关闭；第三次由同一客户端对象建立新TCP连接。完整读响应体是复用的必要条件之一；服务器可提前关闭连接，不能保证永远复用。仅本地顺序GET、合法Content-Length、无TLS、无代理、无流水线、无协议升级，不测试外网。参考脚本 http 段，accept计数是真实服务器接受TCP连接次数。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9112.html#section-9.3",
+            "https://docs.python.org/3.13/library/http.client.html"
+          ]
         }
       ],
       "review": [
@@ -776,12 +796,21 @@
           "sources": [
             "https://www.rfc-editor.org/rfc/rfc9112.html"
           ]
+        },
+        {
+          "id": "review.net.http.persistence",
+          "prompt": "HTTP/1.1响应没有Connection: close，客户端只读了一半响应体，能否把下一次收到的字节直接当下一条响应？",
+          "answer": "不能。应完整消费当前响应体才能按消息边界继续复用；否则关闭连接并按需要重新建立。HTTP/1.1默认持久不代表无限维持。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9112.html#section-9.3"
+          ]
         }
       ],
       "next_refs": [],
       "next_notes": [
         "先研究 HTTP/1.1 的 Content-Length 与 chunked 两种消息分帧方法；后续扩展 HTTP 语义、TLS 与连接复用。",
-        "RFC 9112 §6.3、§7.1、§8 https://www.rfc-editor.org/rfc/rfc9112.html；先掌握 Content-Length，再比较未知长度时的 chunked。这里只练习已确定编码后的有限 ASCII 子集，不用于解析真实流量。"
+        "RFC 9112 §6.3、§7.1、§8 https://www.rfc-editor.org/rfc/rfc9112.html；先掌握 Content-Length，再比较未知长度时的 chunked。这里只练习已确定编码后的有限 ASCII 子集，不用于解析真实流量。",
+        "RFC 9112 §9.3 https://www.rfc-editor.org/rfc/rfc9112.html#section-9.3；先完成两种消息分帧练习，再执行本地持久连接实验。顺序请求不是流水线或HTTP/2多路复用。"
       ]
     },
     {
@@ -1481,13 +1510,19 @@
       "id": "cs.os.files",
       "title": "文件、目录与持久化",
       "objectives": [
-        "解释文件、目录与持久化"
+        "解释文件、目录与持久化",
+        "通过真实文件API区分文件描述符、打开文件描述及底层文件，追踪共享和独立偏移"
       ],
       "concepts": [
         "文件",
         "目录",
         "持久化",
-        "redo 日志"
+        "redo 日志",
+        "文件描述符",
+        "打开文件描述（open file description）",
+        "文件偏移",
+        "dup",
+        "lseek"
       ],
       "required": [],
       "suggested": [],
@@ -1526,6 +1561,22 @@
             "https://man7.org/linux/man-pages/man2/fsync.2.html",
             "https://man7.org/linux/man-pages/man2/rename.2.html"
           ]
+        },
+        {
+          "id": "practice.os.files.shared-offset",
+          "title": "真实文件 API：dup 与独立 open 的偏移",
+          "prompt": "在临时目录创建内容为ASCII字节abcdef的文件。a=open只读，b=dup(a)，c=再次open同一文件只读。依次read(a,2), read(b,2), read(c,2), lseek(b,1,SEEK_SET), read(a,1), read(c,1), close(a), read(b,2)。预测六次read返回的字节串，逐步记录共享/独立偏移，解释close(a)后b能否继续读取。然后运行参考Python的files段。",
+          "completion_criteria": [
+            "逐次记录六个读取结果及偏移变化",
+            "根据实际结果画出描述符与打开文件描述的关系",
+            "说明关闭一个描述符与底层打开文件描述生命周期的关系"
+          ],
+          "solution": "六次读取依次为 ab、cd、ab、b、c、cd。a和b指向同一打开文件描述，偏移先后为2、4、4、1、2、2，关闭a后b继续读取并到4；c是另一次open的独立描述，偏移先2后3。三个描述符引用同一底层文件，但偏移有两份；不是每个描述符都独立保存偏移。临时目录真实Linux API；仅规则文件同步读，不测并发、管道或持久化。参考脚本 files 段。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf",
+            "https://man7.org/linux/man-pages/man2/open.2.html",
+            "https://man7.org/linux/man-pages/man2/dup.2.html"
+          ]
         }
       ],
       "review": [
@@ -1545,11 +1596,21 @@
             "https://man7.org/linux/man-pages/man2/fsync.2.html",
             "https://man7.org/linux/man-pages/man2/rename.2.html"
           ]
+        },
+        {
+          "id": "review.os.files.shared-offset",
+          "prompt": "a= open(path)，b=dup(a)，c=再次open(path)。lseek(b,5,SEEK_SET)后，a与c的当前偏移分别是什么？假定此前无读写。",
+          "answer": "a为5，c为0。dup共享打开文件描述及偏移；独立open创建新的打开文件描述。",
+          "sources": [
+            "https://man7.org/linux/man-pages/man2/open.2.html",
+            "https://man7.org/linux/man-pages/man2/dup.2.html"
+          ]
         }
       ],
       "next_refs": [],
       "next_notes": [
-        "OSTEP Chapters 36–42；§42.3 数据日志"
+        "OSTEP Chapters 36–42；§42.3 数据日志",
+        "OSTEP 第39章 §§39.4–39.6 https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf；先阅读基本文件API，再比较独立open与dup，之后再做原子替换和日志实验。"
       ]
     },
     {
@@ -1994,7 +2055,7 @@
       "next_notes": [
         "OSTEP 4.1、4.4–4.5；后续可结合地址空间与进程API",
         "OSTEP 第5章 §5.3；Python 3.13 os.execve 官方 API https://docs.python.org/3.13/library/os.html#os.execve；先预测再运行独立子进程，勿在交互宿主直接调用 execve。",
-        "先完成 cs.os.paging 的页表基础再做COW实践（仅建议学习顺序，不新增硬边）；MIT 6.1810 2024 COW lab https://pdos.csail.mit.edu/6.1810/2024/labs/cow.html；Linux fork(2) Notes。"
+        "建议先完成分页节点的页表基础，再学习写时复制；MIT 6.1810 2024 COW lab https://pdos.csail.mit.edu/6.1810/2024/labs/cow.html；Linux fork(2) Notes。"
       ]
     },
     {
@@ -2343,7 +2404,7 @@
       "resolved_url": "https://www.rfc-editor.org/info/rfc9112/",
       "observed_version": "RFC 9112 (2022-06); updated by RFC 9931",
       "checked_at": "2026-11-29",
-      "evidence": "§2.2, §6.2–6.3：根据首部决定消息体长度；合法长度未收满为不完整；其他 framing 优先规则另论。RFC Editor 标注 RFC 9931 更新，未全面分析更新。 三位署名为编辑（Eds.）；另精读 §8、§9.2。\nR-008 v0.22: https://www.rfc-editor.org/rfc/rfc9112.html §§6.3,7.1,8, June 2022, chunk-size hexadecimal octets and zero chunk plus final empty line; restricted ASCII no extensions/trailers model. Audio grade unchanged.\nV-026-01 RFC 9112 §7.1 / §7.1.2: hex chunk length versus trailer field section; original teaching script intentionally collapses unsupported input categories.",
+      "evidence": "§2.2, §6.2–6.3：根据首部决定消息体长度；合法长度未收满为不完整；其他 framing 优先规则另论。RFC Editor 标注 RFC 9931 更新，未全面分析更新。 三位署名为编辑（Eds.）；另精读 §8、§9.2。\nR-008 v0.22: https://www.rfc-editor.org/rfc/rfc9112.html §§6.3,7.1,8, June 2022, chunk-size hexadecimal octets and zero chunk plus final empty line; restricted ASCII no extensions/trailers model. Audio grade unchanged.\nV-026-01 RFC 9112 §7.1 / §7.1.2: hex chunk length versus trailer field section; original teaching script intentionally collapses unsupported input categories.\nR-008 v0.24: RFC 9112 June 2022 §9.3, default persistence, close option, self-delimiting messages and entire response consumption; Python 3.13.18 HTTPConnection request/connect docs. RFC Editor update RFC 9931 (March 2026) abstract concerns optimistic protocol transitions; excluded from ordinary GET lab; not a comprehensive update audit. U unchanged.",
       "type": "documentation",
       "difficulty": "进阶",
       "language": "英语",
@@ -2472,7 +2533,7 @@
       "resolved_url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
       "observed_version": "v1.10 (2023-11)",
       "checked_at": "2026-11-29",
-      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.\nR-008 v0.19 / V-023 (2026-11-29): Ch5 §§5.1–5.3 Fig5.1 PDF p2 v1.10; Ch30 §30.1, §30.2 and Fig30.3 PDF p3, v1.10; Ch32 §32.3, Fig32.7 PDF p6 and conditions text p7, chapter footer VERSION 1.20 (catalog landing still 1.10; do not label this specific PDF as v1.10). Links https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf. U unchanged; retain resource ID, do not overwrite book-wide version based on one chapter; Reviewer verify edition discrepancy.\n2026-11-29 R-008 v0.20: Ch8 §§8.1,8.3,8.4,8.6，PDF p8 Fig8.5及Rule4 v1.10；Ch22 §§22.2,22.3,22.5，PDF p5 Fig22.2及Belady异常说明，p2正文页脚v1.10；https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。音轨未核查，U不变。\nR-008 v0.21 / V-025 (2026-11-29): Ch5 §5.3 and Ch30 previously verified; supplement API evidence: https://docs.python.org/3.13/library/os.html#os.execve (3.13.18 docs execve replacement/PID/args/env), https://docs.python.org/3.13/library/threading.html#condition-objects (3.13.18 docs Condition while/wait/notify). API docs are practice source locators, not duplicate catalog resources. U unchanged; runtime Python 3.13.5 differs from docs patch version.\nR-008 v0.22: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf §21.2–21.5, PDF printed pp5,7 screenshots (Fig21.3), p4 footer v1.10; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf §22.9–22.10 printed p13 screenshot, p14 footer v1.10, copyright 2008–25 on p13. Existing version/ID and U retained.\nR-008 v0.23: OSTEP Ch22 §22.8, printed p12 screenshot, v1.10 footer; use/reference bit, clearing and circular scan. MIT 6.1810 2024 COW lab (problem/solution/implementation) and Linux fork(2) DESCRIPTION/NOTES cited as practice sources, not duplicate OSTEP resource entries. Existing U unchanged.",
+      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.\nR-008 v0.19 / V-023 (2026-11-29): Ch5 §§5.1–5.3 Fig5.1 PDF p2 v1.10; Ch30 §30.1, §30.2 and Fig30.3 PDF p3, v1.10; Ch32 §32.3, Fig32.7 PDF p6 and conditions text p7, chapter footer VERSION 1.20 (catalog landing still 1.10; do not label this specific PDF as v1.10). Links https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf. U unchanged; retain resource ID, do not overwrite book-wide version based on one chapter; Reviewer verify edition discrepancy.\n2026-11-29 R-008 v0.20: Ch8 §§8.1,8.3,8.4,8.6，PDF p8 Fig8.5及Rule4 v1.10；Ch22 §§22.2,22.3,22.5，PDF p5 Fig22.2及Belady异常说明，p2正文页脚v1.10；https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。音轨未核查，U不变。\nR-008 v0.21 / V-025 (2026-11-29): Ch5 §5.3 and Ch30 previously verified; supplement API evidence: https://docs.python.org/3.13/library/os.html#os.execve (3.13.18 docs execve replacement/PID/args/env), https://docs.python.org/3.13/library/threading.html#condition-objects (3.13.18 docs Condition while/wait/notify). API docs are practice source locators, not duplicate catalog resources. U unchanged; runtime Python 3.13.5 differs from docs patch version.\nR-008 v0.22: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf §21.2–21.5, PDF printed pp5,7 screenshots (Fig21.3), p4 footer v1.10; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf §22.9–22.10 printed p13 screenshot, p14 footer v1.10, copyright 2008–25 on p13. Existing version/ID and U retained.\nR-008 v0.23: OSTEP Ch22 §22.8, printed p12 screenshot, v1.10 footer; use/reference bit, clearing and circular scan. MIT 6.1810 2024 COW lab (problem/solution/implementation) and Linux fork(2) DESCRIPTION/NOTES cited as practice sources, not duplicate OSTEP resource entries. Existing U unchanged.\nR-008 v0.24: OSTEP Ch39 §§39.5–39.6, printed pp9–11 screenshots, p10 footer v1.10; independent open vs shared open file table entries, offsets, Fig39.3–39.4. Linux open(2), dup(2) DESCRIPTION corroborate. Original live API lab; no audio verification; U unchanged.",
       "type": "book",
       "difficulty": "本科",
       "language": "英语",

@@ -191,10 +191,28 @@ function check(catalog,studio,exists){
   }
   ok(nodes.get("cs.os.paging").objectives.some(o=>o.includes("Clock")&&o.includes("精确LRU")),"Clock objective");
   ok(nodes.get("cs.os.process").objectives.some(o=>o.includes("写时复制")&&o.includes("引用数")),"COW objective");
-  ok(nodes.get("cs.os.process").next_notes.some(o=>o.includes("cs.os.paging")&&o.includes("不新增硬边")),"COW recommended reading");
+  ok(nodes.get("cs.os.process").next_notes.some(o=>o.includes("建议先完成分页节点的页表基础，再学习写时复制")&&o.includes("MIT 6.1810")),"COW recommended reading");
   ok(practiceById.get("practice.os.process.cow-page").solution.includes("原本只读页不能借COW变可写"),"COW original read-only distinction");
   ok(practiceById.get("practice.os.paging.clock").solution.includes("非精确访问时间顺序"),"Clock approximation");
   ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.23")&&res.get("res.ostep.v1-10").audio_grade==="U","v023 evidence");
+  // V-028: real file API and HTTP persistence, learner-facing COW navigation.
+  for(const [nodeId,practiceId,reviewId,terms,chapter] of [
+    ["cs.os.files","practice.os.files.shared-offset","review.os.files.shared-offset",["文件描述符","打开文件描述（open file description）","dup","lseek"],"第39章"],
+    ["cs.net.http","practice.net.http.persistent-live","review.net.http.persistence",["持久连接","Connection: close","连接复用","完整消费响应体"],"§9.3"]
+  ]){
+    const n=nodes.get(nodeId);
+    ok(n.practice.some(p=>p.id===practiceId)&&n.review.some(q=>q.id===reviewId),"v024 ownership "+nodeId);
+    ok(labFiles[practiceId]==="lab-files-http-v024.py","v024 mapping "+nodeId);
+    ok(terms.every(x=>n.concepts.includes(x)),"v024 concepts "+nodeId);
+    ok(n.next_notes.some(s=>s.includes(chapter)),"v024 chapter "+nodeId);
+  }
+  ok(nodes.get("cs.os.files").objectives.some(o=>o.includes("共享和独立偏移")),"file API objective");
+  ok(nodes.get("cs.net.http").objectives.some(o=>o.includes("TCP连接次数")),"HTTP persistence objective");
+  ok(practiceById.get("practice.os.files.shared-offset").solution.includes("偏移有两份"),"file offset semantics");
+  ok(practiceById.get("practice.net.http.persistent-live").solution.includes("无流水线"),"HTTP scope");
+  ok(JSON.stringify(nodes.get("cs.os.process").required)==="[]"&&JSON.stringify(nodes.get("cs.os.process").suggested)==="[]","V-028-01 process edges unchanged");
+  ok(!nodes.get("cs.os.process").next_notes.some(s=>s.includes("不新增硬边")),"V-028-01 learner wording");
+  ok(res.get("res.ostep.v1-10").evidence.includes("R-008 v0.24")&&res.get("res.ietf.rfc9112").evidence.includes("R-008 v0.24"),"v024 evidence");
   ok(catalog.status==="candidate","candidate only");
   return count;
 }
