@@ -60,7 +60,7 @@ function testFrontend(){
   while(ops.length)reduce();assert.equal(values.length,1);return values[0];};
  const atoms=["1","2","x","xyz","(3+4)","(x*2)"];
  for(const a of atoms)for(const b of atoms)for(const c of atoms)for(const op of ["+","-","*"])for(const oq of ["+","-","*"])for(const s of [a+op+b+oq+c,"("+a+op+b+")"+oq+c,a+op+"("+b+oq+c+")"]){equal(parse(s),yard(s));parseCases++}
- for(const [s,offset] of [["",0],["(",1],["1+",2],["(1",2],["1)",1],["1 2",2],["-1",0],["let",0],["1**2",2],["12abc",2],["()",1],["1;",1]])assert.throws(()=>parse(s),new RegExp("^parse:"+offset+"$"));
+ for(const [s,offset] of [["",0],["(",1],["1+",2],["(1",2],["1)",1],["1 2",2],["-1",0],["let",0],["1**2",2],["12abc",2],["()",1],["1;",1]])assert.throws(()=>parse(s),{name:"SyntaxError",message:"parse:"+offset});
  console.log("Frontend: "+lexCases+" lexical oracle cases, "+parseCases+" AST oracle cases, 12 syntax error offsets PASS");
 }
 
