@@ -1,0 +1,200 @@
+{
+  "comment": 7320190564,
+  "review_comment": 7321288504,
+  "payload": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-013 v0.17 / R-008 v0.66",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "database_candidate": "7d5b4d5326f4e46ef847e6a934cd9a802d369b90",
+      "compiler_candidate": "9a9b3f7ccf5ceaf67f79384a23963853786b5f02",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+    },
+    "depends_on": {
+      "comments": [
+        7299231003,
+        7316990318,
+        7318767381,
+        7318833586,
+        7319608700,
+        7320115220
+      ],
+      "condition": "前置研究教学分项通过；正式映射按既有路线顺序，独立源码不依赖旧实验。"
+    },
+    "node_appends": [
+      {
+        "id": "cs.compiler.capstone-expression-language",
+        "title": "综合项目：从源代码到字节码执行",
+        "objectives": [
+          "实现词法、递归下降、AST、字节码生成及栈式执行的最小闭环",
+          "区分源代码语法、名称解析与运行语义",
+          "比较常量折叠前后的结果及指令数量",
+          "使用独立参考计算和负例验证端到端实现"
+        ],
+        "concepts": [
+          "lexer",
+          "recursive descent",
+          "AST",
+          "name resolution",
+          "stack bytecode",
+          "constant folding",
+          "differential testing"
+        ],
+        "required": [
+          "cs.compiler.lexical-analysis",
+          "cs.compiler.recursive-descent",
+          "cs.compiler.intermediate-representation",
+          "cs.compiler.bytecode-vm"
+        ],
+        "suggested": [
+          "cs.compiler.constant-propagation",
+          "cs.compiler.bytecode-verification"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.llvm.18.1.8.kaleidoscope.overview",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.llvm.18.1.8.kaleidoscope.parser",
+            "role": "supplementary"
+          },
+          {
+            "resource_id": "res.oracle.jvms.se21.structure",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.capstone-expression-language.pipeline",
+            "title": "实现并测试最小整数表达式语言",
+            "prompt": "从 lexer 开始分阶段实现：先输出 token 和 AST，再解析顺序 let 绑定（不允许重定义或前向引用），生成 CONST/LOAD/STORE/ADD/SUB/MUL/NEG/RET 指令，执行后比较关闭与开启常量折叠的结果。语法只支持十进制非负字面量≤2147483647、前缀负号、+/-/*、括号、let name=expr; 与结尾 return expr;。所有算术采用有符号32位回绕；无控制流、函数或真实LLVM。先自行实现再查看参考源码。",
+            "completion_criteria": [
+              "正确处理优先级、左结合和一元负号",
+              "拒绝非法词法、未定义名称、重名、缺分号及多余输入",
+              "优化前后与独立BigInt参考结果一致",
+              "至少提交token/AST/指令/结果四层输出及一组失败输入",
+              "区分静态指令数量和实际性能，不声称实现完整编译器"
+            ],
+            "solution": "逐阶段实现并测试。词法扫描连续消费合法字符；递归下降将乘法与加减分层；Map记录已声明变量槽；后序遍历AST生成栈指令；常量子树按32位语义折叠；用独立生成器同时构造表达式文本和BigInt期望值。参考源码附于研究记录。执行器仅接受本编译器生成的程序，不是通用不可信字节码验证器。",
+            "sources": [
+              "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/index.html",
+              "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/LangImpl02.html",
+              "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.capstone-expression-language.concept",
+            "prompt": "为什么仅比较优化前后两个字节码执行结果不足以证明编译器正确？还应如何测试？",
+            "answer": "两种路径可能共享同一词法、语法或执行错误。应使用独立语义参考、已知优先级和结合性样例、边界回绕输入、非法程序拒绝测试；有限测试不构成完整正确性证明。",
+            "sources": [
+              "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/index.html",
+              "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/LangImpl02.html",
+              "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "可选扩展：添加分支、类型检查、函数或真正LLVM IR；主线到此形成端到端闭环。"
+        ]
+      }
+    ],
+    "resource_appends": [
+      {
+        "id": "res.llvm.18.1.8.kaleidoscope.overview",
+        "title": "My First Language Frontend with LLVM Tutorial",
+        "authors": null,
+        "institution": "LLVM Project",
+        "requested_url": "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/index.html",
+        "resolved_url": "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/index.html",
+        "observed_version": "LLVM 18.1.8",
+        "checked_at": "2026-12-01",
+        "evidence": "实际读取官方目录及说明第2–23行：C++先修、逐章lexer/parser/AST/LLVM IR/JIT/control flow/目标文件；官方明确示例不强调软件工程最佳实践。与既有parser章节URL独立；作为教程总览而非重复章节。",
+        "type": "article",
+        "difficulty": "本科高年级",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "先读目录建立阶段关系，按需进入已有词法/解析章节。教程使用C++和LLVM，项目采用独立JavaScript栈机，两者不要混同。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      }
+    ],
+    "route_appends": [],
+    "research_support": {
+      "route_patch_proposal": {
+        "route_id": "route.compiler.core",
+        "expected_previous_node_refs": [
+          "cs.compiler.pipeline",
+          "cs.compiler.lexical-analysis",
+          "cs.compiler.recursive-descent",
+          "cs.compiler.finite-automata",
+          "cs.compiler.predictive-parsing",
+          "cs.compiler.symbol-tables",
+          "cs.compiler.static-type-checking",
+          "cs.compiler.lr-parsing",
+          "cs.compiler.intermediate-representation",
+          "cs.compiler.control-flow-graphs",
+          "cs.compiler.dominance",
+          "cs.compiler.ssa",
+          "cs.compiler.live-variable-analysis",
+          "cs.compiler.ssa-construction",
+          "cs.compiler.constant-propagation",
+          "cs.compiler.dead-code-elimination",
+          "cs.compiler.sccp",
+          "cs.compiler.unreachable-control-flow",
+          "cs.compiler.natural-loops",
+          "cs.compiler.licm",
+          "cs.compiler.induction-variables",
+          "cs.compiler.strength-reduction",
+          "cs.compiler.instruction-selection",
+          "cs.compiler.register-allocation",
+          "cs.compiler.graph-coloring-allocation",
+          "cs.compiler.ssa-destruction",
+          "cs.compiler.calling-convention",
+          "cs.compiler.stack-frames",
+          "cs.compiler.closure-conversion",
+          "cs.compiler.tracing-gc",
+          "cs.compiler.bytecode-vm",
+          "cs.compiler.bytecode-verification",
+          "cs.compiler.tiered-jit",
+          "cs.compiler.speculation-deoptimization"
+        ],
+        "append_node_refs": [
+          "cs.compiler.capstone-expression-language"
+        ]
+      },
+      "node_next_patch_proposal": [
+        {
+          "node_id": "cs.compiler.speculation-deoptimization",
+          "append_next_refs": [
+            "cs.compiler.capstone-expression-language"
+          ]
+        }
+      ],
+      "notes": "路线顺序非硬先修；JIT、SSA、寄存器分配、GC均非本最小项目必修。官方parser资源复用；Crafting Interpreters章节HTTP400不纳入。编译主线候选至此收尾，后续先核对软件工程/分布式系统缺口，不无限扩张。"
+    },
+    "lab": {
+      "language": "JavaScript",
+      "counts": {
+        "generatedPrograms": 1200,
+        "semanticChecks": 2416,
+        "structureChecks": 4832,
+        "fixedCases": 8,
+        "rejections": 15
+      },
+      "scope": "仅顺序绑定与整数表达式，无通用不可信字节码验证、真实LLVM/JIT/控制流/类型系统；源长度限制4096；未运行正式schema CLI。"
+    }
+  }
+}

@@ -6,8 +6,8 @@ function compose(base,fixture){
  need(base.status==="candidate"&&base.schema_version==="0.2.0","frozen candidate");
  need(fixture.base_catalog_blob==="fd1277a535cd7a21308759e47e60dba6fb726ea2","base version");
  const out=clone(base),delta={nodes:[],resources:[],routes:[]},mapping=[];
- const expected=[7299231003,7300275218,7301384555,7302393056,7303597837,7304819567,7306150432,7307702906,7307862144,7309190491,7310687366,7312025170,7313615043,7315213459,7316990318,7318833586];
- const reviews=[7300082485,7300978578,7302088358,7303236718,7304440833,7305675532,7307162458,7308520573,7310140505,7311544978,7313078734,7314893475,7314893475,7316286338,7319608700,7319608700];
+ const expected=[7299231003,7300275218,7301384555,7302393056,7303597837,7304819567,7306150432,7307702906,7307862144,7309190491,7310687366,7312025170,7313615043,7315213459,7316990318,7318833586,7320190564];
+ const reviews=[7300082485,7300978578,7302088358,7303236718,7304440833,7305675532,7307162458,7308520573,7310140505,7311544978,7313078734,7314893475,7314893475,7316286338,7319608700,7319608700,7321288504];
  need(JSON.stringify(fixture.deliveries.map(x=>x.comment))===JSON.stringify(expected)&&JSON.stringify(fixture.deliveries.map(x=>x.review_comment))===JSON.stringify(reviews),"reviewed source order");
  for(const {payload:p,comment} of fixture.deliveries){
   need(p.status==="candidate"&&p.schema_version===base.schema_version&&p.baseline.catalog===fixture.base_catalog_blob,"source version");
@@ -44,7 +44,7 @@ function compose(base,fixture){
   need(r&&r.recommendation===p.expected_recommendation&&typeof p.replacement_recommendation==="string"&&p.replacement_recommendation.startsWith(p.expected_recommendation+" "),"recommendation precondition");
   mapping.push([correction.comment,r.id,"recommendation",r.recommendation,p.replacement_recommendation]);r.recommendation=p.replacement_recommendation;
  }
- need(delta.nodes.length===34&&delta.resources.length===37&&delta.routes.length===1,"delta counts");
+ need(delta.nodes.length===35&&delta.resources.length===38&&delta.routes.length===1,"delta counts");
  delta.routes[0].title="编译原理：从源代码到运行时";
  for(const k of ["nodes","resources","routes"])out[k].push(...delta[k]);
  const idx=(rows,prefix)=>{const m=new Map();for(const x of rows){need(typeof x.id==="string"&&x.id.startsWith(prefix)&&/^[a-z][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)+$/.test(x.id)&&!m.has(x.id),"duplicate or invalid ID "+x.id);m.set(x.id,x)}return m};
@@ -62,15 +62,15 @@ function compose(base,fixture){
  for(const id of nodes.keys())visit(id);
  for(const r of out.routes)refs(r.node_refs,nodes);
  const route=delta.routes[0],pos=new Map(route.node_refs.map((x,i)=>[x,i]));
- need(route.id==="route.compiler.core"&&route.node_refs.length===34&&delta.nodes.every(n=>n.id.startsWith("cs.compiler.")&&pos.has(n.id)),"route coverage");
+ need(route.id==="route.compiler.core"&&route.node_refs.length===35&&delta.nodes.every(n=>n.id.startsWith("cs.compiler.")&&pos.has(n.id)),"route coverage");
  for(const id of route.node_refs)for(const p of nodes.get(id).required)if(pos.has(p))need(pos.get(p)<pos.get(id),"route order");
  const used=new Set(delta.nodes.flatMap(n=>n.resource_refs.map(x=>x.resource_id)));need(delta.resources.every(r=>used.has(r.id)),"unused added resource");
  return {catalog:out,mapping};
 }
 function verify(base,fixture){
  let checks=0;const ok=(v,m)=>{if(!v)throw Error(m);checks++};const before=JSON.stringify([base,fixture]),{catalog,mapping}=compose(base,fixture);
- ok(catalog.nodes.length===69&&catalog.resources.length===57&&catalog.routes.length===6,"catalog count");
- ok(catalog.nodes.reduce((a,n)=>a+n.practice.length,0)===96&&catalog.nodes.reduce((a,n)=>a+n.review.length,0)===95,"learning count");
+ ok(catalog.nodes.length===70&&catalog.resources.length===58&&catalog.routes.length===6,"catalog count");
+ ok(catalog.nodes.reduce((a,n)=>a+n.practice.length,0)===97&&catalog.nodes.reduce((a,n)=>a+n.review.length,0)===96,"learning count");
  for(const k of ["nodes","resources","routes"])ok(JSON.stringify(catalog[k].slice(0,base[k].length))===JSON.stringify(base[k]),"frozen prefix");
  ok(JSON.stringify(catalog.migrations)===JSON.stringify(base.migrations),"migrations unchanged");
  ok(JSON.stringify([base,fixture])===before,"inputs unchanged");
@@ -115,6 +115,7 @@ fixture.deliveries.push(JSON.parse(readFileSync(new URL('./fixtures/cs-compiler-
 fixture.deliveries.push(JSON.parse(readFileSync(new URL('./fixtures/cs-compiler-research-v14.json',import.meta.url),'utf8')));
 fixture.deliveries.push(JSON.parse(readFileSync(new URL('./fixtures/cs-compiler-research-v15.json',import.meta.url),'utf8')));
 fixture.deliveries.push(JSON.parse(readFileSync(new URL('./fixtures/cs-compiler-research-v16.json',import.meta.url),'utf8')));
+fixture.deliveries.push(JSON.parse(readFileSync(new URL('./fixtures/cs-compiler-research-v17.json',import.meta.url),'utf8')));
 fixture.bytecode_revision=JSON.parse(readFileSync(new URL('./fixtures/cs-compiler-research-v15-r1.json',import.meta.url),'utf8'));
 fixture.recommendation_revision=JSON.parse(readFileSync(new URL('./fixtures/cs-compiler-research-v11-r1.json',import.meta.url),'utf8'));
 const hash=createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex');
