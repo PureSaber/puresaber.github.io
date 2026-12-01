@@ -64,6 +64,10 @@ def prepare(source, candidate, lab):
     marker = "const labFiles={"
     assert code.count(marker) == 1 and all(p not in code for p in PRACTICES)
     mapping = ",".join(json.dumps(p)+":"+json.dumps(LABS[p]) for p in PRACTICES)
+    # Candidate-only correction: .mjs labs are JavaScript, not Python.
+    old_language = 'labFiles[p.id].endsWith(".js")'
+    assert code.count(old_language) == 1
+    code = code.replace(old_language, r'/\.m?js$/.test(labFiles[p.id])')
     (studio / "studio.mjs").write_text(code.replace(marker, marker+mapping+","), encoding="utf-8")
     intro = studio / "index.html"
     html = intro.read_text(encoding="utf-8")
@@ -107,6 +111,27 @@ def browser_test(site, output):
             expect(page.locator("#notice")).to_have_text("")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
             page.screenshot(path=output/f"{label}-overview.png")
+            # Keyboard focus and browser-computed accessible names, not speech output.
+            page.keyboard.press("Tab")
+            expect(page.get_by_role("link", name="跳到正文")).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(page.locator("#main")).to_be_focused()
+            expect(page.get_by_role("navigation", name="学习工作台")).to_be_visible()
+            for field, name in [("query","搜索"),("type","类型"),("scene","场景"),
+                                ("language","语言"),("difficulty","难度"),
+                                ("topic","知识点"),("route-filter","路线")]:
+                expect(page.locator("#"+field)).to_have_accessible_name(name)
+            page.locator("#query").focus()
+            page.keyboard.type("zzzz-no-matching-resource-zzzz")
+            expect(page.locator("#resource-count")).to_have_text("0 份资料")
+            for field in ("type","scene","language","difficulty","topic","route-filter"):
+                page.keyboard.press("Tab")
+                expect(page.locator("#"+field)).to_be_focused()
+            page.keyboard.press("Tab")
+            expect(page.get_by_role("button",name="清除筛选")).to_be_focused()
+            page.keyboard.press("Enter")
+            expect(page.locator("#resource-count")).to_have_text("53 份资料")
+            print(f"{label}: skip link, landmark, accessible filter names and keyboard reset PASS")
             node = nodes[route["node_refs"][0]]
             href = "#node-"+node["id"]
             page.locator("#routes").locator(f'a[href="{href}"]').first.click()
@@ -153,6 +178,7 @@ def browser_test(site, output):
                 expect(card.locator(".answer")).to_be_visible()
                 link = card.locator("a[download]")
                 expect(link).to_have_count(1)
+                expect(link).to_have_accessible_name("下载原创 JavaScript 验证脚本")
                 href = urljoin(target.url, link.get_attribute("href"))
                 assert href == url+"/learn/computer-science/studio/"+lab_name
                 assert link.get_attribute("download") == lab_name

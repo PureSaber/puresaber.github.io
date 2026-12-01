@@ -77,11 +77,19 @@ jobs:
           set -euo pipefail
           "$RUNNER_TEMP/cs-compiler-browser/bin/python" tests/cs_compiler_migration.py compiler-preview-site learn/computer-science/studio/catalog.json
           git diff --exit-code
-      - name: Save screenshots only (no site or deployment)
+      - name: Record candidate external HTTP evidence (not content acceptance)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tests/cs_candidate_http_audit.py "$RUNNER_TEMP/cs-compiler-candidate.json" "$RUNNER_TEMP/cs-compiler-evidence/external-http.json"
+          git diff --exit-code
+      - name: Save screenshots and link evidence (no site or deployment)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: cs-compiler-preview-evidence
-          path: ${{ runner.temp }}/cs-compiler-evidence/*.png
+          path: |
+            ${{ runner.temp }}/cs-compiler-evidence/*.png
+            ${{ runner.temp }}/cs-compiler-evidence/external-http.json
           retention-days: 3
           if-no-files-found: ignore
