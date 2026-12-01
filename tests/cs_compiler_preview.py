@@ -91,6 +91,7 @@ def browser_test(site, output):
 
     studio = site / STUDIO
     data = load(studio / "catalog.json")
+    initial_review_count = sum(len(n["review"]) for n in data["nodes"])
     route = next(r for r in data["routes"] if r["id"] == "route.compiler.core")
     nodes = {n["id"]: n for n in data["nodes"]}
     resources = {r["id"]: r for r in data["resources"]}
@@ -110,7 +111,7 @@ def browser_test(site, output):
             page.on("response", lambda res: errors.append(f"{res.status} {res.url}")
                     if res.url.startswith(url+"/") and res.status >= 400 and not res.url.endswith("/favicon.ico") else None)
             assert page.goto(url+"/learn/computer-science/studio/").ok
-            for section,count in [("routes",6),("nodes",70),("resources",58),("labs",97),("cards",96)]:
+            for section,count in [("routes",6),("nodes",70),("resources",58),("labs",97),("cards",initial_review_count)]:
                 expect(page.locator(f"#{section} article")).to_have_count(count)
             expect(page.locator(".preview")).to_contain_text("编译原理")
             expect(page.locator("#notice")).to_have_text("")
@@ -241,11 +242,13 @@ def browser_test(site, output):
             card.locator("summary").click()
             expect(card.locator(".answer")).to_be_visible()
             card.get_by_role("button",name="独立答对").click()
-            expect(page.locator("#cards article")).to_have_count(94)
+            expect(page.locator("#cards article")).to_have_count(initial_review_count - 1)
+            expect(card).to_have_count(0)
             page.reload()
             expect(status).to_have_value("completed")
             expect(done).to_have_text("取消完成")
-            expect(page.locator("#cards article")).to_have_count(94)
+            expect(page.locator("#cards article")).to_have_count(initial_review_count - 1)
+            expect(card).to_have_count(0)
             with page.expect_download() as dl:
                 page.locator("#export").click()
             exported = load(Path(dl.value.path()))
