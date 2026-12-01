@@ -1,0 +1,1170 @@
+{
+  "schema_version": "0.2.0",
+  "status": "candidate",
+  "base_catalog_blob": "fd1277a535cd7a21308759e47e60dba6fb726ea2",
+  "source_comments": [
+    7287405541,
+    7288701736,
+    7290291529,
+    7291857057
+  ],
+  "review_comments": [
+    7288220788,
+    7289926722,
+    7291385323,
+    7292688686,
+    7294300390
+  ],
+  "nodes": [
+    {
+      "id": "cs.database.relational-model",
+      "title": "关系模型、主外键与完整性",
+      "objectives": [
+        "区分数据库、DBMS、模式和实例",
+        "用主外键建模一对多关系",
+        "验证主键唯一及引用完整性"
+      ],
+      "concepts": [
+        "关系",
+        "元组",
+        "属性",
+        "域",
+        "主键",
+        "外键",
+        "NULL",
+        "逻辑与物理独立"
+      ],
+      "required": [],
+      "suggested": [
+        "cs.programming.collections"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cmu.15445.2025fall.notes01",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.sqlite.foreignkeys",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.relational-model.constraints",
+          "title": "建立课程模块与课时表",
+          "prompt": "在SQLite内存库创建module(id INTEGER PRIMARY KEY,title TEXT NOT NULL)与lesson(id INTEGER PRIMARY KEY,module_id INTEGER NOT NULL REFERENCES module(id),minutes INTEGER)。插入3个模块与3条课时，测试重复主键、不存在的外键和NULL外键。",
+          "completion_criteria": [
+            "每连接显式PRAGMA foreign_keys=ON并回读1",
+            "三类非法插入均被拒绝",
+            "能解释为何分钟可NULL但本设计外键不可NULL"
+          ],
+          "solution": "先启用外键，再建父表和子表；主键唯一，外键引用存在的模块，NOT NULL单独排除空外键。理论关系是集合；SQL结果可能重复。使用INTEGER PRIMARY KEY避免SQLite历史主键NULL例外干扰初学实验。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/01-relationalmodel.pdf",
+            "https://www.sqlite.org/foreignkeys.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.relational-model.foreign-key",
+          "prompt": "外键本身能否保证该列非NULL？",
+          "answer": "不能。此处另加NOT NULL约束才能排除空外键。",
+          "sources": [
+            "https://www.sqlite.org/foreignkeys.html"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.database.sql-query"
+      ],
+      "next_notes": [
+        "继续查询和关系代数；之后规范化、索引和事务。"
+      ]
+    },
+    {
+      "id": "cs.database.sql-query",
+      "title": "SQL 基础：筛选、连接与聚合",
+      "objectives": [
+        "区分关系代数集合与SQL多重集",
+        "写SELECT/WHERE/LEFT JOIN/GROUP BY",
+        "正确处理NULL、重复行与无匹配分组"
+      ],
+      "concepts": [
+        "选择",
+        "投影",
+        "连接",
+        "DISTINCT",
+        "NULL",
+        "COUNT",
+        "GROUP BY",
+        "ORDER BY"
+      ],
+      "required": [
+        "cs.database.relational-model"
+      ],
+      "suggested": [
+        "cs.programming.control"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cmu.15445.2025fall.notes02",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.sqlite.select",
+          "role": "supplementary"
+        },
+        {
+          "resource_id": "res.sqlite.aggregate",
+          "role": "supplementary"
+        },
+        {
+          "resource_id": "res.cmu.15445.2025fall.notes01",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.sql-query.left-join",
+          "title": "模块课时汇总",
+          "prompt": "module有(1,OS),(2,Network),(3,Database)，lesson有(id,module_id,minutes)=(1,1,10),(2,1,NULL),(3,2,10)。用LEFT JOIN按模块统计课时行数、非NULL分钟数与总分钟，保留无课时模块；另比较SELECT与DISTINCT。",
+          "completion_criteria": [
+            "按id排序得到(1,2,1,10),(2,1,1,10),(3,0,0,NULL)",
+            "COUNT(l.id)不把外连接补齐行算成真实课时",
+            "SELECT minutes WHERE minutes=10返回2行，DISTINCT返回1行"
+          ],
+          "solution": "SELECT m.id, COUNT(l.id), COUNT(l.minutes), SUM(l.minutes) FROM module m LEFT JOIN lesson l ON l.module_id=m.id GROUP BY m.id ORDER BY m.id。COUNT(*)在无匹配时仍计补齐行；用IS NULL检测NULL，不能用=NULL。UNION默认去重而UNION ALL保留重复。查询逻辑语义不等于物理执行顺序。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/01-relationalmodel.pdf",
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/02-modernsql.pdf",
+            "https://www.sqlite.org/lang_select.html",
+            "https://www.sqlite.org/lang_aggfunc.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.sql-query.count-null",
+          "prompt": "无课时模块LEFT JOIN后COUNT(*)、COUNT(l.id)、SUM(l.minutes)分别是什么？",
+          "answer": "1、0、NULL；若业务需要总分钟0，可明确使用COALESCE。",
+          "sources": [
+            "https://www.sqlite.org/lang_select.html",
+            "https://www.sqlite.org/lang_aggfunc.html"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续扩展子查询、窗口函数、规范化、事务和查询计划。"
+      ]
+    },
+    {
+      "id": "cs.database.normalization",
+      "title": "函数依赖与关系规范化",
+      "objectives": [
+        "从业务约束写出函数依赖",
+        "计算属性闭包与候选键",
+        "判断分解无损与依赖保持的区别"
+      ],
+      "concepts": [
+        "函数依赖",
+        "属性闭包",
+        "候选键",
+        "更新异常",
+        "3NF",
+        "BCNF",
+        "无损连接",
+        "依赖保持"
+      ],
+      "required": [
+        "cs.database.relational-model"
+      ],
+      "suggested": [
+        "cs.database.sql-query"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.rpi.csci4380.normalization",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.normalization.decompose",
+          "title": "选课关系的无损分解",
+          "prompt": "R(L,C,G,T)中L为学员、C为课、G为成绩、T为教师；业务规定LC→G、C→T。计算LC和C的闭包，判断候选键，分解为LCG与CT并用小样本验证连接。再将R(A,B,C)的两行(1,0,7),(2,0,8)投影AB、BC并重连。",
+          "completion_criteria": [
+            "LC闭包含全部属性且为最小键",
+            "说明共享C决定CT，分解无损且保留给定FD",
+            "反例重连得到4行而非2行"
+          ],
+          "solution": "LC+={L,C,G,T}；C+={C,T}，L+={L}。LC是唯一候选键（L,C不由给定FD推出），C不是超键，C→T违反BCNF且T非主属性也违反3NF。分解LCG和CT，交集C决定CT；两个给定FD分别在子关系中，分解无损且依赖保持。反例共享B不能决定任一侧，连接产生两个额外元组。有限样本用于验证例子，不能证明普遍FD；FD来自业务规则。",
+          "sources": [
+            "https://www.cs.rpi.edu/~sibel/csci4380/fall2021/course_notes/normalization.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.normalization.lossless",
+          "prompt": "BCNF分解是否总能同时保证无损和依赖保持？",
+          "answer": "正确执行BCNF分解保证无损，但可能不保持全部依赖；3NF综合算法可同时保持依赖和无损。",
+          "sources": [
+            "https://www.cs.rpi.edu/~sibel/csci4380/fall2021/course_notes/normalization.html"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续联系ER设计和约束；不将规范化当作SQL语法。"
+      ]
+    },
+    {
+      "id": "cs.database.subqueries",
+      "title": "子查询、EXISTS与NULL",
+      "objectives": [
+        "实现相关子查询与反连接",
+        "理解SQL三值逻辑对NOT IN的影响",
+        "用独立集合结果检验查询"
+      ],
+      "concepts": [
+        "相关子查询",
+        "EXISTS",
+        "NOT EXISTS",
+        "NOT IN",
+        "NULL",
+        "三值逻辑"
+      ],
+      "required": [
+        "cs.database.sql-query"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.sqlite.expressions",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.subqueries.anti-join",
+          "title": "找出没有课时的模块",
+          "prompt": "module(id)包含1,2,3；lesson(id,module_id,minutes)包含(1,1,2),(2,1,2),(3,NULL,5)。此教学表故意允许未知module_id，与上一节点的NOT NULL外键实例不同。比较NOT EXISTS、NOT IN及过滤NULL的NOT IN；再清空lesson。",
+          "completion_criteria": [
+            "NOT EXISTS返回2,3",
+            "未过滤NULL的NOT IN返回空结果",
+            "过滤NULL后返回2,3；空子查询三种均返回1,2,3"
+          ],
+          "solution": "SELECT m.id FROM module m WHERE NOT EXISTS (SELECT 1 FROM lesson l WHERE l.module_id=m.id) ORDER BY m.id；NOT IN (SELECT module_id FROM lesson)对不匹配值产生UNKNOWN，WHERE仅保留TRUE。此例module.id非NULL，因此过滤右侧NULL后与NOT EXISTS等价。",
+          "sources": [
+            "https://www.sqlite.org/lang_expr.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.subqueries.null",
+          "prompt": "右侧子查询含NULL时，NOT IN为何可能没有任何结果？",
+          "answer": "对未匹配的非空左值，是否属于含NULL的集合未知，取反仍未知；WHERE排除UNKNOWN。已匹配值取反为FALSE。",
+          "sources": [
+            "https://www.sqlite.org/lang_expr.html"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "窗口函数可以并行，不强制依赖本节点。"
+      ]
+    },
+    {
+      "id": "cs.database.window-functions",
+      "title": "窗口函数、排名与累计聚合",
+      "objectives": [
+        "区分窗口与GROUP BY聚合的行粒度",
+        "处理并列排名及稳定ROW_NUMBER",
+        "解释ROWS和默认RANGE的同值行为"
+      ],
+      "concepts": [
+        "OVER",
+        "PARTITION BY",
+        "ROW_NUMBER",
+        "RANK",
+        "ROWS",
+        "RANGE",
+        "peer"
+      ],
+      "required": [
+        "cs.database.sql-query"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.sqlite.window-functions",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.window-functions.peers",
+          "title": "同分课时的排名和累计值",
+          "prompt": "使用lesson(id,module_id,minutes)中(1,1,2),(2,1,2),(3,NULL,5)，按module_id分区。比较ROW_NUMBER按minutes,id、RANK按minutes、SUM显式ROWS按minutes,id、SUM默认RANGE按minutes；用外层ORDER BY module_id,minutes,id固定显示顺序。",
+          "completion_criteria": [
+            "模块1两行ROW_NUMBER为1,2，RANK为1,1",
+            "显式ROWS累计2,4；默认RANGE累计4,4",
+            "NULL分区单行排名1、累计5；不把窗口ORDER BY误当输出排序"
+          ],
+          "solution": "ROW_NUMBER() OVER(PARTITION BY module_id ORDER BY minutes,id)，RANK() OVER(PARTITION BY module_id ORDER BY minutes)，SUM(minutes) OVER(PARTITION BY module_id ORDER BY minutes,id ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)，SUM(minutes) OVER(PARTITION BY module_id ORDER BY minutes)。默认RANGE包含当前排序值的同值行；显式ROWS加唯一id决定逐行顺序。此实验minutes非NULL、非负整数，未覆盖浮点或NULL聚合。",
+          "sources": [
+            "https://www.sqlite.org/windowfunctions.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.window-functions.frame",
+          "prompt": "为什么默认RANGE累计会让同一排序值的两行获得相同累计？",
+          "answer": "默认窗口延伸到当前排序值的所有peer，包含与当前行同值的行。逐行累计使用显式ROWS及确定性排序。",
+          "sources": [
+            "https://www.sqlite.org/windowfunctions.html"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续联系查询执行计划与分析型SQL。"
+      ]
+    },
+    {
+      "id": "cs.database.storage-pages",
+      "title": "数据库文件、存储页与记录布局",
+      "objectives": [
+        "区分逻辑行、数据库页和OS虚拟内存页",
+        "从新建SQLite文件读取页大小与根页编号",
+        "解释页头、槽指针及变长记录的空间管理"
+      ],
+      "concepts": [
+        "数据库页",
+        "页号",
+        "页头",
+        "单元指针数组",
+        "变长记录",
+        "空闲空间",
+        "溢出页"
+      ],
+      "required": [
+        "cs.database.relational-model",
+        "cs.programming.bits"
+      ],
+      "suggested": [
+        "cs.os.files",
+        "cs.os.paging"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.sqlite.fileformat",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.storage-pages.inspect",
+          "title": "检查自己创建的SQLite文件",
+          "prompt": "在临时目录创建新数据库，分别在建表前设置PRAGMA page_size为512、1024、4096、65536；插入500条100字符payload。提交关闭连接后读文件首18字节，核对PRAGMA page_size/page_count及sqlite_schema.rootpage，再读取根页类型。",
+          "completion_criteria": [
+            "正确处理65536对应头字段值1",
+            "验证文件长度等于页大小×页数",
+            "解释第1页额外100字节文件头与其他页的偏移不同"
+          ],
+          "solution": "文件头16–17偏移为大端整数，1表示65536；第p页起点(p−1)×page_size，只有第1页的B-tree页头再偏移100。普通rowid表根页类型0x05或0x0d。只检查已提交关闭的自建文件，不将PRAGMA page_count与未checkpoint WAL中的主文件长度直接比较。",
+          "sources": [
+            "https://www.sqlite.org/fileformat.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.storage-pages.page-size",
+          "prompt": "数据库页是否必须等于操作系统虚拟内存页？SQLite头部的页大小编码1表示什么？",
+          "answer": "不是；二者由不同抽象层管理。SQLite该字段1是65536字节的特殊编码。",
+          "sources": [
+            "https://www.sqlite.org/fileformat.html"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.database.bplus-tree"
+      ],
+      "next_notes": [
+        "存储页基础是后续缓冲池、WAL与恢复的先修；此轮不实现缓冲池。"
+      ]
+    },
+    {
+      "id": "cs.database.bplus-tree",
+      "title": "B+树索引、分裂与范围扫描",
+      "objectives": [
+        "解释多路树为何减少页级导航深度",
+        "模拟叶节点插入分裂与分隔键维护",
+        "从起始叶顺序访问范围并解释索引维护代价"
+      ],
+      "concepts": [
+        "扇出",
+        "分隔键",
+        "等深叶节点",
+        "叶节点分裂",
+        "内部节点提升",
+        "范围扫描",
+        "索引维护"
+      ],
+      "required": [
+        "cs.database.storage-pages",
+        "cs.programming.collections"
+      ],
+      "suggested": [
+        "cs.programming.complexity"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cmu.15445.2025fall.notes08",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.bplus-tree.leaf-split",
+          "title": "有序叶页分裂与范围扫描模型",
+          "prompt": "唯一整数键、叶容量3。插入[1,3,5,7]，用右叶最小键作为导航分隔键；继续插入重复和负整数，并检查区间查询。将叶页列表看作逻辑链接链。",
+          "completion_criteria": [
+            "首次溢出分成[1,3]和[5,7]，分隔键5",
+            "重复键忽略；范围[3,6]返回3,5",
+            "与独立sorted(set(keys))核对；说明模型无递归内部页分裂、删除与真实磁盘I/O"
+          ],
+          "solution": "bisect_right导航分隔键；在叶内有序插入，超过3项时分成2+2，重建逻辑分隔键。范围扫描从候选叶开始，跨叶直到大于上界。教学模型用任意长分隔键数组和叶列表，不是完整B+树，不能用它证明完整树复杂度。完整B+树叶等深、受控扇出，并需要内部递归分裂与删除修复。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/08-indexes1.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.bplus-tree.range",
+          "prompt": "为什么通用B+树适合范围查询，哈希索引一般不适合？",
+          "answer": "有序键可先导航到下界再按叶序读取后续范围；普通哈希索引不保存键序。页I/O取决于树高、结果页数和缓存，不保证每个查询都更快。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/08-indexes1.pdf"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.database.query-plans"
+      ],
+      "next_notes": [
+        "后续可增加内部多层分裂、删除及并发；SQLite内部索引页也存键payload，不等同于该教材的纯叶数据抽象。"
+      ]
+    },
+    {
+      "id": "cs.database.query-plans",
+      "title": "查询计划、复合索引与覆盖索引",
+      "objectives": [
+        "从EXPLAIN QUERY PLAN辨别扫描与索引搜索",
+        "通过复合覆盖索引观察过滤和排序",
+        "确认计划变化不改变结果且不把计划当耗时证明"
+      ],
+      "concepts": [
+        "查询计划",
+        "SCAN",
+        "SEARCH",
+        "复合索引",
+        "覆盖索引",
+        "临时排序树",
+        "选择性",
+        "成本"
+      ],
+      "required": [
+        "cs.database.sql-query",
+        "cs.database.bplus-tree"
+      ],
+      "suggested": [
+        "cs.database.subqueries"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.sqlite.eqp",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.sqlite.queryplanner",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.query-plans.covering",
+          "title": "真实SQLite索引前后对比",
+          "prompt": "建lesson(id INTEGER PRIMARY KEY,module_id INTEGER,minutes INTEGER,payload TEXT)，插入i=1..5000，module_id=i%97，minutes=i%31，payload='p'+str(i)。运行SELECT minutes FROM lesson WHERE module_id=4 AND minutes>=10 ORDER BY minutes及其EQP；创建(module_id,minutes)索引并重复。",
+          "completion_criteria": [
+            "结果行和值完全相同（本fixture为35行）",
+            "观察未建索引扫描及排序、建索引后覆盖搜索",
+            "解释EQP文本不稳定，索引不保证所有条件都更快"
+          ],
+          "solution": "CREATE INDEX ix_lesson_module_minutes ON lesson(module_id,minutes)。SQLite 3.46.1本实验从SCAN与临时ORDER BY树变成覆盖SEARCH且无临时排序树；用Python独立过滤排序与NOT INDEXED结果核验。不同版本/统计信息可能选择不同计划；SCAN也可能扫描索引，不必然是表扫描。",
+          "sources": [
+            "https://www.sqlite.org/eqp.html",
+            "https://www.sqlite.org/queryplanner.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.query-plans.covering",
+          "prompt": "覆盖索引为何可能省去回表？它能证明实际查询一定更快吗？",
+          "answer": "查询需要的数据都能从索引获得，无需再取表行；实际成本还受选择性、数据分布、缓存、维护及优化器决策影响，需单独测量。",
+          "sources": [
+            "https://www.sqlite.org/eqp.html",
+            "https://www.sqlite.org/queryplanner.html"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "为后续连接算法、代价优化器、事务与存储管理建立联系；不把SQL窗口函数设为硬先修。"
+      ]
+    },
+    {
+      "id": "cs.database.buffer-pool",
+      "title": "缓冲池与页面替换",
+      "objectives": [
+        "区分逻辑页、内存帧和磁盘位置",
+        "跟踪pin计数、dirty位和LRU顺序",
+        "判断何时可驱逐及何时写回"
+      ],
+      "concepts": [
+        "page table",
+        "frame",
+        "pin/unpin",
+        "dirty",
+        "write-back",
+        "LRU",
+        "CLOCK",
+        "latch"
+      ],
+      "required": [
+        "cs.database.storage-pages"
+      ],
+      "suggested": [
+        "cs.arch.cache",
+        "cs.os.paging",
+        "cs.os.concurrency"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cmu.15445.2025.bufferpool",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.buffer-pool.lru",
+          "title": "实现小型缓冲池模型",
+          "prompt": "用容量1–4的OrderedDict模拟缓存；fetch命中增加pin，未命中只驱逐最久未访问的非固定页，脏页写回模拟磁盘；全部固定时返回失败。实现unpin/write/flush。",
+          "completion_criteria": [
+            "容量不超限且固定页不驱逐",
+            "重复fetch增加计数，unpin后仍固定直到计数归零",
+            "脏页驱逐不丢失更新，flush后磁盘模型与逻辑状态一致"
+          ],
+          "solution": "以独立列表维护LRU顺序与字典维护逻辑值和pin数作为oracle；固定页可同时被多次fetch，pin不是事务锁。这里只模拟同步单线程写回，不含WAL、崩溃恢复或真实I/O。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/04-bufferpool.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.buffer-pool.pinned",
+          "prompt": "容量已满且所有页pin大于0，能否淘汰最旧页？dirty与pin有何区别？",
+          "answer": "不能。pin约束驱逐资格，dirty表示内存值尚未写回；本模型返回失败，真实系统也可能等待或按接口报错。pin不保证事务隔离。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/04-bufferpool.pdf"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续WAL必须约束脏页写回顺序。"
+      ]
+    },
+    {
+      "id": "cs.database.transactions",
+      "title": "事务边界与ACID",
+      "objectives": [
+        "解释ACID各项语义及边界",
+        "通过BEGIN/COMMIT/ROLLBACK完成多语句原子更新",
+        "识别语句失败并不总会自动回滚整个事务"
+      ],
+      "concepts": [
+        "原子性",
+        "一致性",
+        "隔离性",
+        "持久性",
+        "显式事务",
+        "约束",
+        "提交与回滚"
+      ],
+      "required": [
+        "cs.database.relational-model",
+        "cs.database.sql-query"
+      ],
+      "suggested": [
+        "cs.os.files"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.sqlite.transaction",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.sqlite.isolation",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.transactions.atomic",
+          "title": "两条任务记录的一次原子更新",
+          "prompt": "在自建SQLite临时库中，显式BEGIN后修改第1行，将第2行写为违反CHECK的值；捕获IntegrityError，观察事务仍打开并ROLLBACK，再成功更新两行并COMMIT。使用另一独立连接观察提交前后。",
+          "completion_criteria": [
+            "故障后主动回滚，另一连接两行保持原值",
+            "成功提交后另一连接看见两行新值",
+            "解释CHECK约束与事务原子性区别，不声称验证断电持久性"
+          ],
+          "solution": "默认ABORT约束失败只撤销失败语句，先前成功语句仍在事务内。显式ROLLBACK撤销整个事务。正常提交可测试可见性，但本实验不测试断电或fsync。",
+          "sources": [
+            "https://www.sqlite.org/lang_transaction.html",
+            "https://www.sqlite.org/isolation.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.transactions.statement-failure",
+          "prompt": "SQLite事务中第二条UPDATE违反默认CHECK约束，是否能认为第一条UPDATE已自动撤销？",
+          "answer": "不能。默认ABORT通常只撤销失败语句；检查事务状态并按应用要求显式回滚。其他错误和冲突策略可能不同。",
+          "sources": [
+            "https://www.sqlite.org/lang_transaction.html"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.database.isolation"
+      ],
+      "next_notes": [
+        "后续独立学习日志、恢复与耐久性。"
+      ]
+    },
+    {
+      "id": "cs.database.isolation",
+      "title": "事务隔离、快照与并发异常",
+      "objectives": [
+        "辨别脏读、不可重复读、幻读与序列化异常",
+        "复现SQLite WAL快照与过期读事务升级失败",
+        "对照SQL标准最低保证和PostgreSQL具体实现"
+      ],
+      "concepts": [
+        "隔离级别",
+        "快照",
+        "串行化",
+        "单写者",
+        "WAL",
+        "SQLITE_BUSY_SNAPSHOT",
+        "重试"
+      ],
+      "required": [
+        "cs.database.transactions"
+      ],
+      "suggested": [
+        "cs.os.concurrency"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.sqlite.isolation",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.postgresql.18.transaction-isolation",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.isolation.wal-snapshot",
+          "title": "双连接WAL快照与写升级冲突",
+          "prompt": "用同一临时SQLite文件的两个独立连接，开启WAL，B执行BEGIN并SELECT建立快照；A修改并提交；B再次读取旧值，尝试UPDATE并检查扩展错误码；B回滚后重新读取。",
+          "completion_criteria": [
+            "B两次读取一致旧值",
+            "写升级返回SQLITE_BUSY_SNAPSHOT",
+            "结束读事务后读取新值",
+            "能区分SQLite单写者机制与一般MVCC/隔离级别"
+          ],
+          "solution": "BEGIN DEFERRED本身不建立读快照，首次读取才建立；A提交不改变B的已建立快照。B不能基于过期快照写入，必须结束事务并重新执行所需读取和更新。PG18的Read Committed每条语句新快照，不等同于该SQLite实验。",
+          "sources": [
+            "https://www.sqlite.org/isolation.html",
+            "https://www.postgresql.org/docs/18/transaction-iso.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.isolation.snapshot-upgrade",
+          "prompt": "WAL中B读到旧值，A提交后B能否直接用旧快照升级为写事务？",
+          "answer": "不能，本实验返回SQLITE_BUSY_SNAPSHOT；结束旧快照并重新开始事务。读旧已提交值不是脏读。",
+          "sources": [
+            "https://www.sqlite.org/isolation.html"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续锁、2PL、MVCC和恢复；未运行PostgreSQL。"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": "res.cmu.15445.2025fall.notes01",
+      "title": "15-445/645 Notes 01 — Relational Model & Algebra",
+      "authors": [
+        "Andy Pavlo"
+      ],
+      "institution": "Carnegie Mellon University",
+      "requested_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/01-relationalmodel.pdf",
+      "resolved_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/01-relationalmodel.pdf",
+      "observed_version": "Fall 2025, lecture 01",
+      "checked_at": "2026-11-30",
+      "evidence": "官方课程归档、PDF正文与印刷页3、4截图；关系、键、完整性、选择、投影和集合操作。页4将集合并对应UNION ALL，须纠正为UNION去重；投影若模拟集合语义需DISTINCT。",
+      "type": "documentation",
+      "difficulty": "本科入门",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "先理解逻辑模型与物理存储独立，再完成原创课程表约束实验。",
+      "scenes": [
+        "focused_reading",
+        "hands_on"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cmu.15445.2025fall.notes02",
+      "title": "15-445/645 Notes 02 — Modern SQL",
+      "authors": [
+        "Andy Pavlo"
+      ],
+      "institution": "Carnegie Mellon University",
+      "requested_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/02-modernsql.pdf",
+      "resolved_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/02-modernsql.pdf",
+      "observed_version": "Fall 2025, lecture 02",
+      "checked_at": "2026-11-30",
+      "evidence": "官方归档、PDF正文及印刷页3截图；集合/多重集、聚合与分组。COUNT(col)需以SQLite官方说明纠正为仅计非NULL；高级方言特性不进入初学实验。",
+      "type": "documentation",
+      "difficulty": "本科入门",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "学习筛选、连接、聚合、分组；不要将讲义全部方言示例视为SQLite可执行。",
+      "scenes": [
+        "focused_reading",
+        "hands_on"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.sqlite.foreignkeys",
+      "title": "SQLite Foreign Key Support",
+      "authors": null,
+      "institution": "SQLite project",
+      "requested_url": "https://www.sqlite.org/foreignkeys.html",
+      "resolved_url": "https://www.sqlite.org/foreignkeys.html",
+      "observed_version": "在线文档；具体版本未知",
+      "checked_at": "2026-11-30",
+      "evidence": "官方正文§1–2；外键支持及显式开启 PRAGMA foreign_keys。",
+      "type": "documentation",
+      "difficulty": "本科入门",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "用内存库验证引用完整性；每连接显式开启并回读。",
+      "scenes": [
+        "focused_reading",
+        "hands_on"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.sqlite.select",
+      "title": "SQLite SELECT",
+      "authors": null,
+      "institution": "SQLite project",
+      "requested_url": "https://www.sqlite.org/lang_select.html",
+      "resolved_url": "https://www.sqlite.org/lang_select.html",
+      "observed_version": "在线文档；具体版本未知",
+      "checked_at": "2026-11-30",
+      "evidence": "官方正文§2–4；FROM、WHERE、GROUP BY、DISTINCT、排序；区分逻辑语义和物理计划。",
+      "type": "documentation",
+      "difficulty": "本科入门",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "配合原创查询练习，观察重复行和外连接补NULL。",
+      "scenes": [
+        "focused_reading",
+        "hands_on"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.sqlite.aggregate",
+      "title": "SQLite Built-in Aggregate Functions",
+      "authors": null,
+      "institution": "SQLite project",
+      "requested_url": "https://www.sqlite.org/lang_aggfunc.html",
+      "resolved_url": "https://www.sqlite.org/lang_aggfunc.html",
+      "observed_version": "在线文档；具体版本未知",
+      "checked_at": "2026-11-30",
+      "evidence": "官方正文§3 count(X)、count(*)、sum(X)；空或全NULL输入sum返回NULL。",
+      "type": "documentation",
+      "difficulty": "本科入门",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "核对计数和空组，避免LEFT JOIN后COUNT(*)计入补齐行。",
+      "scenes": [
+        "focused_reading",
+        "hands_on"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.rpi.csci4380.normalization",
+      "title": "CSCI 4380 — Normalization",
+      "authors": null,
+      "institution": "Rensselaer Polytechnic Institute",
+      "requested_url": "https://www.cs.rpi.edu/~sibel/csci4380/fall2021/course_notes/normalization.html",
+      "resolved_url": "https://www.cs.rpi.edu/~sibel/csci4380/fall2021/course_notes/normalization.html",
+      "observed_version": "归档路径fall2021；页面导航Fall 2026，正文版本未知",
+      "checked_at": "2026-11-30",
+      "evidence": "实际读取官方讲义Functional Dependency、Keys、Closure、BCNF、3NF及无损分解；URL含fall2021，导航标Fall 2026，具体正文修订日期未知。",
+      "type": "article",
+      "difficulty": "本科入门",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "以函数依赖、候选键、无损分解为主，3NF/BCNF区别作为进阶。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.sqlite.expressions",
+      "title": "SQLite SQL Language Expressions",
+      "authors": null,
+      "institution": "SQLite project",
+      "requested_url": "https://www.sqlite.org/lang_expr.html",
+      "resolved_url": "https://www.sqlite.org/lang_expr.html",
+      "observed_version": "在线文档；具体版本未知",
+      "checked_at": "2026-11-30",
+      "evidence": "实际读取§8 IN/NOT IN、§10 EXISTS、§11–12子查询；含NULL/空集合真值矩阵。",
+      "type": "documentation",
+      "difficulty": "本科入门",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "核对反连接与NULL语义；以实际SQLite查询配合独立结果对照。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.sqlite.window-functions",
+      "title": "SQLite Window Functions",
+      "authors": null,
+      "institution": "SQLite project",
+      "requested_url": "https://www.sqlite.org/windowfunctions.html",
+      "resolved_url": "https://www.sqlite.org/windowfunctions.html",
+      "observed_version": "在线文档；具体版本未知",
+      "checked_at": "2026-11-30",
+      "evidence": "实际读取§1、§2.1–2.2、§3；默认RANGE窗口及同值peer规则。",
+      "type": "documentation",
+      "difficulty": "本科入门",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "比较分组聚合与窗口聚合，显式ROWS及确定性排序。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.sqlite.fileformat",
+      "title": "SQLite Database File Format",
+      "authors": null,
+      "institution": "SQLite project",
+      "requested_url": "https://www.sqlite.org/fileformat.html",
+      "resolved_url": "https://www.sqlite.org/fileformat.html",
+      "observed_version": "在线文档；精确修订版本未知",
+      "checked_at": "2026-11-30",
+      "evidence": "读取§1.2、§1.3.2、§1.6正文；确认文件页大小、65536编码、首100字节头部、四种B-tree页类型、指针数组与溢出页。",
+      "type": "documentation",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "使用真实SQLite临时文件连接逻辑关系与物理页；不解析任意外部或正在写入的文件。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cmu.15445.2025fall.notes08",
+      "title": "CMU 15-445/645 — Indexes & Filters I",
+      "authors": [
+        "Andy Pavlo"
+      ],
+      "institution": "Carnegie Mellon University",
+      "requested_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/08-indexes1.pdf",
+      "resolved_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/08-indexes1.pdf",
+      "observed_version": "Fall 2025, Lecture 08, 7 pages",
+      "checked_at": "2026-11-30",
+      "evidence": "读取PDF第1–3页正文，核查第2、3页截图的B+树图、叶分裂/内部提升、复合键、叶扫描；索引适用性以实际优化器及官方文档为准。",
+      "type": "article",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "作为通用B+树主线，区分内部导航与叶数据；不将SQLite索引页的内部payload等同于此抽象模型。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.sqlite.eqp",
+      "title": "SQLite EXPLAIN QUERY PLAN",
+      "authors": null,
+      "institution": "SQLite project",
+      "requested_url": "https://www.sqlite.org/eqp.html",
+      "resolved_url": "https://www.sqlite.org/eqp.html",
+      "observed_version": "在线文档；精确修订版本未知",
+      "checked_at": "2026-11-30",
+      "evidence": "读取§1、§1.1、§1.2；SCAN/SEARCH、覆盖索引、临时排序树、输出格式可能改变。",
+      "type": "documentation",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "实际比较索引前后的计划与查询结果；计划文字仅供教学和调试，不依赖其稳定性。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.sqlite.queryplanner",
+      "title": "SQLite Query Planning",
+      "authors": null,
+      "institution": "SQLite project",
+      "requested_url": "https://www.sqlite.org/queryplanner.html",
+      "resolved_url": "https://www.sqlite.org/queryplanner.html",
+      "observed_version": "在线文档；精确修订版本未知",
+      "checked_at": "2026-11-30",
+      "evidence": "读取目录、Overview、§1.7覆盖索引及与复合索引相关的说明；核对只需从索引获取查询所需全部字段的定义。",
+      "type": "documentation",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "辅助理解覆盖索引、搜索与排序；索引选择受成本与数据分布影响。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cmu.15445.2025.bufferpool",
+      "title": "CMU 15-445 Lecture #04: Memory & Disk Management",
+      "authors": [
+        "Andy Pavlo"
+      ],
+      "institution": "Carnegie Mellon University",
+      "requested_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/04-bufferpool.pdf",
+      "resolved_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/04-bufferpool.pdf",
+      "observed_version": "Fall 2025, Lecture 04, 5页",
+      "checked_at": "2026-11-30",
+      "evidence": "已读取§2–5正文并查看第2、3页图文截图；核对page/frame、pin、dirty、LRU与写回。初次错误路径06-bufferpool不可读，已通过官方目录找到04。",
+      "type": "article",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "主线理解数据库缓存机制；模型采用LRU，不复刻课程作业。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.sqlite.transaction",
+      "title": "SQLite Transaction",
+      "authors": null,
+      "institution": "SQLite project",
+      "requested_url": "https://www.sqlite.org/lang_transaction.html",
+      "resolved_url": "https://www.sqlite.org/lang_transaction.html",
+      "observed_version": "页面标注更新2026-02-18",
+      "checked_at": "2026-11-30",
+      "evidence": "实读§2–3：显式/隐式事务、BEGIN模式、失败COMMIT及错误处理。",
+      "type": "documentation",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "用于实际验证事务边界及错误后的显式回滚。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.sqlite.isolation",
+      "title": "Isolation In SQLite",
+      "authors": null,
+      "institution": "SQLite project",
+      "requested_url": "https://www.sqlite.org/isolation.html",
+      "resolved_url": "https://www.sqlite.org/isolation.html",
+      "observed_version": "页面标注更新2022-04-18",
+      "checked_at": "2026-11-30",
+      "evidence": "实读隔离与并发章节：独立连接、WAL快照、单写者、SQLITE_BUSY_SNAPSHOT及shared cache例外。",
+      "type": "documentation",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "用于双连接WAL实验，区别快照可见性与写冲突。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.postgresql.18.transaction-isolation",
+      "title": "PostgreSQL 18 §13.2 Transaction Isolation",
+      "authors": null,
+      "institution": "PostgreSQL project",
+      "requested_url": "https://www.postgresql.org/docs/18/transaction-iso.html",
+      "resolved_url": "https://www.postgresql.org/docs/18/transaction-iso.html",
+      "observed_version": "PostgreSQL 18 文档，精确小版本未知",
+      "checked_at": "2026-11-30",
+      "evidence": "实读§13.2表13.1及Read Committed/Repeatable Read说明：标准允许现象与PG实现差异。仅文档核验，未实际运行PG。",
+      "type": "documentation",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "作为跨引擎比较，避免把SQLite等同于全部SQL隔离级别。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    }
+  ],
+  "routes": [
+    {
+      "id": "route.database.core",
+      "title": "数据库系统：关系模型与SQL（起步）",
+      "node_refs": [
+        "cs.database.relational-model",
+        "cs.database.sql-query",
+        "cs.database.normalization",
+        "cs.database.subqueries",
+        "cs.database.window-functions",
+        "cs.database.storage-pages",
+        "cs.database.bplus-tree",
+        "cs.database.query-plans",
+        "cs.database.buffer-pool",
+        "cs.database.transactions",
+        "cs.database.isolation"
+      ]
+    }
+  ],
+  "mapping_notes": [
+    [
+      "res.sqlite.foreignkeys",
+      "authors",
+      [],
+      null
+    ],
+    [
+      "res.sqlite.select",
+      "authors",
+      [],
+      null
+    ],
+    [
+      "res.sqlite.aggregate",
+      "authors",
+      [],
+      null
+    ],
+    [
+      "res.cmu.15445.2025.bufferpool",
+      "type",
+      "lecture_notes",
+      "article"
+    ]
+  ]
+}

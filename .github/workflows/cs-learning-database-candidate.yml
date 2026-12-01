@@ -1,0 +1,74 @@
+name: CS Learning database candidate schema verification
+on:
+  push:
+    branches:
+      - cs-learning/b008-database-candidate
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify exact source and formal candidate schema
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object learn/computer-science/studio/catalog.json)" = "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+          python3 --version
+          node --version
+          node tests/cs_database_candidate.mjs > "$RUNNER_TEMP/cs-database-candidate.json"
+          python3 scripts/validate_cs_catalog.py "$RUNNER_TEMP/cs-database-candidate.json"
+          git diff --exit-code
+      - name: Execute original SQLite labs and prepare isolated candidate source
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -I tests/fixtures/lab-database-sql.py
+          mkdir database-preview-source
+          git archive HEAD | tar -x -C database-preview-source
+          python3 tests/cs_database_preview.py prepare database-preview-source "$RUNNER_TEMP/cs-database-candidate.json" tests/fixtures/lab-database-sql.py
+          python3 scripts/validate_cs_catalog.py database-preview-source/learn/computer-science/studio/catalog.json
+          test "$(git hash-object learn/computer-science/studio/catalog.json)" = "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+          git diff --exit-code
+      - name: Build isolated database candidate (no deploy)
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697
+        with:
+          source: database-preview-source
+          destination: database-preview-site
+          build_revision: ${{ github.sha }}
+      - name: Verify candidate artifact and install isolated Chromium
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/check_cs_pages_artifact.mjs database-preview-site --candidate
+          if node scripts/check_cs_pages_artifact.mjs database-preview-site; then
+            echo "Candidate must fail strict release gate"; exit 1
+          fi
+          python3 -m venv "$RUNNER_TEMP/cs-database-browser"
+          "$RUNNER_TEMP/cs-database-browser/bin/pip" install playwright==1.51.0
+          "$RUNNER_TEMP/cs-database-browser/bin/python" -m playwright install --with-deps chromium
+      - name: Actual database route desktop and mobile browser checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/cs-database-browser/bin/python" tests/cs_database_preview.py browser database-preview-site "$RUNNER_TEMP/cs-database-evidence"
+          git diff --exit-code
+      - name: Verify frozen progress upgrade on desktop and mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/cs-database-browser/bin/python" tests/cs_database_migration.py database-preview-site learn/computer-science/studio/catalog.json
+          git diff --exit-code
+      - name: Save screenshots only (no site or deployment)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cs-database-preview-evidence
+          path: ${{ runner.temp }}/cs-database-evidence/*.png
+          retention-days: 3
+          if-no-files-found: ignore
