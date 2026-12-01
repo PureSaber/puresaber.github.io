@@ -1,0 +1,873 @@
+{
+  "schema_version": "0.2.0",
+  "status": "candidate",
+  "base_catalog_blob": "fd1277a535cd7a21308759e47e60dba6fb726ea2",
+  "source_comments": [
+    7293333890,
+    7294534859,
+    7295859595
+  ],
+  "review_comments": [
+    7294300390,
+    7295468898,
+    7296692547,
+    7303236718
+  ],
+  "nodes": [
+    {
+      "id": "cs.database.locking",
+      "title": "事务锁、两阶段锁与死锁",
+      "objectives": [
+        "判断S/X兼容性与加锁阶段",
+        "通过等待图识别循环等待",
+        "区分冲突可串行化、严格性与死锁"
+      ],
+      "concepts": [
+        "S/X",
+        "growing/shrinking",
+        "2PL",
+        "rigorous 2PL",
+        "wait-for graph",
+        "deadlock",
+        "latch"
+      ],
+      "required": [
+        "cs.database.isolation"
+      ],
+      "suggested": [
+        "cs.os.concurrency"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cmu.15445.2025.twophaselocking",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.locking.wait-graph",
+          "title": "锁管理器与等待图",
+          "prompt": "实现S/X锁请求、升级、释放及2PL阶段检查；对3事务等待图穷举所有无自环边集合。",
+          "completion_criteria": [
+            "共享兼容、排他冲突及升级等待正确",
+            "释放后拒绝新锁",
+            "DFS环检测与闭包结果一致"
+          ],
+          "solution": "持有X锁直到提交或回滚可防止其他事务读取或覆盖未提交写；rigorous 2PL还保留S锁。等待图与冲突图不同。模型仅支持有限对象及显式请求，无队列公平性、超时或回滚数据。 已持有X时请求S是幂等读取许可，不降级；释放不存在的锁不改变阶段；进入收缩后本模型拒绝一切acq请求（含重复请求）。无显式降级、真实事务回滚或锁公平性。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/18-twophaselocking.pdf",
+            "https://www.postgresql.org/docs/18/explicit-locking.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.locking.phases",
+          "prompt": "2PL能保证无死锁吗？释放第一个锁后还能获取新锁吗？",
+          "answer": "不能保证无死锁；基本2PL进入收缩阶段后不能再获得新锁或升级。持有所有锁到事务结束的rigorous 2PL仍可能死锁。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/18-twophaselocking.pdf",
+            "https://www.postgresql.org/docs/18/explicit-locking.html"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续谓词锁、SSI；不强制锁作为MVCC硬性先修。"
+      ]
+    },
+    {
+      "id": "cs.database.mvcc",
+      "title": "MVCC、版本可见性与写偏斜",
+      "objectives": [
+        "选择给定快照可见的最新提交版本并读己写",
+        "区别写写冲突与写偏斜",
+        "解释旧版本回收的约束"
+      ],
+      "concepts": [
+        "version chain",
+        "snapshot",
+        "visibility",
+        "read-your-writes",
+        "write skew",
+        "garbage collection",
+        "SSI"
+      ],
+      "required": [
+        "cs.database.isolation"
+      ],
+      "suggested": [
+        "cs.database.locking"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cmu.15445.2025.multiversioning",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.postgresql.18.transaction-isolation",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.mvcc.write-skew",
+          "title": "双任务值班约束的快照模型",
+          "prompt": "a,b初值均1，要求至少一项为1。两个事务从同一快照读取后分别将不同键置0；再测试同键写冲突。",
+          "completion_criteria": [
+            "同快照读到旧提交版本并能读己写",
+            "同键第二提交拒绝",
+            "不同键都提交时出现a=b=0，违反跨键约束"
+          ],
+          "solution": "模型采用提交时检测写写冲突的简化SI；不同键更新均允许，两个事务都通过旧快照检查，产生不可串行化写偏斜。不是PostgreSQL实现或SQLite WAL并发写模拟。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/20-multiversioning.pdf",
+            "https://www.postgresql.org/docs/18/mvcc-intro.html",
+            "https://www.postgresql.org/docs/18/transaction-iso.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.mvcc.skew",
+          "prompt": "MVCC是否自动等于可串行化？两个事务更新不同记录是否一定安全？",
+          "answer": "否。MVCC是版本管理机制，隔离取决于并发协议；快照隔离可能发生不同记录上的写偏斜，需额外串行化检查、适当锁或约束。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/20-multiversioning.pdf",
+            "https://www.postgresql.org/docs/18/transaction-iso.html"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "版本回收及真实PostgreSQL SSI实验后续补充。"
+      ]
+    },
+    {
+      "id": "cs.database.wal-recovery",
+      "title": "WAL、检查点与崩溃恢复",
+      "objectives": [
+        "解释日志先于数据页持久化及同步提交边界",
+        "区别STEAL/NO-FORCE及UNDO/REDO需求",
+        "通过SQLite观察长读事务限制检查点"
+      ],
+      "concepts": [
+        "WAL",
+        "commit record",
+        "checkpoint",
+        "STEAL",
+        "NO-FORCE",
+        "UNDO",
+        "REDO",
+        "LSN",
+        "ARIES"
+      ],
+      "required": [
+        "cs.database.transactions",
+        "cs.database.buffer-pool"
+      ],
+      "suggested": [
+        "cs.database.isolation"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cmu.15445.2025.logging",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.cmu.15445.2025.recovery",
+          "role": "supplementary"
+        },
+        {
+          "resource_id": "res.sqlite.wal",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.wal-recovery.checkpoint",
+          "title": "真实SQLite检查点与简化日志重放",
+          "prompt": "临时SQLite WAL库禁用自动检查点，先建立旧读快照再更新；比较PASSIVE与读者结束后的TRUNCATE。另模拟只重放完整已提交日志前缀。",
+          "completion_criteria": [
+            "读者保持旧值而新读者见最新提交",
+            "活动读者令PASSIVE未完成全部帧，结束后TRUNCATE清空WAL",
+            "简化no-steal模型只重放完整提交并验证重复重放幂等"
+          ],
+          "solution": "真实SQLite使用end mark限制checkpoint；日志模型为顺序事务、完整记录前缀、no-steal/no-force、赋值式redo，不模拟掉电、撕裂写或ARIES STEAL undo/CLR。完整ARIES另学分析、redo、undo。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/21-logging.pdf",
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/22-recovery.pdf",
+            "https://www.sqlite.org/wal.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.wal-recovery.durability",
+          "prompt": "提交日志已持久化但数据页尚未写回，崩溃时能否恢复？SQLite checkpoint是否等于提交？",
+          "answer": "同步提交且日志完整时可按恢复协议REDO；checkpoint不是提交，它将日志中的变化转入数据文件并推进恢复位置。异步提交和硬件故障需另行分析。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/21-logging.pdf",
+            "https://www.sqlite.org/wal.html"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续完整ARIES及真实进程崩溃测试；未做物理断电测试。"
+      ]
+    },
+    {
+      "id": "cs.database.join-algorithms",
+      "title": "连接算法与物理算子",
+      "objectives": [
+        "实现内等值连接的嵌套循环、哈希与排序归并",
+        "保留重复键多重性并排除SQL NULL等值匹配",
+        "比较输入规模、排序、内存及输出成本"
+      ],
+      "concepts": [
+        "nested loop",
+        "hash join",
+        "sort-merge",
+        "build/probe",
+        "bag semantics",
+        "spill"
+      ],
+      "required": [
+        "cs.database.sql-query"
+      ],
+      "suggested": [
+        "cs.database.query-plans",
+        "cs.database.buffer-pool"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cmu.15445.2025.joins",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.postgresql.18.using-explain",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.join-algorithms.compare",
+          "title": "三种连接算子的等价性",
+          "prompt": "为含整数键、NULL和重复键的两组记录实现三种内等值连接，输出输入行号对并比较多重集合。",
+          "completion_criteria": [
+            "重复键输出全部匹配组合",
+            "NULL不匹配NULL",
+            "空表及不同输入顺序不影响结果多重集合"
+          ],
+          "solution": "哈希表每键保存所有行，归并匹配相等键的完整连续组并生成笛卡尔积；朴素嵌套循环为对照。哈希平均O(n+m+K)，已排序归并O(n+m+K)，若需排序再计排序；哈希碰撞、内存溢写或非等值条件另计。K为输出行数。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/12-joins.pdf",
+            "https://www.postgresql.org/docs/18/using-explain.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.join-algorithms.duplicates",
+          "prompt": "左表有2行键7，右表有3行键7，普通内等值连接输出多少行？哈希表能否只保存一行？",
+          "answer": "6行。必须保留所有匹配行；普通SQL等值连接不匹配NULL，哈希表只保留一行会丢失结果。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/12-joins.pdf"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.database.query-optimization"
+      ],
+      "next_notes": []
+    },
+    {
+      "id": "cs.database.query-optimization",
+      "title": "查询优化、基数估计与代价",
+      "objectives": [
+        "区分逻辑等价改写与物理计划选择",
+        "验证内连接谓词下推并辨别外连接反例",
+        "解释基数误差如何影响计划选择"
+      ],
+      "concepts": [
+        "predicate pushdown",
+        "cardinality",
+        "selectivity",
+        "skew",
+        "cost model",
+        "join order",
+        "EXPLAIN ANALYZE"
+      ],
+      "required": [
+        "cs.database.query-plans",
+        "cs.database.join-algorithms"
+      ],
+      "suggested": [
+        "cs.database.relational-model"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cmu.15445.2025.optimization1",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.postgresql.18.using-explain",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.query-optimization.pushdown",
+          "title": "等价改写与偏斜基数反例",
+          "prompt": "对整数键/NULL小表比较内等值连接前后应用左侧谓词；构造左外连接ON与WHERE的反例；生成100行、11个不同值、90行热点键，比较均匀估计和真实计数。",
+          "completion_criteria": [
+            "内连接两种计划的行号对一致",
+            "说明外连接右侧谓词从WHERE移入ON可改变结果",
+            "热点实际90行而均匀估计100/11≈9.09，不等于真实耗时"
+          ],
+          "solution": "内连接左侧确定性谓词可提前计算；外连接NULL扩展改变语义。估计成本不是毫秒，EXPLAIN ANALYZE执行语句。实验是简化关系模型，不模拟实际PostgreSQL优化器。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/15-optimization1.pdf",
+            "https://www.postgresql.org/docs/18/using-explain.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.query-optimization.skew",
+          "prompt": "表100行、11个不同键，能否断言任意键都匹配约9行？EXPLAIN cost是否为毫秒？",
+          "answer": "不能，均匀分布只是近似，热点可能占90行。cost是引擎相对估计单位，不是实际运行毫秒；实际时间需运行并考虑测量条件。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/15-optimization1.pdf",
+            "https://www.postgresql.org/docs/18/using-explain.html"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续迭代器/向量化、外部排序及多表连接顺序；不宣称本轮完成真实引擎。"
+      ]
+    },
+    {
+      "id": "cs.database.execution-models",
+      "title": "查询执行模型：逐行、物化与批处理",
+      "objectives": [
+        "区分数据流和控制流、理解算子接口及提前终止",
+        "对同一筛选投影LIMIT流水线比较输出和读取行数",
+        "解释批处理与列式布局、SIMD的不同层次"
+      ],
+      "concepts": [
+        "operator tree",
+        "iterator/Volcano",
+        "materialization",
+        "batch/vectorized execution",
+        "pipeline breaker",
+        "LIMIT",
+        "DataChunk"
+      ],
+      "required": [
+        "cs.database.query-plans"
+      ],
+      "suggested": [
+        "cs.database.join-algorithms",
+        "cs.database.query-optimization"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cmu.15445.2025.queryexecution1",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.duckdb.1.4.execution-format",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.execution-models.limit",
+          "title": "比较三种执行粒度与提前终止",
+          "prompt": "固定输入顺序，整数或NULL。执行 WHERE x>=threshold、投影2*x、LIMIT k。逐行、全量物化和定长批处理应产生相同输出；记录读取行数和源批/行传递次数；k=0不读取。",
+          "completion_criteria": [
+            "空输入、全NULL、无匹配、k=0、重复值和不足一批时输出一致",
+            "逐行在第k个匹配停止；批处理最多额外读取b-1行；未下推LIMIT的全量物化读取完整输入（k>0）",
+            "区分模型计数与实际CPU时间，解释全排序不能简单提前停止"
+          ],
+          "solution": "逐行按需拉取；批处理每次读取b行（尾批不足b），过滤后只保留尚需的输出；本物化模型先过滤投影整表。例[0,null,1,4,5,6,7,8] threshold=4,k=2,b=4：输出[8,10]，分别读5/8/8行，源数据传递5/2/1次（不计EOF）。这是固定输入顺序、简化无重排模型，不代表无ORDER BY的SQL保证顺序，不声称真实SIMD或性能提升。Hash Join通常需先完成build侧，probe侧可流水；全排序是本模型的阻塞算子，Top-N可以减少保留数据但仍需检查未排序的全部输入。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/13-queryexecution1.pdf",
+            "https://duckdb.org/docs/1.4/internals/vector"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.execution-models.limit",
+          "prompt": "扫描1000行，前3行满足过滤，LIMIT 3且批大小128；无排序的逐行与批处理分别至少读多少行？若需全排序呢？",
+          "answer": "此固定顺序模型读3行和128行；若数据无可利用顺序且需全排序或求全局Top-N，必须检查全部1000行，Top-N不必物化所有记录。真实引擎可能下推LIMIT或采用索引。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/13-queryexecution1.pdf"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续并行执行、列式存储及聚合；批量模型不等同真实向量化引擎。"
+      ]
+    },
+    {
+      "id": "cs.database.external-sort",
+      "title": "外部归并排序与页I/O成本",
+      "objectives": [
+        "将有限内存下的排序分成初始有序段和多路归并",
+        "依据页数及缓冲页预算计算轮数和读写量",
+        "检验排序、重复键、多重性及最后不足一页"
+      ],
+      "concepts": [
+        "external merge sort",
+        "sorted run",
+        "buffer page",
+        "fan-in",
+        "I/O pass",
+        "spill",
+        "stable tie-break",
+        "Top-N"
+      ],
+      "required": [
+        "cs.database.storage-pages",
+        "cs.database.buffer-pool"
+      ],
+      "suggested": [
+        "cs.database.execution-models",
+        "cs.database.join-algorithms"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cmu.15445.2025.sorting",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.database.external-sort.page-model",
+          "title": "B页预算下的多路归并",
+          "prompt": "固定每页P条整数键记录，记录含唯一输入序号。模拟B>=3缓冲页：初始每次排序B页，再以B-1输入页和1输出页多路归并，统计每轮页读取和写入。",
+          "completion_criteria": [
+            "输出与独立内存排序(key,id)一致，输入不变且重复记录不丢失",
+            "空表零轮零I/O；初始段数ceil(N/B)，后续每轮ceil(r/(B-1))",
+            "每轮完整读写N页时，总I/O=2N×轮数；明确不计最终消费、页头、元数据、随机访问和真实磁盘延迟"
+          ],
+          "solution": "每个有序段仅在游标跨页时模拟读下一页；输出缓冲满或段结束时写页。对N>0，总轮数=1+ceil(log_(B-1)(ceil(N/B)))，N=0单独处理。例N=10、B=3：段数4→2→1，共3轮、60次页I/O；若最终归并直接流向下游不落盘，可减最后一次N页写入（另需计下游成本）。实验把全部模拟磁盘页保存在JS数组，B仅为逻辑缓冲预算，不是实测进程内存；多路选择使用线性扫描，不承诺堆优化复杂度。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/11-sorting.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.database.external-sort.passes",
+          "prompt": "1000页、B=11，初始有序段多少？归并几轮？若所有轮均写盘，I/O多少？",
+          "answer": "初始ceil(1000/11)=91段；每轮最多归并10段，91→10→1，归并2轮、总3轮，读写合计6000页次。",
+          "sources": [
+            "https://15445.courses.cs.cmu.edu/fall2025/notes/11-sorting.pdf"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "可扩展真实临时文件排序、外部聚合、归并连接；无需先完成整个算法课程。"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": "res.cmu.15445.2025.twophaselocking",
+      "title": "CMU 15-445 Lecture #18: Two-Phase Locking",
+      "authors": [
+        "Andy Pavlo"
+      ],
+      "institution": "Carnegie Mellon University",
+      "requested_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/18-twophaselocking.pdf",
+      "resolved_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/18-twophaselocking.pdf",
+      "observed_version": "Fall 2025, 5页",
+      "checked_at": "2026-11-30",
+      "evidence": "正文§1–3及第2、3页截图；注意第2页对strict 2PL的表述与持有X锁至结束的定义不一致，不采用该句。",
+      "type": "article",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "锁管理和2PL主线，术语以明确锁释放规则为准。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cmu.15445.2025.multiversioning",
+      "title": "CMU 15-445 Lecture #20: Multi-Version Concurrency Control",
+      "authors": [
+        "Andy Pavlo"
+      ],
+      "institution": "Carnegie Mellon University",
+      "requested_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/20-multiversioning.pdf",
+      "resolved_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/20-multiversioning.pdf",
+      "observed_version": "Fall 2025, 4页",
+      "checked_at": "2026-11-30",
+      "evidence": "正文§1–3及第1页截图；快照、版本链、写偏斜，真实引擎快照时点另查PG18。",
+      "type": "article",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "MVCC主线；区分版本可见性与隔离级别。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cmu.15445.2025.logging",
+      "title": "CMU 15-445 Lecture #21: Database Logging",
+      "authors": [
+        "Andy Pavlo"
+      ],
+      "institution": "Carnegie Mellon University",
+      "requested_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/21-logging.pdf",
+      "resolved_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/21-logging.pdf",
+      "observed_version": "Fall 2025, 7页",
+      "checked_at": "2026-11-30",
+      "evidence": "正文及第5页图3，核查日志先持久化、提交记录与页写回顺序。",
+      "type": "article",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "WAL主线；区分steal/no-force。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cmu.15445.2025.recovery",
+      "title": "CMU 15-445 Lecture #22: Database Crash Recovery",
+      "authors": [
+        "Andy Pavlo"
+      ],
+      "institution": "Carnegie Mellon University",
+      "requested_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/22-recovery.pdf",
+      "resolved_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/22-recovery.pdf",
+      "observed_version": "Fall 2025, 6页",
+      "checked_at": "2026-11-30",
+      "evidence": "正文入口及第1页截图，ARIES三原则、LSN；第5页截图请求超时，完整阶段细节留待补证。",
+      "type": "article",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "ARIES进阶阅读，暂不宣称实现完整算法。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.sqlite.wal",
+      "title": "SQLite: Write-Ahead Logging",
+      "authors": null,
+      "institution": "SQLite Project",
+      "requested_url": "https://www.sqlite.org/wal.html",
+      "resolved_url": "https://www.sqlite.org/wal.html",
+      "observed_version": "具体页面修订版本未知",
+      "checked_at": "2026-11-30",
+      "evidence": "正文§2.1–2.3及§3，核查end mark、长读事务、checkpoint、FULL/NORMAL差异。",
+      "type": "documentation",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "实践参考：实际SQLite WAL checkpoint。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cmu.15445.2025.joins",
+      "title": "CMU 15-445 Lecture #12: Joins Algorithms",
+      "authors": [
+        "Andy Pavlo"
+      ],
+      "institution": "Carnegie Mellon University",
+      "requested_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/12-joins.pdf",
+      "resolved_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/12-joins.pdf",
+      "observed_version": "Fall 2025",
+      "checked_at": "2026-11-30",
+      "evidence": "正文入口，p3–4截图：排序归并、hash build/probe、重复键、分区溢写；不使用讲义无条件优劣结论。",
+      "type": "article",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "数据库内部机制主线阅读",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cmu.15445.2025.optimization1",
+      "title": "CMU 15-445 Lecture #15: Query Planning & Optimization",
+      "authors": [
+        "Andy Pavlo"
+      ],
+      "institution": "Carnegie Mellon University",
+      "requested_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/15-optimization1.pdf",
+      "resolved_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/15-optimization1.pdf",
+      "observed_version": "Fall 2025",
+      "checked_at": "2026-11-30",
+      "evidence": "正文入口，p2/p5截图：逻辑与物理计划、谓词下推、均匀假设、代价搜索。",
+      "type": "article",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "数据库内部机制主线阅读",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.postgresql.18.using-explain",
+      "title": "PostgreSQL 18: Using EXPLAIN",
+      "authors": null,
+      "institution": "PostgreSQL Global Development Group",
+      "requested_url": "https://www.postgresql.org/docs/18/using-explain.html",
+      "resolved_url": "https://www.postgresql.org/docs/18/using-explain.html",
+      "observed_version": "PostgreSQL 18 §14.1",
+      "checked_at": "2026-11-30",
+      "evidence": "正文§14.1.1–14.1.3，三种join计划示例、outer join filter、estimated/actual区别；未实际执行PG。",
+      "type": "documentation",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "对照实际计划示例，理解估算与实测区别",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cmu.15445.2025.queryexecution1",
+      "title": "CMU 15-445 Lecture #13: Query Processing I",
+      "authors": [
+        "Andy Pavlo"
+      ],
+      "institution": "Carnegie Mellon University",
+      "requested_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/13-queryexecution1.pdf",
+      "resolved_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/13-queryexecution1.pdf",
+      "observed_version": "Fall 2025",
+      "checked_at": "2026-11-30",
+      "evidence": "官方正文§2及第2–3页实际截图，三种执行模型及LIMIT；不把所有JOIN视为全输入阻塞，也不把批处理等同SIMD。",
+      "type": "article",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "主线：算子组合与执行粒度",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cmu.15445.2025.sorting",
+      "title": "CMU 15-445 Lecture #11: Sorting & Aggregation Algorithms",
+      "authors": [
+        "Andy Pavlo"
+      ],
+      "institution": "Carnegie Mellon University",
+      "requested_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/11-sorting.pdf",
+      "resolved_url": "https://15445.courses.cs.cmu.edu/fall2025/notes/11-sorting.pdf",
+      "observed_version": "Fall 2025",
+      "checked_at": "2026-11-30",
+      "evidence": "官方正文§2及第2页实际截图，多路归并B-1输入+1输出、全量读写成本；索引扫描并非无条件更快。",
+      "type": "article",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "主线：外部排序及页I/O模型",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.duckdb.1.4.execution-format",
+      "title": "DuckDB 1.4 LTS: Execution Format",
+      "authors": null,
+      "institution": "DuckDB Foundation",
+      "requested_url": "https://duckdb.org/docs/1.4/internals/vector.html",
+      "resolved_url": "https://duckdb.org/docs/1.4/internals/vector",
+      "observed_version": "1.4 LTS",
+      "checked_at": "2026-11-30",
+      "evidence": "官方正文Data Flow及Vector Format，默认2048 tuples，DataChunk由Vector组成；单篇作者未知，未运行DuckDB。",
+      "type": "documentation",
+      "difficulty": "本科中级",
+      "language": "英语",
+      "fee": "公开免费阅读",
+      "duration_minutes": null,
+      "recommendation": "辅助：对照实际引擎的向量与批次",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    }
+  ],
+  "route_patches": [
+    {
+      "route_id": "route.database.core",
+      "expected_node_refs": [
+        "cs.database.relational-model",
+        "cs.database.sql-query",
+        "cs.database.normalization",
+        "cs.database.subqueries",
+        "cs.database.window-functions",
+        "cs.database.storage-pages",
+        "cs.database.bplus-tree",
+        "cs.database.query-plans",
+        "cs.database.buffer-pool",
+        "cs.database.transactions",
+        "cs.database.isolation"
+      ],
+      "append_node_refs": [
+        "cs.database.locking",
+        "cs.database.mvcc",
+        "cs.database.wal-recovery"
+      ]
+    },
+    {
+      "route_id": "route.database.core",
+      "expected_node_refs": [
+        "cs.database.relational-model",
+        "cs.database.sql-query",
+        "cs.database.normalization",
+        "cs.database.subqueries",
+        "cs.database.window-functions",
+        "cs.database.storage-pages",
+        "cs.database.bplus-tree",
+        "cs.database.query-plans",
+        "cs.database.buffer-pool",
+        "cs.database.transactions",
+        "cs.database.isolation",
+        "cs.database.locking",
+        "cs.database.mvcc",
+        "cs.database.wal-recovery"
+      ],
+      "append_node_refs": [
+        "cs.database.join-algorithms",
+        "cs.database.query-optimization"
+      ]
+    },
+    {
+      "route_id": "route.database.core",
+      "expected_node_refs": [
+        "cs.database.relational-model",
+        "cs.database.sql-query",
+        "cs.database.normalization",
+        "cs.database.subqueries",
+        "cs.database.window-functions",
+        "cs.database.storage-pages",
+        "cs.database.bplus-tree",
+        "cs.database.query-plans",
+        "cs.database.buffer-pool",
+        "cs.database.transactions",
+        "cs.database.isolation",
+        "cs.database.locking",
+        "cs.database.mvcc",
+        "cs.database.wal-recovery",
+        "cs.database.join-algorithms",
+        "cs.database.query-optimization"
+      ],
+      "append_node_refs": [
+        "cs.database.execution-models",
+        "cs.database.external-sort"
+      ]
+    }
+  ],
+  "amendments": [
+    {
+      "resource_id": "res.cmu.15445.2025fall.notes01",
+      "field": "recommendation",
+      "expected": "先理解逻辑模型与物理存储独立，再完成原创课程表约束实验。",
+      "replacement": "先理解逻辑模型与物理存储独立，再完成原创课程表约束实验。 学习提示：集合并使用 UNION 去重；投影若采用集合语义，应使用 DISTINCT。"
+    },
+    {
+      "resource_id": "res.cmu.15445.2025fall.notes02",
+      "field": "recommendation",
+      "expected": "学习筛选、连接、聚合、分组；不要将讲义全部方言示例视为SQLite可执行。",
+      "replacement": "学习筛选、连接、聚合、分组；不要将讲义全部方言示例视为SQLite可执行。 学习提示：COUNT(列) 只计非 NULL 值。"
+    },
+    {
+      "resource_id": "res.cmu.15445.2025fall.notes02",
+      "field": "evidence",
+      "expected": "官方归档、PDF正文及印刷页3截图；集合/多重集、聚合与分组。COUNT(col)需以SQLite官方说明纠正为仅计非NULL；高级方言特性不进入初学实验。",
+      "replacement": "官方归档、PDF正文及印刷页2截图；集合/多重集、聚合与分组。COUNT(col)需以SQLite官方说明纠正为仅计非NULL；高级方言特性不进入初学实验。"
+    }
+  ],
+  "mapping_notes": [
+    "cs.database.wal-recovery / res.cmu.15445.2025.recovery: advanced → supplementary",
+    "cs.database.wal-recovery / res.sqlite.wal: practice → supplementary",
+    "res.cmu.15445.2025.twophaselocking: lecture_notes → article",
+    "res.cmu.15445.2025.multiversioning: lecture_notes → article",
+    "res.cmu.15445.2025.logging: lecture_notes → article",
+    "res.cmu.15445.2025.recovery: lecture_notes → article",
+    "res.sqlite.wal: [] authors → null",
+    "cs.database.query-optimization / res.postgresql.18.using-explain: practice → supplementary",
+    "res.cmu.15445.2025.joins: lecture_notes → article",
+    "res.cmu.15445.2025.optimization1: lecture_notes → article",
+    "res.postgresql.18.using-explain: [] authors → null",
+    "res.cmu.15445.2025.queryexecution1: lecture_notes → article",
+    "res.cmu.15445.2025.sorting: lecture_notes → article",
+    "res.duckdb.1.4.execution-format: [] authors → null",
+    "V-051-01: appended reviewed lock solution; reference model uses repaired manager only.",
+    "V-059-01: notes01/notes02 recommendation carries visible learning hint; notes02 printed page corrected to 2; no frozen UI edits."
+  ]
+}
