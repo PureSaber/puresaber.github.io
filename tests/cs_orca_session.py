@@ -51,7 +51,7 @@ def matches_speech(lines, phrase):
                for line in lines)
 
 
-def native_key(key):
+def native_key(key, modifiers=()):
     """Send a physical X11 keyboard event so Orca, not CDP, sees the shortcut."""
     x, t = C.CDLL(find_library("X11")), C.CDLL(find_library("Xtst"))
     x.XOpenDisplay.argtypes = [C.c_char_p]
@@ -68,9 +68,19 @@ def native_key(key):
     try:
         code = x.XKeysymToKeycode(display, x.XStringToKeysym(key.encode()))
         assert code, key
-        for pressed in (1, 0):
-            assert t.XTestFakeKeyEvent(display, code, pressed, 0)
-        x.XSync(display, 0)
+        held = []
+        try:
+            for modifier in modifiers:
+                mod = x.XKeysymToKeycode(display, x.XStringToKeysym(modifier.encode()))
+                assert mod, modifier
+                assert t.XTestFakeKeyEvent(display, mod, 1, 0)
+                held.append(mod)
+            for pressed in (1, 0):
+                assert t.XTestFakeKeyEvent(display, code, pressed, 0)
+        finally:
+            for mod in reversed(held):
+                t.XTestFakeKeyEvent(display, mod, 0, 0)
+            x.XSync(display, 0)
     finally:
         x.XCloseDisplay(display)
 
@@ -80,7 +90,7 @@ def main():
     parser.add_argument("--site", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--full", action="store_true", help="repeat initial broad name/interaction checks")
-    parser.add_argument("--case", choices=("save","import"), help="isolated fresh dynamic-feedback session")
+    parser.add_argument("--case", choices=("save","import","practice","review"), help="isolated fresh native-navigation or dynamic-feedback session")
     args = parser.parse_args()
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -134,7 +144,12 @@ def main():
                     rows.append(row)
                     try:
                         action()
-                        # Wait for the specific announcement instead of advancing after 2.2s.
+                        row["interaction"] = "executed"
+                    except Exception as exc:
+                        row["interaction"] = "failed"
+                        row["error"] = repr(exc)
+                    try:
+                        # Retain the complete speech window even when a focus assertion fails.
                         deadline = time.monotonic() + (14 if expected else 3)
                         while time.monotonic() < deadline:
                             page.wait_for_timeout(350)
@@ -143,10 +158,9 @@ def main():
                                 page.wait_for_timeout(1750)
                                 break
                         assert proc.poll() is None, "Orca process exited"
-                        row["interaction"] = "executed"
                     except Exception as exc:
                         row["interaction"] = "failed"
-                        row["error"] = repr(exc)
+                        row["speech_error"] = repr(exc)
                     lines, end = speech_lines(log, start)
                     row["end_byte"] = end
                     row["speech_lines"] = lines
@@ -163,20 +177,76 @@ def main():
                 if args.case:
                     assert page.goto(url).ok
                     expect(page.locator("#nodes article")).to_have_count(len(catalog["nodes"]))
+                    trace = []
+                    report["native_trace"] = trace
+                    def active():
+                        return page.evaluate("""() => {
+                          const e=document.activeElement;
+                          return {id:e.id||"",tag:e.tagName,href:e.getAttribute("href"),
+                                  label:e.getAttribute("aria-label"),value:e.value??null,
+                                  text:(e.textContent||"").trim().slice(0,100)};
+                        }""")
+                    def is_active(target):
+                        return target.evaluate("el=>el===document.activeElement")
+                    def press(key, pause=350):
+                        offset = log.stat().st_size if log.exists() else 0
+                        before = active()
+                        native_key(key)
+                        page.wait_for_timeout(pause)
+                        lines, last = speech_lines(log, offset)
+                        trace.append({"key":key,"before":before,"after":active(),
+                                      "start_byte":offset,"end_byte":last,"speech_lines":lines})
+                    def tab_to(target, limit):
+                        for _ in range(limit):
+                            if is_active(target):
+                                return
+                            press("Tab")
+                        assert is_active(target), f"native Tab target not reached: {active()}"
+                    def section(name):
+                        anchor = page.locator(f'nav a[href="#{name}"]')
+                        tab_to(anchor, 20)
+                        press("Return", 1200)
+                        assert page.evaluate("location.hash") == "#" + name
+                    def choose(status, value):
+                        assert is_active(status), "select not reached by native keyboard"
+                        # Native select keyboard behavior varies by focus mode.
+                        press("End" if value == "completed" else "Home")
+                        if status.input_value() != value:
+                            press("space")
+                            press("End" if value == "completed" else "Home")
+                            press("Return")
+                        expect(status).to_have_value(value)
                     status = page.locator(f'[id="status-{node["id"]}"]')
                     save = page.locator(f'[id="save-{node["id"]}"]')
                     upload = page.locator("#import")
                     if args.case == "save":
-                        status.select_option("completed")
-                        save.focus()
-                        settle()
+                        def locate_save():
+                            section("knowledge")
+                            tab_to(status, 50)
+                            choose(status, "completed")
+                            tab_to(save, 5)
+                        capture("native-save-navigation", locate_save, ("保存状态",))
                         def save_isolated():
-                            native_key("Return")
+                            assert is_active(save), f"save button not reached: {active()}"
+                            press("Return", 850)
                             expect(page.locator("#notice")).to_have_text("进度已保存。")
-                            expect(save).to_be_focused()
                             expect(page.locator("#summary h3")).to_contain_text("1 / ")
+                            expect(save).to_be_focused(timeout=2500)
                         capture("save-isolated", save_isolated, ("进度已保存",))
-                    else:
+                        def repeat_save():
+                            assert is_active(save), "cannot repeat: save focus lost"
+                            # Reverse Tab via actual X11 key chord; never force DOM focus.
+                            native_key("Tab", modifiers=("Shift_L",))
+                            page.wait_for_timeout(500)
+                            trace.append({"key":"Shift+Tab","after":active()})
+                            choose(status, "")
+                            tab_to(save, 5)
+                            press("Return", 850)
+                            expect(page.locator("#summary h3")).to_contain_text("0 / ")
+                            expect(save).to_be_focused(timeout=2500)
+                        capture("save-repeat", repeat_save, ("进度已保存",))
+                    elif args.case == "import":
+                        # File selection is synthesized as before; no claim of native chooser coverage.
                         upload.focus()
                         settle()
                         def import_isolated():
@@ -188,6 +258,37 @@ def main():
                             expect(upload).to_be_focused()
                             expect(status).to_have_value("completed")
                         capture("import-isolated", import_isolated, ("进度已导入",))
+                    else:
+                        if args.case == "practice":
+                            card = page.locator(f'[id="done-{practice["id"]}"]').locator("..")
+                            phrases = ("输出 NAND", "运行 lab")
+                        else:
+                            review = next(q for n in catalog["nodes"] for q in n["review"]
+                                          if re.search(r"[\u4e00-\u9fff]{6,}", q["answer"]))
+                            card = page.locator("#cards article").filter(
+                                has=page.get_by_text(review["prompt"], exact=True)).first
+                            phrases = (re.search(r"[\u4e00-\u9fff]{6,}", review["answer"]).group()[:10],)
+                        summary = card.locator("summary")
+                        def locate_answer():
+                            section(args.case)
+                            tab_to(summary, 100)
+                        capture("native-answer-navigation", locate_answer,
+                                (summary.inner_text(),))
+                        def reveal_answer():
+                            assert is_active(summary), f"answer disclosure not reached: {active()}"
+                            press("Return", 1000)
+                            expect(card.locator(".answer")).to_be_visible()
+                        capture("native-answer-expand", reveal_answer)
+                        def read_answer():
+                            assert card.locator(".answer").is_visible(), "answer not expanded"
+                            offset = log.stat().st_size if log.exists() else 0
+                            for _ in range(12):
+                                press("Down", 950)
+                                lines, _ = speech_lines(log, offset)
+                                if all(matches_speech(lines, phrase) for phrase in phrases):
+                                    return
+                        capture("native-answer-read", read_answer, phrases)
+                    persist()
                 elif not args.full:
                     capture("load-and-skip-link", open_page, ("跳到正文",))
                     def enter_main():
