@@ -14,6 +14,12 @@ PRACTICES = (
     "practice.database.normalization.decompose",
     "practice.database.subqueries.anti-join",
     "practice.database.window-functions.peers",
+    "practice.database.storage-pages.inspect",
+    "practice.database.bplus-tree.leaf-split",
+    "practice.database.query-plans.covering",
+    "practice.database.buffer-pool.lru",
+    "practice.database.transactions.atomic",
+    "practice.database.isolation.wal-snapshot",
 )
 HINTS = {
     "res.cmu.15445.2025fall.notes01": "集合并使用 UNION 去重；投影若采用集合语义，应使用 DISTINCT。",
@@ -147,7 +153,7 @@ def browser_test(site, output):
             assert exported["practice"][PRACTICES[0]]["completed"] is True
             assert exported["review"][review["id"]]["attempts"] == 1
             assert not errors, errors
-            print(f"{label}: counts, route, hints, facets, five lab downloads, progress, review and export PASS")
+            print(f"{label}: counts, route, hints, facets, eleven lab downloads, progress, review and export PASS")
             ctx.close()
         browser.close()
 
