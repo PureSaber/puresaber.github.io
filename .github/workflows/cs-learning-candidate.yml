@@ -184,6 +184,37 @@ jobs:
             "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_native_zoom.py \
             --site "$GITHUB_WORKSPACE/cs-reviewed-site" \
             --output "$RUNNER_TEMP/cs-evidence/native-zoom" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/native-zoom.log"
+      - name: Collect real Orca screen-reader speech evidence (not acceptance)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          set -o pipefail
+          out="$RUNNER_TEMP/cs-evidence/orca"
+          mkdir -p "$out"
+          printf '%s\n' 'BLOCKED until actual session evidence is available; no automatic PASS' > "$out/initial-status.txt"
+          {
+            test -f cs-reviewed-site/learn/computer-science/studio/catalog.json
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends orca speech-dispatcher speech-dispatcher-espeak-ng pulseaudio openbox dbus-x11 at-spi2-core
+            orca --version
+            dpkg-query -W orca speech-dispatcher speech-dispatcher-espeak-ng
+            git -C candidate rev-parse HEAD
+            git -C candidate hash-object learn/computer-science/studio/catalog.json
+            git -C candidate hash-object "$GITHUB_WORKSPACE/cs-reviewed-site/learn/computer-science/studio/catalog.json"
+            xvfb-run -a -s "-screen 0 1600x1200x24" dbus-run-session -- bash -e -c '
+              export NO_AT_BRIDGE=0
+              gsettings set org.gnome.desktop.interface toolkit-accessibility true
+              pulseaudio --start --exit-idle-time=-1
+              pactl load-module module-null-sink sink_name=cs_orca
+              pactl set-default-sink cs_orca
+              speech-dispatcher --spawn
+              openbox > "$1/openbox.log" 2>&1 &
+              wm=$!
+              trap "kill $wm 2>/dev/null || true; pulseaudio --kill || true" EXIT
+              "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_orca_session.py --site "$GITHUB_WORKSPACE/cs-reviewed-site" --output "$1"
+            ' bash "$out"
+          } 2>&1 | tee "$out/environment.log"
       - name: Save test evidence (no site or deployment)
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
