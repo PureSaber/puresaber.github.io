@@ -1,0 +1,281 @@
+{
+  "comment": 7309190491,
+  "review_comment": 7311544978,
+  "payload": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-013 v0.10 / R-008 v0.59",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+    },
+    "depends_on": {
+      "comments": [
+        7307862144,
+        7308520573,
+        7309153492
+      ],
+      "condition": "Builder正式映射；不进入冻结首批"
+    },
+    "node_appends": [
+      {
+        "id": "cs.compiler.induction-variables",
+        "title": "线性归纳变量分析",
+        "objectives": [
+          "从单回边SSA的phi与固定步长更新识别基本归纳变量",
+          "将纯标量表达式归纳为a*i+b",
+          "区分归纳关系与实际迭代次数",
+          "识别非仿射及未知更新"
+        ],
+        "concepts": [
+          "basic induction variable",
+          "derived induction variable",
+          "affine recurrence",
+          "stride",
+          "phi",
+          "modular arithmetic"
+        ],
+        "required": [
+          "cs.compiler.natural-loops",
+          "cs.compiler.ssa"
+        ],
+        "suggested": [
+          "cs.compiler.licm"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.cornell.cs4120.2022sp.indvars",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.cornell.cs6120.2025fa.loop-optimization",
+            "role": "supplementary"
+          },
+          {
+            "resource_id": "res.llvm.18-1-8.passes",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.induction-variables.model",
+            "title": "识别线性归纳变量",
+            "prompt": "给定已规范化的单回边循环摘要（header phi、入口值及唯一回边更新），递归识别a*i+b；比较i*i、固定/动态步长、零/负步长。",
+            "completion_criteria": [
+              "正确识别i=i+c与仿射表达式",
+              "拒绝非仿射、未知变量、非固定步长及多回边",
+              "区分模2^32的仿射等式与有序比较",
+              "明确本实验输入为规范化摘要，不是通用SSA识别器"
+            ],
+            "solution": "基本递推i(k+1)=i(k)+c；表达式树叶子i映射(1,0)，常数映射(0,b)，加减逐系数组合，乘法只在至少一边系数为0时接受。按i32环绕算术计算系数。未知形态返回null，不声称不是所有可能的归纳变量。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/indvars/",
+              "https://www.cs.cornell.edu/courses/cs6120/2025fa/lesson/8/",
+              "https://releases.llvm.org/18.1.8/docs/Passes.html"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.induction-variables.concept",
+            "prompt": "i从7开始每轮减2，j=3*i+4。第0轮j是多少，每轮j如何变化？i*i是否可直接用固定步长表示？",
+            "answer": "j0=25，每轮减6；i*i的差分一般随i变化，不属于这里的固定步长仿射模型。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/indvars/",
+              "https://www.cs.cornell.edu/courses/cs6120/2025fa/lesson/8/"
+            ]
+          }
+        ],
+        "next_refs": [
+          "cs.compiler.strength-reduction"
+        ],
+        "next_notes": []
+      },
+      {
+        "id": "cs.compiler.strength-reduction",
+        "title": "循环强度削减",
+        "objectives": [
+          "用递推加法替代循环内重复乘法",
+          "正确处理非零初值及更新时机",
+          "比较语义、运算量与真实收益",
+          "避免未经证明的循环条件替换"
+        ],
+        "concepts": [
+          "strength reduction",
+          "loop-carried recurrence",
+          "preheader",
+          "latch update",
+          "integer overflow",
+          "cost model"
+        ],
+        "required": [
+          "cs.compiler.induction-variables"
+        ],
+        "suggested": [
+          "cs.compiler.licm",
+          "cs.compiler.dead-code-elimination"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.cornell.cs4120.2022sp.indvars",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.cornell.cs6120.2025fa.loop-optimization",
+            "role": "supplementary"
+          },
+          {
+            "resource_id": "res.llvm.18-1-8.passes",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.strength-reduction.model",
+            "title": "实现受限循环强度削减",
+            "prompt": "把每轮在i更新前求值的a*i+b替换成初始a*i0+b、回边增量a*c。保持原计数及i更新，比较完整输出序列与退出i；覆盖0次、负步长、溢出。",
+            "completion_criteria": [
+              "零次循环没有输出；初值不假定i0=0",
+              "每次先观察j，再执行回边递推",
+              "与BigInt模2^32闭式结果一致",
+              "不改循环退出比较；拒绝不支持表达式",
+              "区分循环内乘法次数和包括初始化的总体成本"
+            ],
+            "solution": "对匹配的单回边摘要生成新递推值，初始j=a*i0+b，步长delta=a*c；每轮读取j后再更新j。环绕加乘满足分配律，因此结果与原表达式在模2^32下相同。保留原i更新和次数，不替换有序比较，不优化内存、除法或浮点。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/indvars/",
+              "https://www.cs.cornell.edu/courses/cs6120/2025fa/lesson/8/",
+              "https://releases.llvm.org/18.1.8/docs/Passes.html"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.strength-reduction.concept",
+            "prompt": "若a为负数，或i32乘法可能环绕，是否可以直接把i<n替换为a*i+b<a*n+b？",
+            "answer": "不能。负比例通常反转不等号，环绕可能破坏单调性；需要单独证明顺序及范围，并保留终止行为。递推等式成立不代表比较等价。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/indvars/",
+              "https://www.cs.cornell.edu/courses/cs6120/2025fa/lesson/8/"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "后续指令选择、成本模型、寄存器分配。"
+        ]
+      }
+    ],
+    "resource_appends": [
+      {
+        "id": "res.cornell.cs4120.2022sp.indvars",
+        "title": "Cornell CS 4120 — Induction Variables and Loop Optimizations",
+        "authors": null,
+        "institution": "Cornell University",
+        "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/indvars/",
+        "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/indvars/",
+        "observed_version": "2022 Spring",
+        "checked_at": "2026-12-01",
+        "evidence": "官方正文第0–27及66–125行：基本/派生变量、仿射表示、强度削减。第85行的比较替换需补充正比例和无破坏顺序的溢出条件；本实验不改比较。",
+        "type": "article",
+        "difficulty": "本科高年级",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "主线：读归纳变量和强度削减，配合原创实验；比较替换需额外证明。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      },
+      {
+        "id": "res.cornell.cs6120.2025fa.loop-optimization",
+        "title": "Cornell CS 6120 — Lesson 8: Loop Optimization",
+        "authors": null,
+        "institution": "Cornell University",
+        "requested_url": "https://www.cs.cornell.edu/courses/cs6120/2025fa/lesson/8/",
+        "resolved_url": "https://www.cs.cornell.edu/courses/cs6120/2025fa/lesson/8/",
+        "observed_version": "2025 Fall",
+        "checked_at": "2026-12-01",
+        "evidence": "官方课程正文及归纳变量小节，说明SSA phi、固定步长及更新时机；其初始化d的示意假定i0=0，一般为a*i0+b。视频未检查。",
+        "type": "article",
+        "difficulty": "进阶",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "辅助：从SSA视角理解递推；使用一般非零初值，不直接套用零初值示例。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      }
+    ],
+    "route_appends": [],
+    "research_support": {
+      "route_patch_proposal": {
+        "route_id": "route.compiler.core",
+        "expected_previous_node_refs": [
+          "cs.compiler.pipeline",
+          "cs.compiler.lexical-analysis",
+          "cs.compiler.recursive-descent",
+          "cs.compiler.finite-automata",
+          "cs.compiler.predictive-parsing",
+          "cs.compiler.symbol-tables",
+          "cs.compiler.static-type-checking",
+          "cs.compiler.lr-parsing",
+          "cs.compiler.intermediate-representation",
+          "cs.compiler.control-flow-graphs",
+          "cs.compiler.dominance",
+          "cs.compiler.ssa",
+          "cs.compiler.live-variable-analysis",
+          "cs.compiler.ssa-construction",
+          "cs.compiler.constant-propagation",
+          "cs.compiler.dead-code-elimination",
+          "cs.compiler.sccp",
+          "cs.compiler.unreachable-control-flow",
+          "cs.compiler.natural-loops",
+          "cs.compiler.licm"
+        ],
+        "append_node_refs": [
+          "cs.compiler.induction-variables",
+          "cs.compiler.strength-reduction"
+        ]
+      },
+      "node_next_patch_proposal": [
+        {
+          "node_id": "cs.compiler.natural-loops",
+          "append_next_refs": [
+            "cs.compiler.induction-variables"
+          ]
+        },
+        {
+          "node_id": "cs.compiler.licm",
+          "append_next_refs": [
+            "cs.compiler.induction-variables"
+          ]
+        }
+      ],
+      "notes": "教学输入为已规范化、单回边、固定次数、无异常的纯标量i32循环摘要，不执行通用SSA/CFG匹配；步长/系数为i32常量，表达式允许+,-,*，输出序列及退出i为可观察语义。不优化循环条件、不证明真实性能、不含LLVM poison/nsw/nuw、浮点及内存。资源U；作者、时长未知；复用LLVM Passes。未运行正式Schema CLI。"
+    },
+    "lab": {
+      "language": "JavaScript",
+      "counts": {
+        "programs": 3125,
+        "traceChecks": 26875,
+        "exitChecks": 3125,
+        "affineChecks": 625,
+        "structureChecks": 3750,
+        "rejected": 6
+      },
+      "scope": "V8实际运行原创函数及测试；625种参数组合×5次数，独立BigInt闭式oracle；非仿射和非法摘要6例拒绝。ops仅计循环内，不计初始化乘法。"
+    }
+  }
+}
