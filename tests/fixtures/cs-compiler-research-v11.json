@@ -1,0 +1,300 @@
+{
+  "comment": 7310687366,
+  "review_comment": 7313078734,
+  "payload": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-013 v0.11 / R-008 v0.60",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+    },
+    "depends_on": {
+      "comments": [
+        7309190491,
+        7310140505,
+        7310635540
+      ],
+      "condition": "Builder正式映射；不进入冻结首批"
+    },
+    "node_appends": [
+      {
+        "id": "cs.compiler.instruction-selection",
+        "title": "指令选择与目标成本模型",
+        "objectives": [
+          "区分IR与目标指令及虚拟寄存器",
+          "使用树模式覆盖生成合法目标指令",
+          "在可加固定成本模型下比较最大覆盖和动态规划",
+          "区分估算成本与实测机器性能"
+        ],
+        "concepts": [
+          "instruction selection",
+          "tree tiling",
+          "maximal munch",
+          "dynamic programming",
+          "target cost model",
+          "virtual register"
+        ],
+        "required": [
+          "cs.compiler.intermediate-representation"
+        ],
+        "suggested": [
+          "cs.compiler.strength-reduction"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.cornell.cs4120.2022sp.tiles",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.llvm.18-1-8.code-generator",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.instruction-selection.model",
+            "title": "实现树覆盖指令选择",
+            "prompt": "为纯i32表达式树生成三地址伪指令，支持普通add/sub/mul与融合madd；比较两套固定成本模型，最大覆盖和DP，使用穷举覆盖成本及BigInt求值核对。",
+            "completion_criteria": [
+              "生成的指令读取已定义虚拟寄存器",
+              "DP成本等于穷举最小值",
+              "两种选择器与原表达式语义一致",
+              "明确madd是教学伪ISA，不代表所有实际CPU存在相同指令或成本"
+            ],
+            "solution": "递归列举根节点可匹配模式，分别求未覆盖子树的最优成本，再加本模式成本并取最小。后序发射指令。若madd成本5而mul+add成本3，最大覆盖可能反而较贵。仅处理纯i32树及可加固定成本，不处理共享DAG、寻址、异常及调度。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/",
+              "https://releases.llvm.org/18.1.8/docs/CodeGenerator.html"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.instruction-selection.concept",
+            "prompt": "融合madd成本5，普通mul成本2、add成本1，其他部分一致。最大覆盖一定最优吗？",
+            "answer": "不一定；普通两指令成本3，比融合的5低。最大覆盖优化的是覆盖大小而不是所有情况下的目标成本；实际性能还受目标硬件、调度与分配影响。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/"
+            ]
+          }
+        ],
+        "next_refs": [
+          "cs.compiler.register-allocation"
+        ],
+        "next_notes": []
+      },
+      {
+        "id": "cs.compiler.register-allocation",
+        "title": "线性扫描寄存器分配与溢出",
+        "objectives": [
+          "从直线SSA定义及最后使用位置构造活跃区间",
+          "用有限同类寄存器进行线性扫描",
+          "选择整区间spill并生成显式load/store",
+          "区分可分配寄存器数与实际保留scratch总数"
+        ],
+        "concepts": [
+          "live interval",
+          "register pressure",
+          "linear scan",
+          "spilling",
+          "stack slot",
+          "scratch register",
+          "interference"
+        ],
+        "required": [
+          "cs.compiler.live-variable-analysis",
+          "cs.compiler.instruction-selection"
+        ],
+        "suggested": [
+          "cs.compiler.ssa"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.cornell.cs4120.2022sp.regalloc",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.llvm.18-1-8.code-generator",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.register-allocation.model",
+            "title": "有限寄存器与栈槽重写",
+            "prompt": "给定直线、单定义的虚拟指令序列，扫描活跃区间；寄存器不足时按最远结束点选择spill，整生命周期改为独立栈槽，保留三个scratch以重写二元指令。使用1–4个可分配寄存器并对照原始虚拟执行。",
+            "completion_criteria": [
+              "重叠区间不得共享同一分配寄存器",
+              "spill定义写入槽、使用从槽加载",
+              "遵循先读后写，可复用刚结束的源寄存器",
+              "计算总寄存器为k+3；不声称仅使用k个物理寄存器",
+              "原程序与分配后返回值相同"
+            ],
+            "solution": "为第i条指令定义位置2i+1、读取位置2i，返回另设最后读取点。按起点扫描，释放已结束区间；无空闲时若活动区间结束更晚则整段spill该活动区间，否则spill当前。全部分配完成后才重写，从而此前已分配的spill值也正确存槽。用三个额外scratch分别处理两输入和输出；不处理phi、分支、ABI、寄存器别名或融合三输入指令。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/regalloc/",
+              "https://releases.llvm.org/18.1.8/docs/CodeGenerator.html"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.register-allocation.concept",
+            "prompt": "若声明k=2并额外保留三个scratch用于spill，是否证明程序只需两个物理寄存器？为什么？",
+            "answer": "不是；模型实际最多使用5个物理寄存器，两个用于长期分配，三个用于重写。真实目标还需要考虑寄存器类、调用约定及机器指令约束。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/regalloc/",
+              "https://releases.llvm.org/18.1.8/docs/CodeGenerator.html"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "后续图着色、SSA消解、调用约定及栈帧。"
+        ]
+      }
+    ],
+    "resource_appends": [
+      {
+        "id": "res.cornell.cs4120.2022sp.tiles",
+        "title": "Cornell CS 4120 — Instruction Selection",
+        "authors": null,
+        "institution": "Cornell University",
+        "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/",
+        "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/",
+        "observed_version": "2022 Spring",
+        "checked_at": "2026-12-01",
+        "evidence": "正文开头、Greedy tiling与Optimal tiling段（114–129行）；树模式、最大覆盖与可加成本下动态规划。x86寄存器枚举/位宽文字存在笔误，不作为ISA规格。",
+        "type": "article",
+        "difficulty": "本科高年级",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "主线：对照两种成本模型完成树覆盖；不把最大覆盖等同最小成本。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      },
+      {
+        "id": "res.cornell.cs4120.2022sp.regalloc",
+        "title": "Cornell CS 4120 — Register Allocation",
+        "authors": null,
+        "institution": "Cornell University",
+        "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/regalloc/",
+        "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/regalloc/",
+        "observed_version": "2022 Spring",
+        "checked_at": "2026-12-01",
+        "evidence": "正文14–62行活跃区间和扫描；73–96行图着色及栈溢出。使用明确读写位置及额外保留scratch的教学模型，避免复用讲义中不一致的寄存器示例。",
+        "type": "article",
+        "difficulty": "本科高年级",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "主线：学习活跃区间、寄存器压力和spill；图着色作为后续学习。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      },
+      {
+        "id": "res.llvm.18-1-8.code-generator",
+        "title": "LLVM 18.1.8 — The LLVM Target-Independent Code Generator",
+        "authors": null,
+        "institution": "LLVM Project",
+        "requested_url": "https://releases.llvm.org/18.1.8/docs/CodeGenerator.html",
+        "resolved_url": "https://releases.llvm.org/18.1.8/docs/CodeGenerator.html",
+        "observed_version": "18.1.8",
+        "checked_at": "2026-12-01",
+        "evidence": "正文193–195行指令选择及调度；607–614行寄存器类；647–676行SSA消解和分配器。文档自标work in progress，分配器列表与历史命令示例不一致；不把旧linearscan示例当作此版本可用命令。",
+        "type": "article",
+        "difficulty": "进阶",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "辅助：比较实际目标约束、SelectionDAG、SSA消解与寄存器类；本实验不是LLVM后端。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      }
+    ],
+    "route_appends": [],
+    "research_support": {
+      "route_patch_proposal": {
+        "route_id": "route.compiler.core",
+        "expected_previous_node_refs": [
+          "cs.compiler.pipeline",
+          "cs.compiler.lexical-analysis",
+          "cs.compiler.recursive-descent",
+          "cs.compiler.finite-automata",
+          "cs.compiler.predictive-parsing",
+          "cs.compiler.symbol-tables",
+          "cs.compiler.static-type-checking",
+          "cs.compiler.lr-parsing",
+          "cs.compiler.intermediate-representation",
+          "cs.compiler.control-flow-graphs",
+          "cs.compiler.dominance",
+          "cs.compiler.ssa",
+          "cs.compiler.live-variable-analysis",
+          "cs.compiler.ssa-construction",
+          "cs.compiler.constant-propagation",
+          "cs.compiler.dead-code-elimination",
+          "cs.compiler.sccp",
+          "cs.compiler.unreachable-control-flow",
+          "cs.compiler.natural-loops",
+          "cs.compiler.licm",
+          "cs.compiler.induction-variables",
+          "cs.compiler.strength-reduction"
+        ],
+        "append_node_refs": [
+          "cs.compiler.instruction-selection",
+          "cs.compiler.register-allocation"
+        ]
+      },
+      "node_next_patch_proposal": [
+        {
+          "node_id": "cs.compiler.intermediate-representation",
+          "append_next_refs": [
+            "cs.compiler.instruction-selection"
+          ]
+        },
+        {
+          "node_id": "cs.compiler.live-variable-analysis",
+          "append_next_refs": [
+            "cs.compiler.register-allocation"
+          ]
+        }
+      ],
+      "notes": "树覆盖与线性扫描是两个可独立运行的教学模型。分配器只接收arg/imm/add/sub/mul，不支持madd；流水线示例故意采用普通指令。固定成本不是实测延迟；纯i32环绕，无内存/异常/调用/分支。线性扫描为整区间spill，预留3个额外scratch，不是严格k物理寄存器模型。资源均U，作者/时长未知。未运行正式Schema CLI。"
+    },
+    "lab": {
+      "language": "JavaScript",
+      "counts": {
+        "trees": 600,
+        "costChecks": 2400,
+        "treeSemanticChecks": 19200,
+        "programs": 500,
+        "allocationCases": 2000,
+        "allocationSemanticChecks": 16000,
+        "interferenceChecks": 113976,
+        "registerBoundsChecks": 77759,
+        "spillCases": 1577,
+        "pipelineChecks": 1
+      },
+      "scope": "V8实际执行；固定种子，穷举覆盖及独立BigInt语义对照，区间独立计算与机器寄存器边界检查；无真实LLVM或机器性能测试。"
+    }
+  }
+}

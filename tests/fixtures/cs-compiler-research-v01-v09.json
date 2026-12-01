@@ -1,0 +1,2549 @@
+{
+  "base_catalog_blob": "fd1277a535cd7a21308759e47e60dba6fb726ea2",
+  "deliveries": [
+    {
+      "comment": 7299231003,
+      "review_comment": 7300082485,
+      "payload": {
+        "schema_version": "0.2.0",
+        "status": "candidate",
+        "task": "R-013 v0.1 / R-008 v0.50",
+        "baseline": {
+          "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+          "head": "c2958e9a0331afb443ac55de7f00c2815bbfebae",
+          "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+          "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+        },
+        "depends_on": {
+          "comments": [
+            7298119802,
+            7298951810,
+            7299181322
+          ],
+          "condition": "首批不动，后续独立候选；沿用0.2.0研究增量形状，非正式catalog。"
+        },
+        "node_appends": [
+          {
+            "id": "cs.compiler.pipeline",
+            "title": "编译器、解释器与工具链",
+            "objectives": [
+              "区分源程序、token、AST、IR、汇编、目标文件与可执行文件",
+              "定位前端语义错误、链接错误",
+              "理解编译和解释可组合，JIT是运行时编译"
+            ],
+            "concepts": [
+              "frontend",
+              "semantic analysis",
+              "IR",
+              "backend",
+              "assembler",
+              "linker",
+              "interpreter",
+              "JIT"
+            ],
+            "required": [
+              "cs.programming.functions"
+            ],
+            "suggested": [
+              "cs.arch.isa",
+              "cs.os.process"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.llvm.clang.17.0.1.command-guide",
+                "role": "primary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.pipeline.clang",
+                "title": "观察真实Clang编译阶段",
+                "prompt": "创建main.c和twice.c两个翻译单元，依次运行-E、-fsyntax-only、-S -emit-llvm、-S、-c及链接，分别检查产物；再故意省略twice.o，观察失败阶段。",
+                "completion_criteria": [
+                  "预处理产物中宏N替换为3",
+                  "IR与汇编含twice调用；目标文件与可执行文件区分",
+                  "仅链接main.o失败，加入twice.o后程序退出0；未声明变量在语义检查时失败"
+                ],
+                "solution": "声明twice不要求当前翻译单元包含定义，因此语义检查可通过；链接时需要解析符号。Clang驱动可集成汇编器，未必实际生成中间汇编文件。-S -emit-llvm产出文本IR而非目标汇编。编译与解释不是语言的互斥属性。",
+                "sources": [
+                  "https://releases.llvm.org/17.0.1/tools/clang/docs/CommandGuide/clang.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.pipeline.link",
+                "prompt": "为何main.c通过语义检查但仅链接main.o时可能失败？",
+                "answer": "当前翻译单元有函数声明，语义检查可通过；链接仍需解析函数定义所对应的外部符号。",
+                "sources": [
+                  "https://releases.llvm.org/17.0.1/tools/clang/docs/CommandGuide/clang.html"
+                ]
+              }
+            ],
+            "next_refs": [
+              "cs.compiler.lexical-analysis"
+            ],
+            "next_notes": [
+              "后续前端、中间表示、运行时与代码生成；具体ISA是建议而非编译概览硬性先修。"
+            ]
+          },
+          {
+            "id": "cs.compiler.lexical-analysis",
+            "title": "词法分析：字符到Token",
+            "objectives": [
+              "区分词素、token类别与源位置",
+              "实现确定性的最长匹配扫描",
+              "识别关键字和标识符边界，报告非法字符"
+            ],
+            "concepts": [
+              "lexer",
+              "lexeme",
+              "token",
+              "maximal munch",
+              "keyword",
+              "EOF",
+              "source span"
+            ],
+            "required": [
+              "cs.programming.control",
+              "cs.programming.collections"
+            ],
+            "suggested": [
+              "cs.compiler.pipeline"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.llvm.18.1.8.kaleidoscope.lexer",
+                "role": "primary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.lexical-analysis.scan",
+                "title": "实现最小表达式扫描器",
+                "prompt": "按ASCII语法扫描整数、标识符、关键字let、单字符+-*()=;，忽略ASCII空格/制表/换行/回车；每个token保留[start,end) UTF-16索引及原词素。非法字符报告位置，追加唯一EOF。",
+                "completion_criteria": [
+                  "let与let1、letter区分；整数不转Number避免精度损失",
+                  "源位置可切回原词素，EOF位置为字符串长度",
+                  "空白、空串、非法字符、非ASCII以及长整数均按约定处理；12abc词法上分为INT和ID，完整表达式语法会拒绝"
+                ],
+                "solution": "按类别扫描连续字符，完整标识符匹配后判关键字。这里仅ASCII子集；数字只识别整数，负号独立，未支持注释或浮点。官方教程使用浮点并明示多点错误，不能照搬其错误处理。扫描线性时间O(n)，不含额外输出复制的实现常数。",
+                "sources": [
+                  "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/LangImpl01.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.lexical-analysis.keyword",
+                "prompt": "let1为什么不应拆成关键字let和整数1？",
+                "answer": "标识符规则允许后续数字，完整最长词素是let1；仅完整词素等于let时才判关键字。",
+                "sources": [
+                  "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/LangImpl01.html"
+                ]
+              }
+            ],
+            "next_refs": [
+              "cs.compiler.recursive-descent"
+            ],
+            "next_notes": [
+              "正则表达式与DFA可作为下一阶段理论解释，不作为入门手写扫描硬性先修。"
+            ]
+          },
+          {
+            "id": "cs.compiler.recursive-descent",
+            "title": "递归下降语法分析与AST",
+            "objectives": [
+              "从分层文法实现递归下降",
+              "区分优先级与左结合，构建AST",
+              "完整消耗输入并定位语法错误"
+            ],
+            "concepts": [
+              "context-free grammar",
+              "recursive descent",
+              "lookahead",
+              "AST",
+              "precedence",
+              "associativity",
+              "left recursion"
+            ],
+            "required": [
+              "cs.compiler.lexical-analysis",
+              "cs.programming.recursion"
+            ],
+            "suggested": [
+              "cs.compiler.pipeline",
+              "cs.algorithms.bst"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.llvm.18.1.8.kaleidoscope.parser",
+                "role": "primary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.recursive-descent.ast",
+                "title": "为表达式构造AST",
+                "prompt": "文法 expr=term ((+|-) term)*；term=atom (* atom)*；atom=INT|ID|(expr)。构造数组AST，比较1+2*3与(1+2)*3、1-2-3与1-(2-3)，输入必须到EOF。",
+                "completion_criteria": [
+                  "AST保留正确运算层次与结合性，括号不必成为节点",
+                  "空输入、缺括号、缺操作数、尾随token及未支持一元负号按位置拒绝",
+                  "对有效表达式用独立调度场算法比对AST；不执行用户输入"
+                ],
+                "solution": "每层函数对应一条非终结符；乘法在term先结合，加减用循环累积左树，括号递归回expr。直接左递归不能照搬到朴素递归下降；本实验用重复结构改写。AST构造O(n)时间、O(n)输出空间，额外调用栈取决于括号嵌套深度；极深输入未测试。",
+                "sources": [
+                  "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/LangImpl02.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.recursive-descent.assoc",
+                "prompt": "1-2-3的根节点及左子树是什么？",
+                "answer": "根为减号，左子树为1-2，右子树为3，因为二元减法左结合。",
+                "sources": [
+                  "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/LangImpl02.html"
+                ]
+              }
+            ],
+            "next_refs": [],
+            "next_notes": [
+              "后续FIRST/FOLLOW与LL、LR、名称解析/类型检查、IR、优化、代码生成；不要求先完成全部算法与数据库。"
+            ]
+          }
+        ],
+        "resource_appends": [
+          {
+            "id": "res.llvm.clang.17.0.1.command-guide",
+            "title": "Clang 17.0.1 — Command Guide",
+            "authors": [],
+            "institution": "LLVM Project",
+            "requested_url": "https://releases.llvm.org/17.0.1/tools/clang/docs/CommandGuide/clang.html",
+            "resolved_url": "https://releases.llvm.org/17.0.1/tools/clang/docs/CommandGuide/clang.html",
+            "observed_version": "17.0.1",
+            "checked_at": "2026-11-30",
+            "evidence": "官方正文DESCRIPTION及Stage Selection Options，核查驱动、预处理、语义分析、IR/汇编、目标文件、链接；本地17.0.0相近但非完全同版，单篇作者未知。",
+            "type": "documentation",
+            "difficulty": "本科中级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：结合真实工具链命令理解阶段",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.llvm.18.1.8.kaleidoscope.lexer",
+            "title": "LLVM 18.1.8 Kaleidoscope Chapter 1 — Lexer",
+            "authors": [],
+            "institution": "LLVM Project",
+            "requested_url": "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/LangImpl01.html",
+            "resolved_url": "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/LangImpl01.html",
+            "observed_version": "18.1.8",
+            "checked_at": "2026-11-30",
+            "evidence": "官方正文§1.2：token类别、标识符、关键字、数字、空白、注释与EOF；明确指出示例多小数点处理缺陷，单篇作者未知。",
+            "type": "documentation",
+            "difficulty": "本科中级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：手写扫描器思想；C++代码作为进阶阅读",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.llvm.18.1.8.kaleidoscope.parser",
+            "title": "LLVM 18.1.8 Kaleidoscope Chapter 2 — Parser and AST",
+            "authors": [],
+            "institution": "LLVM Project",
+            "requested_url": "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/LangImpl02.html",
+            "resolved_url": "https://releases.llvm.org/18.1.8/docs/tutorial/MyFirstLanguageFrontend/LangImpl02.html",
+            "observed_version": "18.1.8",
+            "checked_at": "2026-11-30",
+            "evidence": "官方正文§2.2–2.5：AST、单token前瞻、括号递归、二元优先级；本候选用分层递归下降而非照抄其混合优先级解析器；单篇作者未知。",
+            "type": "documentation",
+            "difficulty": "本科中级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：AST与解析思想；C++代码作为进阶阅读",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          }
+        ],
+        "route_appends": [
+          {
+            "id": "route.compiler.core",
+            "title": "编译原理：从源代码到语法树（起步）",
+            "node_refs": [
+              "cs.compiler.pipeline",
+              "cs.compiler.lexical-analysis",
+              "cs.compiler.recursive-descent"
+            ]
+          }
+        ],
+        "research_support": {
+          "planned_modules": [
+            "正则与DFA",
+            "上下文无关文法、FIRST/FOLLOW及LL",
+            "LR与错误恢复",
+            "语义分析、作用域、类型",
+            "IR与控制流图",
+            "数据流分析、优化",
+            "代码生成、寄存器分配",
+            "运行时、解释器与JIT"
+          ],
+          "source_limitations": "Crafting Interpreters三章直接读取400；Cornell 2026 notes直接正文仅目录空壳，旧recdesc不可访问。未纳入。LLVM讲义公开免费，未核查音轨。"
+        },
+        "lab": {
+          "language": "JavaScript + C/Clang shell",
+          "counts": {
+            "lexCases": 2389,
+            "lexAssertions": 10582,
+            "parseCases": 5841,
+            "parseAssertions": 5853,
+            "invalidCases": 12,
+            "structure": 37
+          },
+          "scope": "有限ASCII输入、整数保留字符串、无一元运算、未测极深递归；V8词法与独立粘连正则oracle、有效表达式与独立调度场AST；真实Clang 17.0.0 x86_64 Linux单一双翻译单元实验。未执行正式Schema CLI、LLVM 18 C++教程源码或独立验收。"
+        }
+      }
+    },
+    {
+      "comment": 7300275218,
+      "review_comment": 7300978578,
+      "payload": {
+        "schema_version": "0.2.0",
+        "status": "candidate",
+        "task": "R-013 v0.2 / R-008 v0.51",
+        "baseline": {
+          "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+          "head": "23fc250b5f065e89277a784602ab2c3371105af9",
+          "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+          "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+        },
+        "depends_on": {
+          "comments": [
+            7299231003,
+            7300082485,
+            7300226687
+          ],
+          "condition": "后续候选，正式schema映射待Builder"
+        },
+        "node_appends": [
+          {
+            "id": "cs.compiler.finite-automata",
+            "title": "正则语言与有限自动机",
+            "objectives": [
+              "理解正则语言与NFA/DFA的等价识别能力",
+              "计算ε闭包和子集构造",
+              "区分完整字符串识别与最长token匹配"
+            ],
+            "concepts": [
+              "regular language",
+              "NFA",
+              "DFA",
+              "epsilon closure",
+              "subset construction",
+              "dead state"
+            ],
+            "required": [
+              "cs.compiler.lexical-analysis"
+            ],
+            "suggested": [
+              "cs.programming.collections"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs4120.2021sp.leximpl",
+                "role": "primary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.finite-automata.model",
+                "title": "实现正则语言与有限自动机",
+                "prompt": "构造识别(a|b)*abb的ε-NFA及识别a*的含ε环模型，转为DFA。",
+                "completion_criteria": [
+                  "初态包含ε闭包",
+                  "字母表内每状态每符号唯一转移",
+                  "与独立正则比较，覆盖空串、ε环、字母表外字符"
+                ],
+                "solution": "DFA状态代表NFA可能状态集合；消费一个符号后取ε闭包，任一成员终态则子集为终态，输入耗尽才判接受。最坏2^n个子集；未实现通用正则编译、最小化或最长匹配。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2021sp/notes/leximpl/"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.finite-automata.concept",
+                "prompt": "为什么DFA初态需要ε闭包？",
+                "answer": "因为读取首字符前可能已发生任意次ε转移。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2021sp/notes/leximpl/"
+                ]
+              }
+            ],
+            "next_refs": [],
+            "next_notes": [
+              "后续lexer生成、最长匹配与优先级；最小化属进阶。"
+            ]
+          },
+          {
+            "id": "cs.compiler.predictive-parsing",
+            "title": "FIRST/FOLLOW与LL(1)预测分析",
+            "objectives": [
+              "计算NULLABLE、FIRST、FOLLOW不动点",
+              "构建预测表并识别冲突",
+              "使用栈和单token前瞻验证输入"
+            ],
+            "concepts": [
+              "CFG",
+              "nullable",
+              "FIRST",
+              "FOLLOW",
+              "LL(1)",
+              "predictive parsing table",
+              "left factoring",
+              "left recursion"
+            ],
+            "required": [
+              "cs.compiler.recursive-descent"
+            ],
+            "suggested": [
+              "cs.compiler.finite-automata"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs4120.2021sp.topdown",
+                "role": "primary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.predictive-parsing.model",
+                "title": "实现FIRST/FOLLOW与LL(1)预测分析",
+                "prompt": "实现S→(S)S | xS | ε的预测表及栈式识别器。用S→ABc,A→a|ε,B→C,C→b|ε验证多级可空传播，并构造FIRST/FIRST与FIRST/FOLLOW冲突。",
+                "completion_criteria": [
+                  "FIRST只含终结符，ε单独用NULLABLE表示",
+                  "FOLLOW(S)含$；冲突格不得任意选产生式",
+                  "穷举长度0–8的(,)及x串与独立括号深度扫描比较"
+                ],
+                "solution": "反复扩充集合至不变；对产生式FIRST填表，若右部可空也对左部FOLLOW填表。示例S的FIRST为(、x，FOLLOW为)、$且S可空。识别器限已验证可终止的教学文法；$保留为结束标记。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2021sp/notes/topdown/"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.predictive-parsing.concept",
+                "prompt": "为什么可空产生式也需要FOLLOW填表？",
+                "answer": "因为可空产生式可不消耗输入，前瞻符号可能来自该非终结符之后的上下文。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2021sp/notes/topdown/"
+                ]
+              }
+            ],
+            "next_refs": [],
+            "next_notes": [
+              "后续LR与语义分析；LL不设为全部语义分析硬先修。"
+            ]
+          }
+        ],
+        "resource_appends": [
+          {
+            "id": "res.cornell.cs4120.2021sp.leximpl",
+            "title": "Cornell CS 4120 — Implementing Lexical Generators",
+            "authors": [],
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2021sp/notes/leximpl/",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2021sp/notes/leximpl/",
+            "observed_version": "2021sp archive",
+            "checked_at": "2026-11-30",
+            "evidence": "官方正文DFA/NFA/RE to NFA/NFA to DFA/epsilon closure；伪代码i≤n可能越界，实验消费恰好n符号；死状态采用空子集语义；单篇作者未知。",
+            "type": "lecture_notes",
+            "difficulty": "本科中级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：理论与原创可运行模型对照",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.cornell.cs4120.2021sp.topdown",
+            "title": "Cornell CS 4120 — Top-down (LL) parsing",
+            "authors": [],
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2021sp/notes/topdown/",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2021sp/notes/topdown/",
+            "observed_version": "2021sp archive",
+            "checked_at": "2026-11-30",
+            "evidence": "官方正文NULLABLE/FIRST/FOLLOW/Constructing the PPT；旧版示例表未显示$列，实验明确加入。FIRST不含ε；单篇作者未知。",
+            "type": "lecture_notes",
+            "difficulty": "本科中级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：理论与原创可运行模型对照",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          }
+        ],
+        "route_appends": [],
+        "research_support": {
+          "route_patch_proposal": {
+            "route_id": "route.compiler.core",
+            "append_node_refs": [
+              "cs.compiler.finite-automata",
+              "cs.compiler.predictive-parsing"
+            ],
+            "expected_previous_node_refs": [
+              "cs.compiler.pipeline",
+              "cs.compiler.lexical-analysis",
+              "cs.compiler.recursive-descent"
+            ]
+          },
+          "node_next_patch_proposal": [
+            {
+              "node_id": "cs.compiler.lexical-analysis",
+              "append_next_refs": [
+                "cs.compiler.finite-automata"
+              ]
+            },
+            {
+              "node_id": "cs.compiler.recursive-descent",
+              "append_next_refs": [
+                "cs.compiler.predictive-parsing"
+              ]
+            }
+          ],
+          "notes": "不覆盖既有route；资源反向关联由resource_refs导出。"
+        },
+        "lab": {
+          "language": "JavaScript",
+          "counts": {
+            "dfaCases": 4094,
+            "dfaAssertions": 4110,
+            "llCases": 9841,
+            "llAssertions": 9841,
+            "grammarAssertions": 17,
+            "structure": 11
+          },
+          "scope": "实际V8穷举；正式schema CLI、通用正则编译、LR、极深输入或浏览器未执行。"
+        }
+      }
+    },
+    {
+      "comment": 7301384555,
+      "review_comment": 7302088358,
+      "payload": {
+        "schema_version": "0.2.0",
+        "status": "candidate",
+        "task": "R-013 v0.3 / R-008 v0.52",
+        "baseline": {
+          "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+          "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+          "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+          "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+        },
+        "depends_on": {
+          "comments": [
+            7300275218,
+            7300978578,
+            7301359683
+          ],
+          "condition": "正式schema映射待Builder；不进入首批"
+        },
+        "node_appends": [
+          {
+            "id": "cs.compiler.symbol-tables",
+            "title": "符号表与词法作用域",
+            "objectives": [
+              "跟踪声明身份与使用位置的静态绑定",
+              "实现嵌套作用域入栈、出栈与查找",
+              "区分遮蔽、同作用域重名和未声明引用"
+            ],
+            "concepts": [
+              "symbol table",
+              "lexical scope",
+              "binding",
+              "shadowing",
+              "scope stack"
+            ],
+            "required": [
+              "cs.compiler.recursive-descent"
+            ],
+            "suggested": [],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs4120.2022sp.semantic",
+                "role": "primary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.symbol-tables.model",
+                "title": "实现作用域栈与绑定解析",
+                "prompt": "用enter、exit、declare(name,id)、use(name)事件模拟按源码顺序遍历的块；内层声明遮蔽外层，退出后恢复。用x及__proto__等名字测试。",
+                "completion_criteria": [
+                  "输出声明身份而非运行时值",
+                  "同层重名报告且保持原绑定",
+                  "嵌套作用域退出后恢复外层，未绑定报告错误",
+                  "与平面声明日志oracle比较"
+                ],
+                "solution": "每个块维护独立Map；从最内层向外查找。声明只写当前块。此模型规定声明先于使用，无提升，允许内层遮蔽；不是JavaScript或Java完整作用域。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/semantic/"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.symbol-tables.concept",
+                "prompt": "外层x绑定D1，内层声明x绑定D2，内层退出后x绑定谁？",
+                "answer": "D1。遮蔽不删除外层声明，退出内层后恢复外层可见性。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/semantic/"
+                ]
+              }
+            ],
+            "next_refs": [
+              "cs.compiler.static-type-checking"
+            ],
+            "next_notes": [
+              "后续闭包捕获与IR变量身份；本轮不涉及动态作用域。"
+            ]
+          },
+          {
+            "id": "cs.compiler.static-type-checking",
+            "title": "静态类型检查与语义分析",
+            "objectives": [
+              "使用类型环境推导表达式类型",
+              "实现语法制导的AST类型检查",
+              "发现未声明变量、类型不匹配和非布尔条件"
+            ],
+            "concepts": [
+              "typing context",
+              "typing judgment",
+              "syntax-directed checking",
+              "decorated AST",
+              "static semantics"
+            ],
+            "required": [
+              "cs.compiler.symbol-tables"
+            ],
+            "suggested": [
+              "cs.compiler.predictive-parsing"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs4120.2022sp.typesystems",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.cornell.cs4120.2022sp.semantic",
+                "role": "supporting"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.static-type-checking.model",
+                "title": "实现int/bool教学AST类型检查器",
+                "prompt": "给定显式标注的let、赋值、块、if与+、<、&&、==表达式AST，检查类型；if两分支均检查；记录表达式后序类型。",
+                "completion_criteria": [
+                  "初始化表达式在新绑定加入前检查",
+                  "+和<需int，&&需bool，==需同类型",
+                  "赋值匹配声明类型且if条件为bool",
+                  "块内绑定不泄漏，两分支均静态检查",
+                  "与独立运算签名表比较"
+                ],
+                "solution": "沿AST递归，用符号表查类型；声明初始化通过后加入当前作用域。该语言无隐式转换、无函数、无未初始化变量，类型通过不等于程序无运行时错误。输出后序类型序列而非完整装饰AST。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/semantic/",
+                  "https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/typesystems/index.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.static-type-checking.concept",
+                "prompt": "if条件为true，else分支含int变量赋bool，静态类型检查应接受吗？",
+                "answer": "不接受。此教学语言对两个分支均做静态检查，不依赖运行时条件。",
+                "sources": [
+                  "https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/typesystems/index.html"
+                ]
+              }
+            ],
+            "next_refs": [],
+            "next_notes": [
+              "后续IR、函数签名、类型推断及控制流分析。"
+            ]
+          }
+        ],
+        "resource_appends": [
+          {
+            "id": "res.cornell.cs4120.2022sp.semantic",
+            "title": "Cornell CS 4120 — Semantic Analysis and Symbol Tables",
+            "authors": [],
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/semantic/",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/semantic/",
+            "observed_version": "2022sp archive",
+            "checked_at": "2026-11-30",
+            "evidence": "官方正文 Semantic analysis、Typing contexts、Implementing Typing Contexts（栈式哈希表及持久化环境）；单篇作者未知。",
+            "type": "lecture_notes",
+            "difficulty": "本科中级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：语义规则与原创可执行模型对应；另可作复习",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.cornell.cs4120.2022sp.typesystems",
+            "title": "Cornell CS 4120 — Type Systems",
+            "authors": [],
+            "institution": "Cornell University",
+            "requested_url": "https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/typesystems/index.html",
+            "resolved_url": "https://courses.cs.cornell.edu/courses/cs4120/2022sp/notes/typesystems/index.html",
+            "observed_version": "2022sp archive",
+            "checked_at": "2026-11-30",
+            "evidence": "官方正文 Inference rules、Xi-like language、Implementing a type checker；核查整数加法、变量、声明、赋值、条件及块；原讲义语言不等同本实验。单篇作者未知。",
+            "type": "lecture_notes",
+            "difficulty": "本科中级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：语义规则与原创可执行模型对应；另可作复习",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          }
+        ],
+        "route_appends": [],
+        "research_support": {
+          "route_patch_proposal": {
+            "route_id": "route.compiler.core",
+            "expected_previous_node_refs": [
+              "cs.compiler.pipeline",
+              "cs.compiler.lexical-analysis",
+              "cs.compiler.recursive-descent",
+              "cs.compiler.finite-automata",
+              "cs.compiler.predictive-parsing"
+            ],
+            "append_node_refs": [
+              "cs.compiler.symbol-tables",
+              "cs.compiler.static-type-checking"
+            ]
+          },
+          "node_next_patch_proposal": [
+            {
+              "node_id": "cs.compiler.recursive-descent",
+              "append_next_refs": [
+                "cs.compiler.symbol-tables"
+              ]
+            }
+          ],
+          "notes": "不覆盖现有route；资源反向关联由resource_refs导出。supporting角色映射按Builder schema确认。LL/LR非符号表硬先修。"
+        },
+        "lab": {
+          "language": "JavaScript",
+          "counts": {
+            "scopeSequences": 300,
+            "scopeComparisons": 15745,
+            "expressionCases": 44205,
+            "statementCases": 10
+          },
+          "scope": "实际V8运行；合法教学AST与事件；未测完整语言、类型推断、控制流、闭包、正式schema CLI。"
+        }
+      }
+    },
+    {
+      "comment": 7302393056,
+      "review_comment": 7303236718,
+      "payload": {
+        "schema_version": "0.2.0",
+        "status": "candidate",
+        "task": "R-013 v0.4 / R-008 v0.53",
+        "baseline": {
+          "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+          "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+          "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+          "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+        },
+        "depends_on": {
+          "comments": [
+            7301384555,
+            7302088358,
+            7302341158
+          ],
+          "condition": "Builder正式映射；不进入冻结首批"
+        },
+        "node_appends": [
+          {
+            "id": "cs.compiler.lr-parsing",
+            "title": "LR 项目集与移进归约",
+            "objectives": [
+              "构造LR(0)项目集闭包及GOTO",
+              "根据ACTION/GOTO执行状态栈",
+              "识别移进归约与归约归约冲突并解释LR(1)前瞻"
+            ],
+            "concepts": [
+              "LR item",
+              "closure",
+              "goto",
+              "shift",
+              "reduce",
+              "accept",
+              "LR(1) lookahead"
+            ],
+            "required": [
+              "cs.compiler.recursive-descent"
+            ],
+            "suggested": [
+              "cs.compiler.predictive-parsing"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs4120.2022sp.bottomup",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.cornell.cs4120.2022sp.lr",
+                "role": "supporting"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.lr-parsing.model",
+                "title": "构造LR(0)表并识别左递归表达式",
+                "prompt": "实现E→E+T|T，T→n|(E)的表构造及识别器；再构造E→E+E|n及E→A|B,A→n,B→n观察冲突。",
+                "completion_criteria": [
+                  "项目集去重、闭包及转移",
+                  "移进消费输入；归约弹出右部长度并通过GOTO入栈",
+                  "仅完整输入接受；冲突明确报告，不静默解析",
+                  "与独立期待操作数/括号深度模型比较"
+                ],
+                "solution": "以增广产生式@start→E及单独EOF标记构造LR(0)；完成普通项目在所有终结符和EOF上放reduce，增广完成项仅EOF放accept。冲突拒绝。合法文法及短token串教学模型，未实现SLR、LR(1)、LALR或通用终止证明。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/bottomup/",
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/lr/"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.lr-parsing.concept",
+                "prompt": "为何归约不直接消费下一个token？",
+                "answer": "归约将栈顶产生式右部替换为左部并依据GOTO更新状态；只有移进消费当前token。LR(1)使用前瞻约束归约选择。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/bottomup/",
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/lr/"
+                ]
+              }
+            ],
+            "next_refs": [],
+            "next_notes": [
+              "LR不是语义分析硬先修；后续可学习LR(1)完整构造。"
+            ]
+          },
+          {
+            "id": "cs.compiler.intermediate-representation",
+            "title": "中间表示与三地址代码",
+            "objectives": [
+              "区分AST、高中低层IR和目标指令",
+              "将纯表达式AST降低为三地址代码",
+              "验证降低前后语义等价"
+            ],
+            "concepts": [
+              "IR",
+              "lowering",
+              "three-address code",
+              "temporary",
+              "evaluation order"
+            ],
+            "required": [
+              "cs.compiler.recursive-descent"
+            ],
+            "suggested": [
+              "cs.compiler.static-type-checking",
+              "cs.compiler.pipeline"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs4120.2022sp.ir",
+                "role": "primary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.intermediate-representation.model",
+                "title": "纯整数表达式降低与IR解释",
+                "prompt": "用+、-、*及小整数构造表达式AST，后序生成临时量指令并执行，和直接AST求值比较。",
+                "completion_criteria": [
+                  "每个临时量唯一且先定义后使用",
+                  "保留左右操作数次序",
+                  "常量叶可直接返回",
+                  "AST及IR解释结果一致"
+                ],
+                "solution": "递归降低左子树和右子树，再发射一条含两个操作数与目标临时量的指令。采用JS Number、小整数且测试范围内精确；不是C/LLVM整数溢出语义，不涉及副作用、短路或控制流。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/ir/"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.intermediate-representation.concept",
+                "prompt": "三地址代码为何通常比嵌套AST更方便分析？",
+                "answer": "每条运算只有简单操作数，显式临时量使定义使用关系清晰。IR形式并不唯一。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/ir/"
+                ]
+              }
+            ],
+            "next_refs": [
+              "cs.compiler.control-flow-graphs"
+            ],
+            "next_notes": [
+              "本实验直线临时量唯一赋值不等同一般CFG的SSA构造。"
+            ]
+          },
+          {
+            "id": "cs.compiler.control-flow-graphs",
+            "title": "基本块与控制流图 CFG",
+            "objectives": [
+              "将线性指令切分为基本块",
+              "计算显式分支、无条件跳转及正常顺序边",
+              "区分可能控制流、实际路径与不可达块"
+            ],
+            "concepts": [
+              "basic block",
+              "leader",
+              "terminator",
+              "fallthrough",
+              "successor",
+              "CFG"
+            ],
+            "required": [
+              "cs.compiler.intermediate-representation"
+            ],
+            "suggested": [],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs4120.2022sp.traces",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.cornell.cs4120.2022sp.ir",
+                "role": "supporting"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.control-flow-graphs.model",
+                "title": "由线性伪指令构造CFG",
+                "prompt": "给定label、op、jmp、br(真/假目标)、ret数组，切分入口、标签、终结指令之后的指令；为各块生成后继。",
+                "completion_criteria": [
+                  "所有指令恰好属于一个非空块",
+                  "跳转和return终结块；不制造return后的顺序边",
+                  "分支两个目标、同目标边去重、保留不可达块",
+                  "缺失/重复标签报错；与指令级后继映射比较"
+                ],
+                "solution": "先扫描标签与边界，记录每条指令所属块；根据块尾指令建立边。为便于教学，每个标签都切块，连续标签可能产生非最大块；允许末尾自然退出，不另设EXIT节点。br的两个目标均显式；无异常、间接跳转、调用或不返回指令。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/traces/",
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/ir/"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.control-flow-graphs.concept",
+                "prompt": "return之后紧跟的标签是否自动存在前驱边？",
+                "answer": "不一定。return无顺序后继；该标签只有从其他显式跳转或其他正常顺序路径到达时才有对应前驱。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/traces/",
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/ir/"
+                ]
+              }
+            ],
+            "next_refs": [],
+            "next_notes": [
+              "后续支配关系、SSA、活跃变量分析。"
+            ]
+          }
+        ],
+        "resource_appends": [
+          {
+            "id": "res.cornell.cs4120.2022sp.bottomup",
+            "title": "Cornell CS 4120 — Bottom-Up Parsing",
+            "authors": [],
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/bottomup/",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/bottomup/",
+            "observed_version": "2022sp archive",
+            "checked_at": "2026-11-30",
+            "evidence": "正文 LR parsing、项目集闭包/转移、ACTION/GOTO、移进归约与SLR；实验采用S'→S及EOF单独accept约定，不复制讲义显式EOF产生式；单篇作者未知",
+            "type": "lecture_notes",
+            "difficulty": "本科中级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：构造LR(0)表与跟踪状态栈",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.cornell.cs4120.2022sp.lr",
+            "title": "Cornell CS 4120 — LR(1) and LALR Parsing",
+            "authors": [],
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/lr/",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/lr/",
+            "observed_version": "2022sp archive",
+            "checked_at": "2026-11-30",
+            "evidence": "正文 LR(1) construction、Conflicts、Precedence declarations；区分项的后继上下文与点后符号；单篇作者未知",
+            "type": "lecture_notes",
+            "difficulty": "本科中级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "辅助：解释LR(0)冲突与LR(1)改进，不宣称已实现LR(1)",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.cornell.cs4120.2022sp.ir",
+            "title": "Cornell CS 4120 — Intermediate Representations",
+            "authors": [],
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/ir/",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/ir/",
+            "observed_version": "2022sp archive",
+            "checked_at": "2026-11-30",
+            "evidence": "正文 IR desiderata、IR approaches，三地址代码、栈机和多级IR；单篇作者未知",
+            "type": "lecture_notes",
+            "difficulty": "本科中级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：AST降低为线性三地址指令",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.cornell.cs4120.2022sp.traces",
+            "title": "Cornell CS 4120 — Control-Flow Graphs and Traces",
+            "authors": [],
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/traces/",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/traces/",
+            "observed_version": "2022sp archive",
+            "checked_at": "2026-11-30",
+            "evidence": "正文 Basic blocks、Control-Flow Graphs；隐含正常完成假设，异常/不返回调用不在模型范围；单篇作者未知",
+            "type": "lecture_notes",
+            "difficulty": "本科中级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：基本块与可能控制流",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          }
+        ],
+        "route_appends": [],
+        "research_support": {
+          "route_patch_proposal": {
+            "route_id": "route.compiler.core",
+            "expected_previous_node_refs": [
+              "cs.compiler.pipeline",
+              "cs.compiler.lexical-analysis",
+              "cs.compiler.recursive-descent",
+              "cs.compiler.finite-automata",
+              "cs.compiler.predictive-parsing",
+              "cs.compiler.symbol-tables",
+              "cs.compiler.static-type-checking"
+            ],
+            "append_node_refs": [
+              "cs.compiler.lr-parsing",
+              "cs.compiler.intermediate-representation",
+              "cs.compiler.control-flow-graphs"
+            ]
+          },
+          "node_next_patch_proposal": [
+            {
+              "node_id": "cs.compiler.recursive-descent",
+              "append_next_refs": [
+                "cs.compiler.lr-parsing",
+                "cs.compiler.intermediate-representation"
+              ]
+            }
+          ],
+          "notes": "LR与IR并行；静态类型检查对本轮纯表达式IR为建议，完整编译器须遵循源语言语义。按既有候选增量约定，不覆盖route；资源反向关联由resource_refs导出。"
+        },
+        "lab": {
+          "language": "JavaScript",
+          "counts": {
+            "lrInputs": 21847,
+            "lrConflicts": 2,
+            "irExpressions": 2000,
+            "irInstructionChecks": 7996,
+            "cfgCases": 602,
+            "cfgEdges": 4264,
+            "cfgRejects": 2
+          },
+          "lrStates": 9,
+          "scope": "V8实测；LR(0)仅教学文法，IR纯表达式，CFG显式控制流。未测完整LR(1)/SSA、异常边、真实LLVM或正式schema CLI。"
+        }
+      }
+    },
+    {
+      "comment": 7303597837,
+      "review_comment": 7304440833,
+      "payload": {
+        "schema_version": "0.2.0",
+        "status": "candidate",
+        "task": "R-013 v0.5 / R-008 v0.54",
+        "baseline": {
+          "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+          "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+          "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+          "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+        },
+        "depends_on": {
+          "comments": [
+            7302393056,
+            7303236718,
+            7303536677
+          ],
+          "condition": "Builder正式映射；不进入冻结首批"
+        },
+        "node_appends": [
+          {
+            "id": "cs.compiler.dominance",
+            "title": "支配关系、支配树与支配前沿",
+            "objectives": [
+              "从入口可达CFG计算支配集合",
+              "构造直接支配关系与支配树",
+              "使用严格支配定义计算支配前沿并解释循环头"
+            ],
+            "concepts": [
+              "dominance",
+              "strict dominance",
+              "immediate dominator",
+              "dominator tree",
+              "dominance frontier",
+              "fixed point"
+            ],
+            "required": [
+              "cs.compiler.control-flow-graphs"
+            ],
+            "suggested": [],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs6120.2020fa.global-analysis-ssa",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.ustc.compiler.lab7-ssa",
+                "role": "supplementary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.dominance.model",
+                "title": "固定点求支配关系并验证前沿",
+                "prompt": "输入有向邻接表，从入口找可达块；求每块支配集合、直接支配者与每块支配前沿。用删除节点后的可达性独立验证。",
+                "completion_criteria": [
+                  "入口支配集合只含入口，排除不可达节点",
+                  "支配集合收敛，直接支配者唯一（入口无）",
+                  "前沿使用非严格支配判断，循环头可在自己的前沿",
+                  "含菱形、回边、自环及不可达前驱"
+                ],
+                "solution": "D(entry)={entry}；其他可达块从全部可达节点初始化，反复求 {v} 与前驱支配集交集的并集。直接支配者为最深严格支配者。DF(x)包含有前驱被x支配且不被x严格支配的可达块。删除x后v不可达等价于x支配原本可达的v。有效整数邻接表教学模型；不承诺高效工业算法。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/5/",
+                  "https://csslab-ustc.github.io/courses/compiler/labs/lab7/index.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.dominance.concept",
+                "prompt": "循环头H能否属于DF(H)？为什么？",
+                "answer": "能。若回边来自H所支配的块，H支配该前驱但不严格支配自身，所以H属于自身前沿。若没有这种前驱则未必属于。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/5/",
+                  "https://csslab-ustc.github.io/courses/compiler/labs/lab7/index.html"
+                ]
+              }
+            ],
+            "next_refs": [
+              "cs.compiler.ssa"
+            ],
+            "next_notes": [
+              "后续迭代支配前沿、活跃性与SSA构造。"
+            ]
+          },
+          {
+            "id": "cs.compiler.ssa",
+            "title": "静态单赋值 SSA 与 φ 节点",
+            "objectives": [
+              "区分静态唯一赋值与动态多次执行",
+              "按实际前驱边解释φ输入",
+              "解释循环头φ及并行φ赋值",
+              "理解插φ和重命名是一般SSA转换的两个阶段"
+            ],
+            "concepts": [
+              "SSA",
+              "def-use",
+              "phi",
+              "edge use",
+              "loop-carried value",
+              "parallel assignment"
+            ],
+            "required": [
+              "cs.compiler.control-flow-graphs",
+              "cs.compiler.dominance"
+            ],
+            "suggested": [
+              "cs.compiler.static-type-checking"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.llvm.18-1-8.langref",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.cornell.cs6120.2020fa.global-analysis-ssa",
+                "role": "supplementary"
+              },
+              {
+                "resource_id": "res.ustc.compiler.lab7-ssa",
+                "role": "supplementary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.ssa.model",
+                "title": "解释菱形分支及循环中的φ节点",
+                "prompt": "对手写SSA程序构造phi/普通操作/终结指令解释器。分支根据实际前驱选择x+1或x+2；循环用三个φ同时更新计数器及交换a、b。与普通命令式程序比较。",
+                "completion_criteria": [
+                  "phi读取对应前驱的值而非平均或重新判断条件",
+                  "同块所有phi先读取旧环境、再统一写入",
+                  "零次及多次循环结果与普通程序一致",
+                  "明确仅支持手写合法教学SSA，不冒称自动转换"
+                ],
+                "solution": "解释器记录前驱标签。在块首先计算全部φ输入值，再提交所有目标；随后顺序执行普通指令，最后根据终结指令跳转。循环中的同一静态定义可动态执行多次。配套夹具使用小整数、copy/add/lt及jmp/br/ret；不包含类型系统、通用SSA验证、异常或真实LLVM执行。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/5/",
+                  "https://releases.llvm.org/18.1.8/docs/LangRef.html",
+                  "https://csslab-ustc.github.io/courses/compiler/labs/lab7/index.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.ssa.concept",
+                "prompt": "为什么两个循环φ不能简单按文本顺序写回？",
+                "answer": "它们从同一入边的旧环境读取。若第一个先覆盖变量，第二个可能错误读取新值；交换两个循环携带值时尤其明显。应先读取再统一赋值。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/5/",
+                  "https://releases.llvm.org/18.1.8/docs/LangRef.html"
+                ]
+              }
+            ],
+            "next_refs": [],
+            "next_notes": [
+              "后续一般SSA构造（迭代前沿、变量栈重命名）及数据流分析；本轮不声称实现。"
+            ]
+          }
+        ],
+        "resource_appends": [
+          {
+            "id": "res.cornell.cs6120.2020fa.global-analysis-ssa",
+            "title": "Cornell CS 6120 — Global Analysis & SSA",
+            "authors": null,
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/5/",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/5/",
+            "observed_version": "2020fa lesson 5",
+            "checked_at": "2026-11-30",
+            "evidence": "正文 Dominators、Static Single Assignment、Converting to SSA；严格支配定义及前沿包含自身的可能性；入口固定、不可达块先排除。讲义的复杂度简述不作为本集合实现的复杂度保证。",
+            "type": "article",
+            "difficulty": "本科高年级/研究生入门",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：理解支配集合、支配树和支配前沿；只对入口可达节点计算，入口边界固定为自身。循环头可能属于自己的支配前沿。",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.llvm.18-1-8.langref",
+            "title": "LLVM 18.1.8 — Language Reference Manual",
+            "authors": null,
+            "institution": "LLVM Project",
+            "requested_url": "https://releases.llvm.org/18.1.8/docs/LangRef.html",
+            "resolved_url": "https://releases.llvm.org/18.1.8/docs/LangRef.html",
+            "observed_version": "18.1.8",
+            "checked_at": "2026-11-30",
+            "evidence": "Well-Formedness 及 phi Instruction：每个前驱块对应值，phi位于块首，输入使用在前驱边上；运行时按实际前驱取值。未阅读或核验整本手册。",
+            "type": "documentation",
+            "difficulty": "中高级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：阅读 Well-Formedness 与 phi Instruction 小节；静态单赋值不代表循环中动态只执行一次。多个φ读取进入块前的值。",
+            "scenes": [
+              "focused_reading"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.ustc.compiler.lab7-ssa",
+            "title": "USTC Compiler Lab 7 — Static Single-Assignment Form",
+            "authors": null,
+            "institution": "中国科学技术大学",
+            "requested_url": "https://csslab-ustc.github.io/courses/compiler/labs/lab7/index.html",
+            "resolved_url": "https://csslab-ustc.github.io/courses/compiler/labs/lab7/index.html",
+            "observed_version": "公开实验页，学期未知",
+            "checked_at": "2026-11-30",
+            "evidence": "Overview、Getting Started、Part A、Dominator Trees：依赖lab6既有项目，五步SSA转换；未运行Java脚手架或验证课程平台权限。",
+            "type": "exercise",
+            "difficulty": "进阶",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "辅助进阶：在已有Lab 6代码基础上完成支配、插φ和重命名；只核验公开实验说明，非可直接运行的独立入门实验。",
+            "scenes": [
+              "focused_reading",
+              "hands_on",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          }
+        ],
+        "route_appends": [],
+        "research_support": {
+          "route_patch_proposal": {
+            "route_id": "route.compiler.core",
+            "expected_previous_node_refs": [
+              "cs.compiler.pipeline",
+              "cs.compiler.lexical-analysis",
+              "cs.compiler.recursive-descent",
+              "cs.compiler.finite-automata",
+              "cs.compiler.predictive-parsing",
+              "cs.compiler.symbol-tables",
+              "cs.compiler.static-type-checking",
+              "cs.compiler.lr-parsing",
+              "cs.compiler.intermediate-representation",
+              "cs.compiler.control-flow-graphs"
+            ],
+            "append_node_refs": [
+              "cs.compiler.dominance",
+              "cs.compiler.ssa"
+            ]
+          },
+          "node_next_patch_proposal": [
+            {
+              "node_id": "cs.compiler.control-flow-graphs",
+              "append_next_refs": [
+                "cs.compiler.dominance"
+              ]
+            }
+          ],
+          "notes": "资源采用正式枚举article/documentation/exercise、primary/supplementary、未知作者null。旧Cornell CS4120 2022sp reachdef讲义省略严格支配限定，可能漏循环头自身前沿；不新收录该页，用CS6120严格定义；不把视频链接当成纯听证据。V-059-01教学勘误可见性建议（仅未来数据库接入）：notes01 recommendation增加“关系代数采用集合语义；SQL投影用DISTINCT去重，集合并用UNION而非UNION ALL”；notes02 recommendation增加“COUNT(*)计行数；COUNT(column)不计NULL，COUNT(DISTINCT column)还去除重复”；notes02 evidence页码改为印刷页2（Reviewer实读证据#7303236718）。作为课程学习提示而非内部审查日志；不修改冻结UI或Builder分支。"
+        },
+        "lab": {
+          "language": "JavaScript",
+          "counts": {
+            "graphs": 4099,
+            "dominanceChecks": 13320,
+            "idomChecks": 13320,
+            "frontierChecks": 13320,
+            "ssaDiamond": 102,
+            "ssaLoop": 1029,
+            "ssaTrace": 11319
+          },
+          "localReferenceChecks": 13,
+          "scope": "V8实测固定点/删除节点oracle及手写SSA解释；无一般SSA转换、全局类型或LLVM verifier、正式schema CLI。"
+        }
+      }
+    },
+    {
+      "comment": 7304819567,
+      "review_comment": 7305675532,
+      "payload": {
+        "schema_version": "0.2.0",
+        "status": "candidate",
+        "task": "R-013 v0.6 / R-008 v0.55",
+        "baseline": {
+          "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+          "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+          "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+          "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+        },
+        "depends_on": {
+          "comments": [
+            7303597837,
+            7304440833,
+            7304757646
+          ],
+          "condition": "Builder正式映射；不进入冻结首批"
+        },
+        "node_appends": [
+          {
+            "id": "cs.compiler.live-variable-analysis",
+            "title": "数据流分析与活跃变量",
+            "objectives": [
+              "计算基本块use/def与live-in/live-out",
+              "理解后向may分析及最小固定点",
+              "区分保守CFG路径与实际可执行路径"
+            ],
+            "concepts": [
+              "data flow",
+              "liveness",
+              "use/def",
+              "backward may analysis",
+              "fixed point",
+              "worklist"
+            ],
+            "required": [
+              "cs.compiler.control-flow-graphs"
+            ],
+            "suggested": [
+              "cs.compiler.dominance"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs4120.2022sp.livevar",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.cornell.cs6120.2020fa.data-flow",
+                "role": "supplementary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.live-variable-analysis.model",
+                "title": "后向固定点与路径oracle",
+                "prompt": "在非SSA CFG上计算基本块的use/def、IN、OUT；用独立搜索检查每个变量能否在被重定义前到达读取。覆盖循环、分支及自赋值。",
+                "completion_criteria": [
+                  "先读取源操作数，再记录目标定义；分支条件及返回值计为use",
+                  "OUT为后继IN并集，IN为USE并(OUT减DEF)",
+                  "循环从空集迭代收敛；不可达块不进入分析",
+                  "与路径搜索oracle一致"
+                ],
+                "solution": "USE是块内首次定义之前的读取；DEF是全部目标。IN=USE∪(OUT−DEF)，OUT=∪后继IN。空集初始化迭代到不再变化，路径oracle遇到读即成功、先遇重定义即停止。本模型不直接用于SSA phi；phi操作数在对应前驱边使用。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/livevar/",
+                  "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/4/"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.live-variable-analysis.concept",
+                "prompt": "块内先执行x=x+1，随后return x；入口旧x是否活跃？若改为x=1呢？",
+                "answer": "前者活跃，右侧先读取旧值；后者不活跃，旧值先被覆盖。活跃性讨论的是当前值，不是变量名是否在未来出现。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/livevar/"
+                ]
+              }
+            ],
+            "next_refs": [
+              "cs.compiler.ssa-construction"
+            ],
+            "next_notes": [
+              "后续寄存器分配、死代码消除（需考虑副作用）与常量传播。"
+            ]
+          },
+          {
+            "id": "cs.compiler.ssa-construction",
+            "title": "一般SSA构造与变量重命名",
+            "objectives": [
+              "用迭代支配前沿放置φ",
+              "使用live-in筛除不必要的φ",
+              "沿支配树重命名并为每条前驱边填充φ输入",
+              "验证唯一静态定义、支配关系和语义等价"
+            ],
+            "concepts": [
+              "iterated dominance frontier",
+              "pruned SSA",
+              "phi placement",
+              "renaming stack",
+              "edge operand",
+              "dominance verifier"
+            ],
+            "required": [
+              "cs.compiler.ssa",
+              "cs.compiler.live-variable-analysis"
+            ],
+            "suggested": [
+              "cs.compiler.static-type-checking"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs6120.2020fa.global-analysis-ssa",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.ustc.compiler.lab7-ssa",
+                "role": "supplementary"
+              },
+              {
+                "resource_id": "res.llvm.18-1-8.passes",
+                "role": "supplementary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.ssa-construction.model",
+                "title": "从非SSA控制流图自动构造剪枝SSA",
+                "prompt": "给定小整数纯标量IR，自动计算支配关系、前沿和活跃性；从定义块起迭代插入φ，沿支配树重命名。对照原程序求值及结构校验。",
+                "completion_criteria": [
+                  "新增φ也作为定义传播到下一层前沿",
+                  "只在变量live-in的块插φ",
+                  "每个静态定义唯一、每个普通使用被其定义支配；φ输入按前驱边验证",
+                  "分支嵌套、循环回边、并行φ交换、不活跃变量及不可达块正确处理"
+                ],
+                "solution": "先过滤不可达块，函数入口无前驱；参数为入口定义。对每变量使用定义块工作队列，遍历支配前沿，只在live-in处插φ并重新入队。沿支配树遍历，为φ及普通定义分配新名，操作数先读当前栈顶，后继φ填写当前前驱值，退出时弹栈。解释器在进入块时同时读取所有φ输入。限定合法小整数标量IR、唯一入口、显式终结指令、变量名不含$；未定义的可达使用不在支持范围。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/5/",
+                  "https://csslab-ustc.github.io/courses/compiler/labs/lab7/index.html",
+                  "https://releases.llvm.org/18.1.8/docs/Passes.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.ssa-construction.concept",
+                "prompt": "为何在某个汇合块插入φ后，还要继续检查这个块的支配前沿？为什么不能只扫描最初定义块？",
+                "answer": "φ产生新定义，该值可能在更下游与其他定义汇合；只有迭代到无新增φ才能覆盖这种级联。剪枝SSA额外要求变量在候选块入口活跃。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/5/",
+                  "https://csslab-ustc.github.io/courses/compiler/labs/lab7/index.html",
+                  "https://releases.llvm.org/18.1.8/docs/Passes.html"
+                ]
+              }
+            ],
+            "next_refs": [],
+            "next_notes": [
+              "后续常量传播、死代码消除、SSA消解、寄存器分配。"
+            ]
+          }
+        ],
+        "resource_appends": [
+          {
+            "id": "res.cornell.cs4120.2022sp.livevar",
+            "title": "Cornell CS 4120 — Live Variable Analysis",
+            "authors": null,
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/livevar/",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/livevar/",
+            "observed_version": "2022sp",
+            "checked_at": "2026-11-30",
+            "evidence": "Use/Def、Liveness、Dataflow analysis、Iterative solving：读取先于写入、后向并集、空集初始化；正文含不可判定性讨论。",
+            "type": "article",
+            "difficulty": "本科高年级/进阶",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：从单条指令推广到基本块，按执行顺序求use/def；CFG路径是保守近似，不保证每条路径可实际执行。",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.cornell.cs6120.2020fa.data-flow",
+            "title": "Cornell CS 6120 — Data Flow",
+            "authors": null,
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/4/",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/4/",
+            "observed_version": "2020fa lesson 4",
+            "checked_at": "2026-11-30",
+            "evidence": "Data Flow Framework及worklist；后向方向转换、单调固定点；课程列举live variables和constant propagation。",
+            "type": "article",
+            "difficulty": "本科高年级/进阶",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "辅助：统一理解后向活跃性与后续前向常量传播；不要把前向reaching-definitions的合并方程直接套用到活跃性。",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.llvm.18-1-8.passes",
+            "title": "LLVM 18.1.8 — Analysis and Transform Passes",
+            "authors": null,
+            "institution": "LLVM Project",
+            "requested_url": "https://releases.llvm.org/18.1.8/docs/Passes.html",
+            "resolved_url": "https://releases.llvm.org/18.1.8/docs/Passes.html",
+            "observed_version": "18.1.8",
+            "checked_at": "2026-11-30",
+            "evidence": "mem2reg节说明仅适用符合条件的alloca，使用支配前沿与重命名构造pruned SSA。未核验整页全部pass。",
+            "type": "documentation",
+            "difficulty": "本科高年级/进阶",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "进阶：仅阅读mem2reg小节，了解真实LLVM中的应用；不是对任意内存、别名或整个LLVM转换的承诺。",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          }
+        ],
+        "route_appends": [],
+        "research_support": {
+          "route_patch_proposal": {
+            "route_id": "route.compiler.core",
+            "expected_previous_node_refs": [
+              "cs.compiler.pipeline",
+              "cs.compiler.lexical-analysis",
+              "cs.compiler.recursive-descent",
+              "cs.compiler.finite-automata",
+              "cs.compiler.predictive-parsing",
+              "cs.compiler.symbol-tables",
+              "cs.compiler.static-type-checking",
+              "cs.compiler.lr-parsing",
+              "cs.compiler.intermediate-representation",
+              "cs.compiler.control-flow-graphs",
+              "cs.compiler.dominance",
+              "cs.compiler.ssa"
+            ],
+            "append_node_refs": [
+              "cs.compiler.live-variable-analysis",
+              "cs.compiler.ssa-construction"
+            ]
+          },
+          "node_next_patch_proposal": [
+            {
+              "node_id": "cs.compiler.control-flow-graphs",
+              "append_next_refs": [
+                "cs.compiler.live-variable-analysis"
+              ]
+            },
+            {
+              "node_id": "cs.compiler.ssa",
+              "append_next_refs": [
+                "cs.compiler.ssa-construction"
+              ]
+            }
+          ],
+          "notes": "复用既有CS6120 SSA和USTC Lab7资源，不重复收录；新增资源仅核查相关节，作者/阅读时长未知，U不进入纯听。Cornell livevar从指令级推广到块级，phi边语义不直接套普通USE/DEF。教学模型不含内存、别名、异常、真实LLVM、通用IR输入验证及工业性能；正式CLI尚未执行。"
+        },
+        "lab": {
+          "language": "JavaScript",
+          "counts": {
+            "cfgs": 1000,
+            "liveAssertions": 38630,
+            "ssaAssertions": 15200,
+            "executionPairs": 4400,
+            "specialAssertions": 1801
+          },
+          "scope": "实际V8运行；600结构化CFG及400随机CFG；独立路径搜索活跃性、删点可达性支配oracle、闭式返回值；非SSA与SSA解释均核对；仅结构化可终止夹具执行。"
+        }
+      }
+    },
+    {
+      "comment": 7306150432,
+      "review_comment": 7307162458,
+      "payload": {
+        "schema_version": "0.2.0",
+        "status": "candidate",
+        "task": "R-013 v0.7 / R-008 v0.56",
+        "baseline": {
+          "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+          "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+          "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+          "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+        },
+        "depends_on": {
+          "comments": [
+            7304819567,
+            7305675532,
+            7306084313
+          ],
+          "condition": "Builder正式映射；不进入冻结首批"
+        },
+        "node_appends": [
+          {
+            "id": "cs.compiler.constant-propagation",
+            "title": "常量传播与常量折叠",
+            "objectives": [
+              "区分传播与折叠",
+              "求解三态抽象值并处理phi与循环",
+              "认识普通传播与SCCP的精度差异"
+            ],
+            "concepts": [
+              "constant propagation",
+              "constant folding",
+              "flat lattice",
+              "fixed point",
+              "phi",
+              "SCCP"
+            ],
+            "required": [
+              "cs.compiler.ssa",
+              "cs.compiler.live-variable-analysis"
+            ],
+            "suggested": [
+              "cs.compiler.ssa-construction"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs4120.2019sp.lec23-ccp",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.llvm.18-1-8.passes",
+                "role": "supplementary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.constant-propagation.model",
+                "title": "常量传播与常量折叠",
+                "prompt": "在合法SSA控制流图上实现不区分可执行边的常量传播与折叠，支持i32加减乘比较及copy，比较优化前后返回值和print轨迹。",
+                "completion_criteria": [
+                  "未求得、确定常量、非常量三态单调合并",
+                  "phi合并所有前驱；不同常量不得折叠",
+                  "循环固定点收敛，参数非常量",
+                  "保留div及控制流，勿将未知分析值当运行时未初始化"
+                ],
+                "solution": "每个SSA定义一个抽象值。初始未求得，参数非常量；合并相同常量仍为常量，不同常量为非常量；未求得为合并单位。普通传播遍历所有前驱，不根据常量条件删边；SCCP可进一步追踪可执行边，本实验不实现。固定点后替换使用并折叠已知纯运算，保留phi位置。i32环绕语义，不模拟C/LLVM未定义行为。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2020sp/lectures/23ccp/lec23-sp19.pdf",
+                  "https://releases.llvm.org/18.1.8/docs/Passes.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.constant-propagation.concept",
+                "prompt": "两个前驱分别赋值x1=5、x2=7，phi得到x3，若分支条件编译时已知为真，普通传播与SCCP会有什么差别？",
+                "answer": "普通传播保守合并5和7，不能确定x3；SCCP若证明只有值5对应边可执行，则可确定x3=5。SCCP需要独立的边可达性分析。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2020sp/lectures/23ccp/lec23-sp19.pdf",
+                  "https://releases.llvm.org/18.1.8/docs/Passes.html"
+                ]
+              }
+            ],
+            "next_refs": [
+              "cs.compiler.dead-code-elimination"
+            ],
+            "next_notes": [
+              "下一步SCCP与CFG简化；不要把本模型当完整SCCP。"
+            ]
+          },
+          {
+            "id": "cs.compiler.dead-code-elimination",
+            "title": "死代码消除与可观察语义",
+            "objectives": [
+              "沿SSA定义使用图识别必要指令",
+              "保留I/O、陷阱与控制流",
+              "区分死定义、不可达代码和死存储"
+            ],
+            "concepts": [
+              "dead code elimination",
+              "def-use",
+              "mark and sweep",
+              "side effects",
+              "traps",
+              "observable behavior"
+            ],
+            "required": [
+              "cs.compiler.ssa"
+            ],
+            "suggested": [
+              "cs.compiler.constant-propagation",
+              "cs.compiler.live-variable-analysis"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs6120.2020fa.local-optimization",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.llvm.18-1-8.passes",
+                "role": "supplementary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.dead-code-elimination.model",
+                "title": "死代码消除与可观察语义",
+                "prompt": "从终结指令、print及可能陷阱的div开始追踪依赖，删除未标记的纯定义，包括死循环phi依赖环；验证返回值、打印序列及除零陷阱。",
+                "completion_criteria": [
+                  "标记根及其传递依赖",
+                  "保留所有print、div与原控制流",
+                  "可删无外部依赖的纯SSA循环定义",
+                  "不删除循环本身，不声称内存死存储消除"
+                ],
+                "solution": "先建立静态定义映射，终结指令使用、print及div作为保留根；沿操作数递归标记，phi输入按前驱边关联。删除未标记纯定义，不改变边及终结指令。由于仅移除无副作用且总能完成的计算，返回值、打印、陷阱及控制流保持。真实语言还需考虑内存、异常、volatile、非终止调用与未定义行为。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/3/",
+                  "https://releases.llvm.org/18.1.8/docs/Passes.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.dead-code-elimination.concept",
+                "prompt": "x=3*4未被使用，y=5/d也未被使用，print(9)；哪些能删？",
+                "answer": "在本教学语言中x可删，y的除法可能除零陷阱必须保留，print有可观察输出必须保留。若另一语言或分析证明除法无陷阱，结论需按该语义重新判断。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/3/",
+                  "https://releases.llvm.org/18.1.8/docs/Passes.html"
+                ]
+              }
+            ],
+            "next_refs": [],
+            "next_notes": [
+              "下一步CFG简化、循环优化与寄存器分配。"
+            ]
+          }
+        ],
+        "resource_appends": [
+          {
+            "id": "res.cornell.cs4120.2019sp.lec23-ccp",
+            "title": "Cornell CS 4120/5120 Lecture 23 — Conditional Constant Propagation",
+            "authors": [
+              "Andrew Myers"
+            ],
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2020sp/lectures/23ccp/lec23-sp19.pdf",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2020sp/lectures/23ccp/lec23-sp19.pdf",
+            "observed_version": "2019-03-20 lecture / 2020sp archive",
+            "checked_at": "2026-12-01",
+            "evidence": "PDF正文3页，实看第1、3页截图；三态格与SSA全局值、条件传播精度。讲义采用未见定义为top、非常量为bottom；实验用语义名称避免格方向混淆。",
+            "type": "lecture_notes",
+            "difficulty": "本科高年级/进阶",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：阅读第1页抽象值、第3页SSA讨论；条件传播为进阶，本实验只做保守普通传播。",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.cornell.cs6120.2020fa.local-optimization",
+            "title": "Cornell CS 6120 — Local Analysis & Optimization",
+            "authors": null,
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/3/",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs6120/2020fa/lesson/3/",
+            "observed_version": "Fall 2020",
+            "checked_at": "2026-12-01",
+            "evidence": "官方Gist的Intro & Simple DCE Passes、Local Value Numbering、Tasks：迭代删除与折叠、用程序结果和指令计数核查。未实际观看视频。",
+            "type": "article",
+            "difficulty": "本科高年级/进阶",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：死定义、迭代清理与局部优化；本文实验使用SSA标记法，非课程原实现。",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          }
+        ],
+        "route_appends": [],
+        "research_support": {
+          "route_patch_proposal": {
+            "route_id": "route.compiler.core",
+            "expected_previous_node_refs": [
+              "cs.compiler.pipeline",
+              "cs.compiler.lexical-analysis",
+              "cs.compiler.recursive-descent",
+              "cs.compiler.finite-automata",
+              "cs.compiler.predictive-parsing",
+              "cs.compiler.symbol-tables",
+              "cs.compiler.static-type-checking",
+              "cs.compiler.lr-parsing",
+              "cs.compiler.intermediate-representation",
+              "cs.compiler.control-flow-graphs",
+              "cs.compiler.dominance",
+              "cs.compiler.ssa",
+              "cs.compiler.live-variable-analysis",
+              "cs.compiler.ssa-construction"
+            ],
+            "append_node_refs": [
+              "cs.compiler.constant-propagation",
+              "cs.compiler.dead-code-elimination"
+            ]
+          },
+          "node_next_patch_proposal": [
+            {
+              "node_id": "cs.compiler.ssa-construction",
+              "append_next_refs": [
+                "cs.compiler.constant-propagation"
+              ]
+            },
+            {
+              "node_id": "cs.compiler.ssa",
+              "append_next_refs": [
+                "cs.compiler.dead-code-elimination"
+              ]
+            }
+          ],
+          "notes": "复用LLVM Passes资源ID，核查DCE及SCCP小节；不新增同URL资源。纯听均U。讲义作者字段依据页眉；课程Gist作者未知。阅读时长未知。限定合法SSA、所有块结构可达、参数i32、显式终结指令及唯一静态定义；允许循环phi但执行测试仅终止夹具。除法定义为截断再i32环绕，除零陷阱；保守不折叠、不删除div。非真实LLVM，未执行正式CLI。"
+        },
+        "lab": {
+          "language": "JavaScript",
+          "counts": {
+            "straightPrograms": 500,
+            "diamondPrograms": 200,
+            "loopPrograms": 100,
+            "semanticComparisons": 8712,
+            "structureChecks": 19926,
+            "constantChecks": 300,
+            "specialChecks": 504
+          },
+          "scope": "实际V8执行；BigInt独立i32算术oracle；分支、循环闭式结果，原/折叠/DCE程序对照返回/print/陷阱；检查结构、输入不变与DCE幂等。"
+        }
+      }
+    },
+    {
+      "comment": 7307702906,
+      "review_comment": 7308520573,
+      "payload": {
+        "schema_version": "0.2.0",
+        "status": "candidate",
+        "task": "R-013 v0.8 / R-008 v0.57",
+        "baseline": {
+          "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+          "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+          "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+          "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+        },
+        "depends_on": {
+          "comments": [
+            7306150432,
+            7307162458,
+            7307642995
+          ],
+          "condition": "Builder正式映射；不进入冻结首批"
+        },
+        "node_appends": [
+          {
+            "id": "cs.compiler.sccp",
+            "title": "稀疏条件常量传播（SCCP）",
+            "objectives": [
+              "同时求解SSA值和可能执行的控制流边",
+              "理解φ只合并可执行前驱边",
+              "理解值变化与新边触发工作表更新"
+            ],
+            "concepts": [
+              "SCCP",
+              "executable edge",
+              "SSA def-use",
+              "worklist",
+              "flat lattice",
+              "fixed point"
+            ],
+            "required": [
+              "cs.compiler.constant-propagation",
+              "cs.compiler.ssa",
+              "cs.compiler.control-flow-graphs"
+            ],
+            "suggested": [
+              "cs.compiler.live-variable-analysis"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs4120.2026sp.mop",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.llvm.18-1-8.passes",
+                "role": "supplementary"
+              },
+              {
+                "resource_id": "res.cornell.cs4120.2019sp.lec23-ccp",
+                "role": "supplementary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.sccp.model",
+                "title": "实现带可执行边的SSA常量传播",
+                "prompt": "复用上一轮纯标量IR，建立SSA值、可执行边和使用者基本块索引。求解后比较普通传播与SCCP对汇合、循环和常量条件的判断。",
+                "completion_criteria": [
+                  "入口可达；只将已证明可能的边加入集合",
+                  "φ仅合并已标记进入本块的边，而非所有可达前驱",
+                  "值由未见到常量到非常量单调变化；新边和值更新触发工作表",
+                  "循环首次迭代常量失效时重新激活分支；不将未求得解释为运行时零"
+                ],
+                "solution": "建立每个定义的抽象值及其使用者块索引。入口开始；常量条件标记对应边，非常量条件标记两边，未求得则暂缓。φ按前驱边合并；新边即使进入已可达块也必须重新求值。抽象值改变则重新调度可达使用者块。有限高度格及有限边保证收敛。这里使用块级工作表的教学版稀疏依赖调度，不做路径谓词推导或跨过程分析。",
+                "sources": [
+                  "https://courses.cs.cornell.edu/cs4120/2026sp/notes/mop/index.html",
+                  "https://releases.llvm.org/18.1.8/docs/Passes.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.sccp.concept",
+                "prompt": "两个前驱A、B均可达，但A到汇合块J的边已证明不可执行，B到J可执行。J的φ来自A的值是4、B的值是8，结果是什么？",
+                "answer": "8。SCCP追踪的是可执行边，不是仅看前驱块是否可达。若以后A到J被标记可执行，则必须重新合并，4与8产生非常量。",
+                "sources": [
+                  "https://courses.cs.cornell.edu/cs4120/2026sp/notes/mop/index.html",
+                  "https://releases.llvm.org/18.1.8/docs/Passes.html"
+                ]
+              }
+            ],
+            "next_refs": [
+              "cs.compiler.unreachable-control-flow"
+            ],
+            "next_notes": [
+              "继续CFG清理；SCCP不保证发现全部不可行路径。"
+            ]
+          },
+          {
+            "id": "cs.compiler.unreachable-control-flow",
+            "title": "不可达控制流消除与CFG简化",
+            "objectives": [
+              "将常量分支改为无条件跳转",
+              "删除不可达块并同步修复φ入边",
+              "区分不可达控制流、死定义与真实副作用"
+            ],
+            "concepts": [
+              "unreachable block",
+              "branch folding",
+              "predecessor edge",
+              "phi repair",
+              "observable behavior",
+              "CFG simplification"
+            ],
+            "required": [
+              "cs.compiler.control-flow-graphs",
+              "cs.compiler.ssa"
+            ],
+            "suggested": [
+              "cs.compiler.sccp",
+              "cs.compiler.dead-code-elimination"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.llvm.18-1-8.passes",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.cornell.cs412.2001sp.pa6",
+                "role": "supplementary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.unreachable-control-flow.model",
+                "title": "清理不可执行分支和φ输入",
+                "prompt": "在SCCP结果上生成新的CFG：常量分支变jump，删除不可达块，按保留边过滤φ。对照原IR及变换后返回值、输出、异常、实际块路径。",
+                "completion_criteria": [
+                  "无指向删除块的跳转",
+                  "每个φ输入键与实际前驱集合一致",
+                  "保留可执行块的print及可能陷阱div；仅删不可达副作用",
+                  "不修改原程序、不将可达循环当死循环删除"
+                ],
+                "solution": "先完成分析，再构造新图。保留可达块，并依据可执行出边重写终结指令。φ输入需按保留的边修剪，即使来源块仍存在。单输入φ仍保留在块首，避免破坏并行赋值；后续可在保持语义时单独简化。删除不可能执行的输出/陷阱安全，但可执行的输出/陷阱仍须保留。本实践使用SCCP为前置实现，概念也可通过普通图可达性独立学习。",
+                "sources": [
+                  "https://releases.llvm.org/18.1.8/docs/Passes.html",
+                  "https://www.cs.cornell.edu/courses/cs412/2001SP/hw/pa6.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.unreachable-control-flow.concept",
+                "prompt": "一个不可达分支包含print和除零，另一个可达分支包含未使用的除法结果。能否一起删除？",
+                "answer": "不可达块的输出和陷阱不会发生，可以随块删除；可达分支的除法在本IR中可能陷阱，不能仅凭结果未使用删除。删除边后还要更新目标块的φ输入。",
+                "sources": [
+                  "https://releases.llvm.org/18.1.8/docs/Passes.html",
+                  "https://www.cs.cornell.edu/courses/cs412/2001SP/hw/pa6.html"
+                ]
+              }
+            ],
+            "next_refs": [],
+            "next_notes": [
+              "后续自然循环、LICM及寄存器分配。"
+            ]
+          }
+        ],
+        "resource_appends": [
+          {
+            "id": "res.cornell.cs4120.2026sp.mop",
+            "title": "Cornell CS 4120 — The Meet-Over-Paths Criterion",
+            "authors": null,
+            "institution": "Cornell University",
+            "requested_url": "https://courses.cs.cornell.edu/cs4120/2026sp/notes/mop/index.html",
+            "resolved_url": "https://courses.cs.cornell.edu/cs4120/2026sp/notes/mop/index.html",
+            "observed_version": "2026 Spring",
+            "checked_at": "2026-12-01",
+            "evidence": "实际读取89行官方HTML，Conditional constant propagation、Sparse conditional constant propagation及Solution quality，区分非稀疏/SSA和MOP精度；正文未明确单篇署名。",
+            "type": "article",
+            "difficulty": "本科高年级/进阶",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：读条件常量传播与SSA小节；先掌握常量格，进阶再读MOP及分配律。教学实现只追踪可执行边，不实现分支谓词推导。",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.cornell.cs412.2001sp.pa6",
+            "title": "Cornell CS 412/413 — Programming Assignment 6: Register Allocation",
+            "authors": null,
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs412/2001SP/hw/pa6.html",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs412/2001SP/hw/pa6.html",
+            "observed_version": "Spring 2001",
+            "checked_at": "2026-12-01",
+            "evidence": "实际读取75行官方HTML，Constant Folding 与 Unreachable-Code Elimination 段落明确先折叠常量条件再删不可达块；旧Iota+作业依赖此前编译器，不作为独立可运行实验。",
+            "type": "article",
+            "difficulty": "本科高年级/进阶",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "辅助：仅阅读不可达代码与常量分支两节；完整作业须先具备课程原有编译器。",
+            "scenes": [
+              "focused_reading"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          }
+        ],
+        "route_appends": [],
+        "research_support": {
+          "route_patch_proposal": {
+            "route_id": "route.compiler.core",
+            "expected_previous_node_refs": [
+              "cs.compiler.pipeline",
+              "cs.compiler.lexical-analysis",
+              "cs.compiler.recursive-descent",
+              "cs.compiler.finite-automata",
+              "cs.compiler.predictive-parsing",
+              "cs.compiler.symbol-tables",
+              "cs.compiler.static-type-checking",
+              "cs.compiler.lr-parsing",
+              "cs.compiler.intermediate-representation",
+              "cs.compiler.control-flow-graphs",
+              "cs.compiler.dominance",
+              "cs.compiler.ssa",
+              "cs.compiler.live-variable-analysis",
+              "cs.compiler.ssa-construction",
+              "cs.compiler.constant-propagation",
+              "cs.compiler.dead-code-elimination"
+            ],
+            "append_node_refs": [
+              "cs.compiler.sccp",
+              "cs.compiler.unreachable-control-flow"
+            ]
+          },
+          "node_next_patch_proposal": [
+            {
+              "node_id": "cs.compiler.constant-propagation",
+              "append_next_refs": [
+                "cs.compiler.sccp"
+              ]
+            },
+            {
+              "node_id": "cs.compiler.dead-code-elimination",
+              "append_next_refs": [
+                "cs.compiler.unreachable-control-flow"
+              ]
+            }
+          ],
+          "notes": "纯听U，作者与时长未知；复用LLVM及2019讲义ID。限定合法SSA、entry无前驱/phi，按块名唯一边（同目标分支合并），纯i32环绕、print与除零陷阱；不含内存、LLVM poison/undef、异常CFG、谓词推导、通用终止性证明。只对有限终止夹具测试，未运行正式CLI或真实LLVM。"
+        },
+        "lab": {
+          "language": "JavaScript",
+          "counts": {
+            "diamondPrograms": 400,
+            "loopPrograms": 200,
+            "edgeCases": 4,
+            "semantic": 5418,
+            "analysisSoundness": 18809,
+            "structure": 7964,
+            "precision": 1002
+          },
+          "scope": "V8实际执行，生成400个分支、200个循环、4个专项程序；闭式预期返回/输出/陷阱对照、运行时路径/值检查及φ前驱一致性。"
+        }
+      }
+    },
+    {
+      "comment": 7307862144,
+      "review_comment": 7310140505,
+      "payload": {
+        "schema_version": "0.2.0",
+        "status": "candidate",
+        "task": "R-013 v0.9 / R-008 v0.58",
+        "baseline": {
+          "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+          "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+          "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+          "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+        },
+        "depends_on": {
+          "comments": [
+            7307702906,
+            7307162458,
+            7307804569
+          ],
+          "condition": "Builder正式映射；不进入冻结首批"
+        },
+        "node_appends": [
+          {
+            "id": "cs.compiler.natural-loops",
+            "title": "自然循环与循环规范化",
+            "objectives": [
+              "根据支配关系识别回边",
+              "从回边逆向遍历求自然循环并按头合并",
+              "区分header、latch、preheader、exiting block与exit block",
+              "区分自然循环与多入口不可约控制流"
+            ],
+            "concepts": [
+              "natural loop",
+              "backedge",
+              "header",
+              "latch",
+              "preheader",
+              "irreducible CFG",
+              "loop nesting"
+            ],
+            "required": [
+              "cs.compiler.control-flow-graphs",
+              "cs.compiler.dominance"
+            ],
+            "suggested": [
+              "cs.compiler.unreachable-control-flow"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs4120.2022sp.cflow",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.llvm.18-1-8.loop-terminology",
+                "role": "supplementary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.natural-loops.model",
+                "title": "从CFG识别自然循环",
+                "prompt": "实现可达性、支配关系固定点、回边枚举及逆向前驱闭包；构造自环、多回边、嵌套与双入口环，检查preheader条件。",
+                "completion_criteria": [
+                  "只分析入口可达节点",
+                  "回边目标支配来源；停止在header",
+                  "同头合并，不把任意SCC视为自然循环",
+                  "唯一外部前驱还需只有header一个后继才算preheader"
+                ],
+                "solution": "从入口求可达集与前驱；初始化支配集并交集迭代。对每条a→h且h支配a的边，从a沿前驱走到h为止。同头结果取并集，latch记录每个a；外出边由循环内指向外部。唯一外部前驱若无其他后继即为preheader。不可约多入口环不必包含可识别自然循环。本实验不重写CFG创建preheader，也不声称复现完整LLVM LoopInfo。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/cflow/",
+                  "https://releases.llvm.org/18.1.8/docs/LoopTerminology.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.natural-loops.concept",
+                "prompt": "入口E分别进入A与B，A→B且B→A，两者均可达。这个环是否必然是自然循环？",
+                "answer": "不是。A与B都不能支配另一节点，因此该两节点环没有支配意义的回边与唯一入口。这是不可约控制流的简单例子。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/cflow/",
+                  "https://releases.llvm.org/18.1.8/docs/LoopTerminology.html"
+                ]
+              }
+            ],
+            "next_refs": [
+              "cs.compiler.licm"
+            ],
+            "next_notes": [
+              "下一步：LICM；预头不存在时须先规范化或保守跳过。"
+            ]
+          },
+          {
+            "id": "cs.compiler.licm",
+            "title": "循环不变量外提（LICM）",
+            "objectives": [
+              "区分循环不变与可以安全外提",
+              "按SSA依赖迭代识别不变计算",
+              "在已有preheader移动无副作用且全定义的标量指令",
+              "检查零次循环、异常与输出语义"
+            ],
+            "concepts": [
+              "loop invariant",
+              "code motion",
+              "speculation safety",
+              "preheader",
+              "SSA def-use",
+              "zero-trip loop",
+              "profitability"
+            ],
+            "required": [
+              "cs.compiler.natural-loops",
+              "cs.compiler.ssa"
+            ],
+            "suggested": [
+              "cs.compiler.dead-code-elimination",
+              "cs.compiler.sccp"
+            ],
+            "resource_refs": [
+              {
+                "resource_id": "res.cornell.cs4120.2022sp.cflow",
+                "role": "primary"
+              },
+              {
+                "resource_id": "res.llvm.18-1-8.loop-terminology",
+                "role": "supplementary"
+              },
+              {
+                "resource_id": "res.llvm.18-1-8.passes",
+                "role": "supplementary"
+              }
+            ],
+            "practice": [
+              {
+                "id": "practice.compiler.licm.model",
+                "title": "实现安全的标量LICM",
+                "prompt": "用带phi的教学i32 IR，对已有preheader的自然循环反复移动安全且操作数在preheader可用的算术；对照0、1、多次执行及条件陷阱。",
+                "completion_criteria": [
+                  "按依赖顺序外提p=a*3及q=p+7",
+                  "不移动phi、循环携带值、print或可能除零的div",
+                  "无preheader时跳过；保留原IR",
+                  "优化前后返回、打印、陷阱一致；解释零次时可能增加计算"
+                ],
+                "solution": "先求自然循环及preheader。以参数、preheader或支配preheader的外部定义作为可用值，反复扫描循环中的全定义纯标量指令，操作数均可用时按依赖顺序移入preheader并登记新定义。不能仅以操作数不变就移动可能陷阱的指令；本模型全部拒绝div，避免零次或条件分支被提前执行。移动后不改变CFG及phi入边。零次循环时提前计算可能无收益；不包含真实成本模型、内存或LLVM未定义值。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/cflow/",
+                  "https://releases.llvm.org/18.1.8/docs/LoopTerminology.html",
+                  "https://releases.llvm.org/18.1.8/docs/Passes.html"
+                ]
+              }
+            ],
+            "review": [
+              {
+                "id": "review.compiler.licm.concept",
+                "prompt": "while n>0 的循环体包含5/d，d在循环中不变；若n=0且d=0，能否把除法无条件移到preheader？",
+                "answer": "不能。在本教学IR中原程序不执行循环体，不触发除零；外提后将提前触发异常。必须证明运算可安全推测执行或原指令必执行且保留异常/副作用顺序。",
+                "sources": [
+                  "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/cflow/",
+                  "https://releases.llvm.org/18.1.8/docs/Passes.html"
+                ]
+              }
+            ],
+            "next_refs": [],
+            "next_notes": [
+              "后续归纳变量、强度削减、寄存器分配。"
+            ]
+          }
+        ],
+        "resource_appends": [
+          {
+            "id": "res.cornell.cs4120.2022sp.cflow",
+            "title": "Cornell CS 4120 — Control-flow analysis",
+            "authors": null,
+            "institution": "Cornell University",
+            "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/cflow/",
+            "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/cflow/",
+            "observed_version": "2022 Spring",
+            "checked_at": "2026-12-01",
+            "evidence": "实际读取官方HTML第8–57行：单入口、支配与自然循环、同头合并、循环不变分析与异常/副作用限制。单篇署名未确认；不沿用90/10经验值作为保证。",
+            "type": "article",
+            "difficulty": "本科高年级",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "主线：先读自然循环与逆向遍历，再读LICM分析；结合原创SSA实验。",
+            "scenes": [
+              "focused_reading",
+              "systematic"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          },
+          {
+            "id": "res.llvm.18-1-8.loop-terminology",
+            "title": "LLVM 18.1.8 — Loop Terminology (and Canonical Forms)",
+            "authors": null,
+            "institution": "LLVM Project",
+            "requested_url": "https://releases.llvm.org/18.1.8/docs/LoopTerminology.html",
+            "resolved_url": "https://releases.llvm.org/18.1.8/docs/LoopTerminology.html",
+            "observed_version": "18.1.8",
+            "checked_at": "2026-12-01",
+            "evidence": "实际读取官方HTML第17–70行：最大单入口强连通区域、preheader、latch、exiting/exit区别、自环、不可约控制流。单篇署名未知。",
+            "type": "article",
+            "difficulty": "进阶",
+            "language": "英语",
+            "fee": "公开免费阅读",
+            "duration_minutes": null,
+            "recommendation": "辅助/速查：区分循环结构术语；注意无回路的单节点不是循环。",
+            "scenes": [
+              "focused_reading"
+            ],
+            "audio_grade": "U",
+            "audio_evidence": null,
+            "parent_id": null
+          }
+        ],
+        "route_appends": [],
+        "research_support": {
+          "route_patch_proposal": {
+            "route_id": "route.compiler.core",
+            "expected_previous_node_refs": [
+              "cs.compiler.pipeline",
+              "cs.compiler.lexical-analysis",
+              "cs.compiler.recursive-descent",
+              "cs.compiler.finite-automata",
+              "cs.compiler.predictive-parsing",
+              "cs.compiler.symbol-tables",
+              "cs.compiler.static-type-checking",
+              "cs.compiler.lr-parsing",
+              "cs.compiler.intermediate-representation",
+              "cs.compiler.control-flow-graphs",
+              "cs.compiler.dominance",
+              "cs.compiler.ssa",
+              "cs.compiler.live-variable-analysis",
+              "cs.compiler.ssa-construction",
+              "cs.compiler.constant-propagation",
+              "cs.compiler.dead-code-elimination",
+              "cs.compiler.sccp",
+              "cs.compiler.unreachable-control-flow"
+            ],
+            "append_node_refs": [
+              "cs.compiler.natural-loops",
+              "cs.compiler.licm"
+            ]
+          },
+          "node_next_patch_proposal": [
+            {
+              "node_id": "cs.compiler.dominance",
+              "append_next_refs": [
+                "cs.compiler.natural-loops"
+              ]
+            },
+            {
+              "node_id": "cs.compiler.unreachable-control-flow",
+              "append_next_refs": [
+                "cs.compiler.natural-loops"
+              ]
+            }
+          ],
+          "notes": "限定合法、入口无前驱的SSA；输入是32位整数，add/sub/mul环绕，div显式除零陷阱，print可观察。不创建preheader、不含内存/alias/poison/undef/异常CFG；不宣称完整LLVM LICM或任意SSA验证。资源U，作者与时长未知。复用既有LLVM Passes ID；正式Schema CLI及页面未执行。"
+        },
+        "lab": {
+          "language": "JavaScript",
+          "counts": {
+            "graphCases": 4096,
+            "loopChecks": 19936,
+            "programCases": 216,
+            "semanticChecks": 432,
+            "structureChecks": 223
+          },
+          "scope": "V8实际执行；4096个入口无前驱的四节点图，独立删点可达性与避开header的前向可达oracle；216组有限终止SSA输入，BigInt闭式及打印/除零oracle，计算量计数及结构检查。"
+        }
+      }
+    }
+  ]
+}

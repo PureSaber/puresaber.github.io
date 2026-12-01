@@ -1,0 +1,295 @@
+{
+  "comment": 7318833586,
+  "review_comment": 7319608700,
+  "payload": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-013 v0.16 / R-008 v0.65",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "database_candidate": "7d5b4d5326f4e46ef847e6a934cd9a802d369b90",
+      "compiler_candidate": "bffed84997589485b7b6c45fb0af4f45dc7ffa69",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+    },
+    "depends_on": {
+      "comments": [
+        7316990318,
+        7318222033,
+        7318767381,
+        7318791564
+      ],
+      "condition": "v0.15概念分项已通过；V-069-01修订待独立复审。JIT实验不使用v0.15 VM源码；正式route追加需在前置候选节点接入之后。"
+    },
+    "node_appends": [
+      {
+        "id": "cs.compiler.tiered-jit",
+        "title": "JIT与分层编译成本",
+        "objectives": [
+          "区分解释执行、基线JIT、优化JIT与AOT",
+          "解释执行反馈与热点升级的意义",
+          "用编译开销加执行成本模型比较短任务和长期热点",
+          "区分实际引擎架构、历史实现和教学阈值"
+        ],
+        "concepts": [
+          "JIT",
+          "baseline compiler",
+          "optimizing compiler",
+          "tiering",
+          "hotness",
+          "warmup",
+          "compile overhead",
+          "on-stack replacement"
+        ],
+        "required": [
+          "cs.compiler.intermediate-representation"
+        ],
+        "suggested": [
+          "cs.compiler.bytecode-vm",
+          "cs.compiler.control-flow-graphs"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.v8.sparkplug.2021",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.v8.maglev.2023",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.tiered-jit.cost-model",
+            "title": "分层编译的抽象成本实验",
+            "prompt": "模拟解释、基线、优化三层；调用次数超过两个阈值时分别支付升级成本，记录各层调用次数和总成本。用分段公式验证，特别检查零次调用、恰好到阈值和阈值后第一次调用。",
+            "completion_criteria": [
+              "只在实际进入下一层时计一次编译成本",
+              "各层执行次数之和等于总调用次数",
+              "与独立分段计算一致",
+              "区分假设成本单位和真实时间，不将阈值当作V8参数"
+            ],
+            "solution": "逐次执行，已执行次数达到阈值后在下一次调用前升级；将该层编译开销一次性加入，再加本次执行成本。短调用序列可能不值得升级，长热点可能摊薄开销。真实引擎还有异步编译、缓存、失效与其他预算。",
+            "sources": [
+              "https://v8.dev/blog/sparkplug",
+              "https://v8.dev/blog/maglev"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.tiered-jit.concept",
+            "prompt": "一个优化版本的每次执行更快，为什么不总是在第一次调用前就生成它？",
+            "answer": "生成优化代码本身消耗时间和资源；短任务可能无法摊薄开销，早期反馈也可能不稳定。分层允许较快启动并按运行信息逐步优化。",
+            "sources": [
+              "https://v8.dev/blog/sparkplug",
+              "https://v8.dev/blog/maglev"
+            ]
+          }
+        ],
+        "next_refs": [
+          "cs.compiler.speculation-deoptimization"
+        ],
+        "next_notes": [
+          "后续学习基于反馈的推测、guard、去优化和恢复执行。"
+        ]
+      },
+      {
+        "id": "cs.compiler.speculation-deoptimization",
+        "title": "推测优化、Guard与去优化",
+        "objectives": [
+          "区分运行时观察和对所有输入成立的事实",
+          "用guard验证整数表示假设并处理溢出",
+          "解释去优化需要恢复的抽象执行状态",
+          "避免恢复时重复已经发生的副作用"
+        ],
+        "concepts": [
+          "runtime feedback",
+          "speculative optimization",
+          "guard",
+          "deoptimization",
+          "frame state",
+          "representation selection",
+          "side effect",
+          "OSR"
+        ],
+        "required": [
+          "cs.compiler.tiered-jit",
+          "cs.compiler.intermediate-representation"
+        ],
+        "suggested": [
+          "cs.compiler.ssa",
+          "cs.compiler.stack-frames",
+          "cs.compiler.bytecode-vm"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.v8.maglev.2023",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.v8.sparkplug.2021",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.speculation-deoptimization.guard-model",
+            "title": "受保护的整数加法与恢复点",
+            "prompt": "模拟先记录a再执行a+b的Number/String原语程序；推测int32快路径，类型、范围或负零不符合条件时在加法前恢复通用执行。用JavaScript直接加法及副作用序列作对照。",
+            "completion_criteria": [
+              "整数快路径不把溢出结果错误地截断",
+              "字符串拼接、浮点、NaN、无穷及负零语义与直接加法一致",
+              "失败guard恢复到加法而不重复记录a",
+              "明确这是教学模型而非真正JIT、机器代码或通用JS优化"
+            ],
+            "solution": "记录副作用后保存抽象恢复点及操作数；只有两个输入与结果都满足所选int32表示且无负零时才用位运算表示，否则保留通用加法。真实去优化会根据编译元数据恢复解释器状态，也可能涉及多帧和不同表示；示例不模拟其机器级过程。",
+            "sources": [
+              "https://v8.dev/blog/maglev"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.speculation-deoptimization.concept",
+            "prompt": "某次推测整数加法的guard失败，而且此前已经执行了打印操作，能否简单从函数开头重新执行？",
+            "answer": "通常不能。可能重复已经发生的可观察副作用；应恢复到语义等价的执行位置并重建所需状态。Guard失败不是程序错误，本例退回通用执行。",
+            "sources": [
+              "https://v8.dev/blog/maglev"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "可选进阶：真实JIT观测、性能分析、GC与运行时接口；不将它们设为主线硬先修。"
+        ]
+      }
+    ],
+    "resource_appends": [
+      {
+        "id": "res.v8.sparkplug.2021",
+        "title": "Sparkplug — a non-optimizing JavaScript compiler",
+        "authors": [
+          "Leszek Swirski"
+        ],
+        "institution": "V8 project",
+        "requested_url": "https://v8.dev/blog/sparkplug",
+        "resolved_url": "https://v8.dev/blog/sparkplug",
+        "observed_version": "2021-05-27；V8 9.1 / Chrome 91历史文章",
+        "checked_at": "2026-12-01",
+        "evidence": "实际读取正文21–38、51–65、69–80及102–106行；说明基线编译、与解释器兼容的帧、OSR及作者。历史文章不能证明2026年的默认架构或flags。",
+        "type": "article",
+        "difficulty": "本科高年级",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "先读快速编译及解释器帧两节，理解基线编译为何减少解释分派开销；性能数据只视为当年特定实验。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      },
+      {
+        "id": "res.v8.maglev.2023",
+        "title": "Maglev - V8’s Fastest Optimizing JIT",
+        "authors": [
+          "Toon Verwaest",
+          "Leszek Swirski",
+          "Victor Gomes",
+          "Olivier Flückiger",
+          "Darius Mercadier",
+          "Camillo Bruni"
+        ],
+        "institution": "V8 project",
+        "requested_url": "https://v8.dev/blog/maglev",
+        "resolved_url": "https://v8.dev/blog/maglev",
+        "observed_version": "2023-12-05；Chrome M117历史架构说明",
+        "checked_at": "2026-12-01",
+        "evidence": "实际读取正文15–18、34–61、62–69、83–92和109行；运行反馈、SSA、guard、帧恢复元数据、表示选择及作者。",
+        "type": "article",
+        "difficulty": "本科高年级",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "精读Known Node Information、Deoptimization与Representation Selection；结合已有SSA和寄存器知识，理解优化假设及恢复。历史层级结构不代表当下全部平台的默认实现。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      }
+    ],
+    "route_appends": [],
+    "research_support": {
+      "route_patch_proposal": {
+        "route_id": "route.compiler.core",
+        "expected_previous_node_refs": [
+          "cs.compiler.pipeline",
+          "cs.compiler.lexical-analysis",
+          "cs.compiler.recursive-descent",
+          "cs.compiler.finite-automata",
+          "cs.compiler.predictive-parsing",
+          "cs.compiler.symbol-tables",
+          "cs.compiler.static-type-checking",
+          "cs.compiler.lr-parsing",
+          "cs.compiler.intermediate-representation",
+          "cs.compiler.control-flow-graphs",
+          "cs.compiler.dominance",
+          "cs.compiler.ssa",
+          "cs.compiler.live-variable-analysis",
+          "cs.compiler.ssa-construction",
+          "cs.compiler.constant-propagation",
+          "cs.compiler.dead-code-elimination",
+          "cs.compiler.sccp",
+          "cs.compiler.unreachable-control-flow",
+          "cs.compiler.natural-loops",
+          "cs.compiler.licm",
+          "cs.compiler.induction-variables",
+          "cs.compiler.strength-reduction",
+          "cs.compiler.instruction-selection",
+          "cs.compiler.register-allocation",
+          "cs.compiler.graph-coloring-allocation",
+          "cs.compiler.ssa-destruction",
+          "cs.compiler.calling-convention",
+          "cs.compiler.stack-frames",
+          "cs.compiler.closure-conversion",
+          "cs.compiler.tracing-gc",
+          "cs.compiler.bytecode-vm",
+          "cs.compiler.bytecode-verification"
+        ],
+        "append_node_refs": [
+          "cs.compiler.tiered-jit",
+          "cs.compiler.speculation-deoptimization"
+        ]
+      },
+      "node_next_patch_proposal": [
+        {
+          "node_id": "cs.compiler.bytecode-verification",
+          "append_next_refs": [
+            "cs.compiler.tiered-jit"
+          ]
+        }
+      ],
+      "notes": "采用历史V8项目文章作实例，不声称最新默认层级；U，两条公开阅读资源，时长未知。模型成本是抽象整数，guard限Number/String原语，非真实机器码。"
+    },
+    "lab": {
+      "language": "JavaScript",
+      "counts": {
+        "costCases": 2025,
+        "costAssertions": 8100,
+        "guardCases": 578,
+        "guardAssertions": 2312,
+        "fast": 37,
+        "deopt": 252,
+        "generic": 289
+      },
+      "scope": "固定三层串行成本及单操作恢复点，非V8实际阈值、计时、OSR实现或通用JS语义。未执行正式CLI。"
+    }
+  }
+}
