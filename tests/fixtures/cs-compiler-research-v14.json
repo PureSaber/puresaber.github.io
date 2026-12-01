@@ -1,0 +1,274 @@
+{
+  "comment": 7315213459,
+  "review_comment": 7316286338,
+  "payload": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-013 v0.14 / R-008 v0.63",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2",
+      "compiler_candidate": "7910dc1de0b71228af3a1584feb7a0fb48e2fd7f",
+      "database_candidate": "7d5b4d5326f4e46ef847e6a934cd9a802d369b90"
+    },
+    "depends_on": {
+      "comments": [
+        7313615043,
+        7314893475,
+        7315164756
+      ],
+      "condition": "按既有schema映射；v0.12/0.13教学分项已通过，正式映射仍待Builder；本轮待独立审核，不进入冻结首批"
+    },
+    "node_appends": [
+      {
+        "id": "cs.compiler.closure-conversion",
+        "title": "闭包转换、共享捕获与对象生命周期",
+        "objectives": [
+          "区分自由变量、词法绑定和函数参数",
+          "将闭包表示为代码指针与环境",
+          "用共享可变cell保持捕获语义，区分不同调用产生的环境",
+          "解释逃逸对象为何不能依赖已销毁栈帧；了解逃逸分析可避免不必要的堆分配"
+        ],
+        "concepts": [
+          "closure conversion",
+          "free variable",
+          "lexical scope",
+          "environment",
+          "shared mutable cell",
+          "escape analysis",
+          "stack versus heap lifetime"
+        ],
+        "required": [
+          "cs.compiler.symbol-tables",
+          "cs.programming.functions"
+        ],
+        "suggested": [
+          "cs.compiler.stack-frames"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.cornell.cs4120.2022sp.functional",
+            "role": "primary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.closure-conversion.model",
+            "title": "闭包共享环境与独立实例",
+            "prompt": "实现makePair(start)，返回共享可变cell的inc和read闭包，显式用code/env表示。创建两组闭包，交错更新并读取，使用原生JavaScript闭包对照。",
+            "completion_criteria": [
+              "返回后仍能访问捕获cell",
+              "同一次工厂调用的inc/read共享cell",
+              "不同调用互不干扰",
+              "显式环境调用与原生闭包输出一致",
+              "说明这里只实现共享绑定示例，不是通用闭包转换器"
+            ],
+            "solution": "每次调用新建cell；两个闭包各持有环境记录但指向同一个cell。调用时将环境传入代码，更新cell而非复制旧值。退出工厂函数后cell通过可达闭包保持生命周期。不可变捕获可复制值；实际语言/编译器可用逃逸分析或其他等价表示，不保证所有捕获都实际在堆上。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/functional/"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.closure-conversion.concept",
+            "prompt": "两个闭包捕获同一可变绑定，如果转换时各复制一份初始值，会发生什么？",
+            "answer": "之后的赋值无法被另一个闭包观察，改变原语义。应共享绑定或使用等价表示；不同工厂调用的绑定应独立。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/functional/"
+            ]
+          }
+        ],
+        "next_refs": [
+          "cs.compiler.tracing-gc"
+        ],
+        "next_notes": [
+          "进一步学习根集合、对象图可达性和GC；不把汇编ABI设为闭包入门硬先修。"
+        ]
+      },
+      {
+        "id": "cs.compiler.tracing-gc",
+        "title": "堆对象可达性与追踪式垃圾回收",
+        "objectives": [
+          "从栈、寄存器、全局等根集合确定对象可达性",
+          "实现停止mutator的标记清除",
+          "解释普通引用计数为何无法回收无根循环",
+          "区分可达但不再使用、不可达、碎片化与压缩"
+        ],
+        "concepts": [
+          "heap",
+          "GC roots",
+          "object graph",
+          "mark-sweep",
+          "tricolor abstraction",
+          "reference counting",
+          "cycle",
+          "fragmentation"
+        ],
+        "required": [
+          "cs.programming.collections"
+        ],
+        "suggested": [
+          "cs.compiler.closure-conversion",
+          "cs.compiler.stack-frames"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.cornell.cs4120.2022sp.gc",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.cornell.cs4120.2022sp.functional",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.tracing-gc.model",
+            "title": "对象图标记清除与循环引用对照",
+            "prompt": "用Map表示对象ID到引用列表；以显式根集合执行迭代标记，再扫描回收不可达对象。实现仅用于固定快照的零引用计数级联回收作对照；检查无根环、可达环、重复根、空图、悬空引用。",
+            "completion_criteria": [
+              "所有可达节点保留、不可达节点回收",
+              "无根环可由追踪回收但普通计数可能保留",
+              "重复根与自环正确",
+              "输入图不修改，二次回收幂等",
+              "明确模型为静止对象图，无并发、弱引用、终结器或真实内存释放"
+            ],
+            "solution": "从根启动工作栈，标记首次访问对象并加入其后继，直到没有待处理对象。扫描所有对象保留标记集合，其余逻辑回收。固定快照引用计数先统计根及入边，递归消除零计数节点，无法消除彼此引用的无根环。真实GC还需准确定位指针，并处理语言语义和并发；可达不是必然未来会使用。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/gc/"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.tracing-gc.concept",
+            "prompt": "A和B相互引用，但根集合无法到达二者。简单引用计数与标记清除分别如何处理？",
+            "answer": "两者引用计数均非零，朴素零计数回收会保留它们；追踪从根出发不会标记二者，因此可以回收。真实引用计数实现可能另有循环检测。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/gc/"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "后续复制式GC、分代GC、屏障、解释器与JIT；当前不要求先学闭包才能理解一般对象图。"
+        ]
+      }
+    ],
+    "resource_appends": [
+      {
+        "id": "res.cornell.cs4120.2022sp.functional",
+        "title": "Cornell CS 4120 — Functional Language Features",
+        "authors": null,
+        "institution": "Cornell University",
+        "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/functional/",
+        "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/functional/",
+        "observed_version": "CS 4120 Spring 2022",
+        "checked_at": "2026-12-01",
+        "evidence": "实际读取 Closures and closure conversion、Escaping variables、Static link chains、Escape analysis 正文；第24–118行说明环境参数、共享赋值、逃逸及栈分配可能性。",
+        "type": "lecture_notes",
+        "difficulty": "本科高年级",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "主线：仅精读闭包转换及逃逸分析章节；区分共享可变绑定和复制不可变值。讲义对部分语言及尾调用的概括不作为本实验语义依据。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      },
+      {
+        "id": "res.cornell.cs4120.2022sp.gc",
+        "title": "Cornell CS 4120 — Memory Management and Garbage Collection",
+        "authors": null,
+        "institution": "Cornell University",
+        "requested_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/gc/",
+        "resolved_url": "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/gc/",
+        "observed_version": "CS 4120 Spring 2022",
+        "checked_at": "2026-12-01",
+        "evidence": "实际读取 Allocation and memory management、Reference counting、Garbage collection via traversal、Finding pointers、Mark and sweep；第2–87行提供根、循环、三色遍历和回收依据。",
+        "type": "lecture_notes",
+        "difficulty": "本科高年级",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "主线：阅读根可达性、朴素引用计数、标记清除；不把讲义中的性能估算或历史实现描述当成现代GC实测结论。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      }
+    ],
+    "route_appends": [],
+    "research_support": {
+      "route_patch_proposal": {
+        "route_id": "route.compiler.core",
+        "expected_previous_node_refs": [
+          "cs.compiler.pipeline",
+          "cs.compiler.lexical-analysis",
+          "cs.compiler.recursive-descent",
+          "cs.compiler.finite-automata",
+          "cs.compiler.predictive-parsing",
+          "cs.compiler.symbol-tables",
+          "cs.compiler.static-type-checking",
+          "cs.compiler.lr-parsing",
+          "cs.compiler.intermediate-representation",
+          "cs.compiler.control-flow-graphs",
+          "cs.compiler.dominance",
+          "cs.compiler.ssa",
+          "cs.compiler.live-variable-analysis",
+          "cs.compiler.ssa-construction",
+          "cs.compiler.constant-propagation",
+          "cs.compiler.dead-code-elimination",
+          "cs.compiler.sccp",
+          "cs.compiler.unreachable-control-flow",
+          "cs.compiler.natural-loops",
+          "cs.compiler.licm",
+          "cs.compiler.induction-variables",
+          "cs.compiler.strength-reduction",
+          "cs.compiler.instruction-selection",
+          "cs.compiler.register-allocation",
+          "cs.compiler.graph-coloring-allocation",
+          "cs.compiler.ssa-destruction",
+          "cs.compiler.calling-convention",
+          "cs.compiler.stack-frames"
+        ],
+        "append_node_refs": [
+          "cs.compiler.closure-conversion",
+          "cs.compiler.tracing-gc"
+        ]
+      },
+      "node_next_patch_proposal": [
+        {
+          "node_id": "cs.compiler.stack-frames",
+          "append_next_refs": [
+            "cs.compiler.closure-conversion",
+            "cs.compiler.tracing-gc"
+          ]
+        }
+      ],
+      "notes": "闭包与一般GC可并行：不强制将栈帧或闭包设成GC硬依赖。两条官方归档讲义粒度；U，不入完全纯听。Crafting Interpreters两章本轮访问400，未纳入资源。"
+    },
+    "lab": {
+      "language": "JavaScript",
+      "counts": {
+        "closureCases": 500,
+        "closureChecks": 80000,
+        "graphs": 4396,
+        "gcChecks": 21983,
+        "rcChecks": 4397,
+        "rejections": 2
+      },
+      "scope": "隔离V8实际执行，原生JS闭包及Floyd–Warshall传递闭包作为独立对照；静态对象图逻辑回收而非真正GC。"
+    }
+  }
+}

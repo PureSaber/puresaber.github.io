@@ -41,6 +41,7 @@ jobs:
           node tests/fixtures/lab-compiler-register-allocation.mjs
           node tests/fixtures/lab-compiler-ssa-destruction.mjs
           node tests/fixtures/lab-compiler-calling-convention.mjs
+          node tests/fixtures/lab-compiler-runtime.mjs
           mkdir compiler-preview-source
           git archive HEAD | tar -x -C compiler-preview-source
           python3 tests/cs_compiler_preview.py prepare compiler-preview-source "$RUNNER_TEMP/cs-compiler-candidate.json" tests/fixtures/lab-compiler-front-end.mjs
@@ -69,6 +70,12 @@ jobs:
         run: |
           set -euo pipefail
           "$RUNNER_TEMP/cs-compiler-browser/bin/python" tests/cs_compiler_preview.py browser compiler-preview-site "$RUNNER_TEMP/cs-compiler-evidence"
+          git diff --exit-code
+      - name: Verify frozen progress upgrade on desktop and mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/cs-compiler-browser/bin/python" tests/cs_compiler_migration.py compiler-preview-site learn/computer-science/studio/catalog.json
           git diff --exit-code
       - name: Save screenshots only (no site or deployment)
         if: always()
