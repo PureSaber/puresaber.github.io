@@ -1,0 +1,26 @@
+name: CS Learning compiler candidate schema verification
+on:
+  push:
+    branches:
+      - cs-learning/b008-compiler-candidate
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify exact source and formal compiler schema
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git hash-object learn/computer-science/studio/catalog.json)" = "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+          python3 --version
+          node --version
+          node tests/cs_compiler_candidate.mjs > "$RUNNER_TEMP/cs-compiler-candidate.json"
+          python3 scripts/validate_cs_catalog.py "$RUNNER_TEMP/cs-compiler-candidate.json"
+          git diff --exit-code
