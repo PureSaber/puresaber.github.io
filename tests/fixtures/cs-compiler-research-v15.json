@@ -1,0 +1,278 @@
+{
+  "comment": 7316990318,
+  "review_comment": 7319608700,
+  "payload": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-013 v0.15 / R-008 v0.64",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2",
+      "compiler_candidate": "95c022c3a01c2ffa22e96f3359904f827ad9ec8a",
+      "database_candidate": "7d5b4d5326f4e46ef847e6a934cd9a802d369b90"
+    },
+    "depends_on": {
+      "comments": [
+        7315213459,
+        7316286338,
+        7316942571
+      ],
+      "condition": "v0.14教学分项PASS，尚未正式映射；按Builder现有schema映射，冻结首批不变"
+    },
+    "node_appends": [
+      {
+        "id": "cs.compiler.bytecode-vm",
+        "title": "字节码与栈式虚拟机",
+        "objectives": [
+          "区分源代码、字节码与机器码",
+          "跟踪PC、操作数栈和局部变量槽",
+          "解释有符号32位整数算术与分支执行",
+          "区分虚拟机规范与解释/JIT实现"
+        ],
+        "concepts": [
+          "bytecode",
+          "program counter",
+          "operand stack",
+          "local slots",
+          "dispatch",
+          "integer wraparound",
+          "branch"
+        ],
+        "required": [
+          "cs.compiler.intermediate-representation",
+          "cs.programming.functions"
+        ],
+        "suggested": [
+          "cs.compiler.stack-frames",
+          "cs.compiler.control-flow-graphs"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.oracle.jvms.se21.structure",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.oracle.jvms.se21.class-format",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.bytecode-vm.model",
+            "title": "实现单帧整数栈式VM",
+            "prompt": "实现CONST/LOAD/STORE/ADD/SUB/MUL/JZ/JMP/RET；跟踪PC与栈，算术按32位二补码回绕。运行表达式、条件分支及累加循环，对照直接计算。",
+            "completion_criteria": [
+              "保持减法操作数顺序",
+              "两分支及循环结果与独立模型一致",
+              "步数上限能停止不终止程序",
+              "区分虚拟指令索引与真实字节偏移"
+            ],
+            "solution": "从PC读取指令并推进，二元运算先弹右操作数再弹左；跳转修改PC，RET返回栈顶。先验证再执行，使用Math.imul或等价32位乘法。步数预算仅控制教学执行，不证明终止。",
+            "sources": [
+              "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.bytecode-vm.concept",
+            "prompt": "栈内从底到顶是7、3，执行SUB后是什么？字节码是否必然由解释器执行？",
+            "answer": "4，先弹出右操作数3。字节码可解释执行，也可经JIT编译；格式与实现策略不同。",
+            "sources": [
+              "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html"
+            ]
+          }
+        ],
+        "next_refs": [
+          "cs.compiler.bytecode-verification"
+        ],
+        "next_notes": [
+          "后续JIT、解释器性能与运行时优化。"
+        ]
+      },
+      {
+        "id": "cs.compiler.bytecode-verification",
+        "title": "字节码验证与控制流栈效应",
+        "objectives": [
+          "计算指令的弹栈/压栈效应",
+          "验证汇合处栈高度一致",
+          "通过交集分析保证局部变量在所有路径已初始化",
+          "区分静态验证、运行时异常及终止性"
+        ],
+        "concepts": [
+          "stack effect",
+          "worklist",
+          "join",
+          "definite initialization",
+          "control-flow verification",
+          "max stack"
+        ],
+        "required": [
+          "cs.compiler.bytecode-vm",
+          "cs.compiler.control-flow-graphs"
+        ],
+        "suggested": [
+          "cs.compiler.live-variable-analysis",
+          "cs.compiler.static-type-checking"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.oracle.jvms.se21.class-format",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.oracle.jvms.se21.structure",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.bytecode-verification.model",
+            "title": "工作表验证栈高度与局部变量",
+            "prompt": "对教学VM的指令图实施工作表分析；所有指令检查格式，入口可达路径检查栈效应和已初始化槽。构造高度冲突、越界跳转、未初始化、下溢和无限循环反例。",
+            "completion_criteria": [
+              "汇合高度不一致必须拒绝",
+              "初始化集合取交集并重新传播",
+              "拒绝越界跳转、可达fallthrough及非法opcode",
+              "区分验证通过和程序必然终止",
+              "说明仅适用于单类型整数模型"
+            ],
+            "solution": "入口栈高0且参数槽已初始化。传播栈高度与初始化位集合；汇合时高度必须一致、集合取交集；变化则重入队。结构验证不证明终止；无限循环可能合法。RET恰好一项是本模型额外约束，不当作JVM通用规则。",
+            "sources": [
+              "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.bytecode-verification.concept",
+            "prompt": "两条路径到达同一个LOAD指令，只有一条给该局部变量赋值，是否可以通过？",
+            "answer": "不可以；必须在所有可达路径已初始化，汇合取交集而不是并集。栈高一致只是必要条件；真实JVM还需要类型等检查。",
+            "sources": [
+              "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "后续真实字节码类型验证、JIT和运行时安全。"
+        ]
+      }
+    ],
+    "resource_appends": [
+      {
+        "id": "res.oracle.jvms.se21.structure",
+        "title": "Java SE 21 JVMS — The Structure of the Java Virtual Machine",
+        "authors": null,
+        "institution": "Oracle / Java SE",
+        "requested_url": "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html",
+        "resolved_url": "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-2.html",
+        "observed_version": "Java SE 21 JVMS",
+        "checked_at": "2026-12-01",
+        "evidence": "实际读取§2.6–2.6.2（正文219–245行）及章首规范/实现区分（58–60行）；局部变量、操作数栈、每次调用的帧。",
+        "type": "official_documentation",
+        "difficulty": "本科高年级",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "主线：精读2.6、2.6.1、2.6.2；JVM帧与教学单帧模型对照，不把模型伪指令当作真实class文件。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      },
+      {
+        "id": "res.oracle.jvms.se21.class-format",
+        "title": "Java SE 21 JVMS — The class File Format",
+        "authors": null,
+        "institution": "Oracle / Java SE",
+        "requested_url": "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html",
+        "resolved_url": "https://docs.oracle.com/javase/specs/jvms/se21/html/jvms-4.html",
+        "observed_version": "Java SE 21 JVMS",
+        "checked_at": "2026-12-01",
+        "evidence": "实际读取§4.9.2（3661–3676及3732行）与§4.10.2.1–2（6364–6425行）；栈高度、初始化、工作表合并约束。",
+        "type": "official_documentation",
+        "difficulty": "本科高年级",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "主线：先读4.9.2，再将4.10.2的类型推断作为教学分析背景；现代class文件验证还涉及4.10.1类型检查和StackMapTable，不将旧式推断当作唯一当前机制。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      }
+    ],
+    "route_appends": [],
+    "research_support": {
+      "route_patch_proposal": {
+        "route_id": "route.compiler.core",
+        "expected_previous_node_refs": [
+          "cs.compiler.pipeline",
+          "cs.compiler.lexical-analysis",
+          "cs.compiler.recursive-descent",
+          "cs.compiler.finite-automata",
+          "cs.compiler.predictive-parsing",
+          "cs.compiler.symbol-tables",
+          "cs.compiler.static-type-checking",
+          "cs.compiler.lr-parsing",
+          "cs.compiler.intermediate-representation",
+          "cs.compiler.control-flow-graphs",
+          "cs.compiler.dominance",
+          "cs.compiler.ssa",
+          "cs.compiler.live-variable-analysis",
+          "cs.compiler.ssa-construction",
+          "cs.compiler.constant-propagation",
+          "cs.compiler.dead-code-elimination",
+          "cs.compiler.sccp",
+          "cs.compiler.unreachable-control-flow",
+          "cs.compiler.natural-loops",
+          "cs.compiler.licm",
+          "cs.compiler.induction-variables",
+          "cs.compiler.strength-reduction",
+          "cs.compiler.instruction-selection",
+          "cs.compiler.register-allocation",
+          "cs.compiler.graph-coloring-allocation",
+          "cs.compiler.ssa-destruction",
+          "cs.compiler.calling-convention",
+          "cs.compiler.stack-frames",
+          "cs.compiler.closure-conversion",
+          "cs.compiler.tracing-gc"
+        ],
+        "append_node_refs": [
+          "cs.compiler.bytecode-vm",
+          "cs.compiler.bytecode-verification"
+        ]
+      },
+      "node_next_patch_proposal": [
+        {
+          "node_id": "cs.compiler.intermediate-representation",
+          "append_next_refs": [
+            "cs.compiler.bytecode-vm"
+          ]
+        }
+      ],
+      "notes": "两项资料为官方规范、U；Crafting Interpreters两章直接访问400，未纳入。仅教学单类型VM，不是JVM class文件实现。"
+    },
+    "lab": {
+      "language": "JavaScript",
+      "counts": {
+        "arithmetic": 343,
+        "branches": 343,
+        "loops": 201,
+        "peakChecks": 887,
+        "rejections": 15,
+        "initCases": 4
+      },
+      "scope": "单帧、初始化参数、最多30个局部槽、32位整数、指令数组而非二进制；仅可达数据流验证，所有指令静态格式检查；无异常、对象、调用、JIT、类型格或正式CLI。"
+    }
+  }
+}

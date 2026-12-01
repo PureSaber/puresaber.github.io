@@ -39,6 +39,10 @@ LABS = {
     "practice.compiler.stack-frames.model": "lab-compiler-calling-convention.mjs",
     "practice.compiler.closure-conversion.model": "lab-compiler-runtime.mjs",
     "practice.compiler.tracing-gc.model": "lab-compiler-runtime.mjs",
+    "practice.compiler.bytecode-vm.model": "lab-compiler-bytecode.mjs",
+    "practice.compiler.bytecode-verification.model": "lab-compiler-bytecode.mjs",
+    "practice.compiler.tiered-jit.cost-model": "lab-compiler-jit.mjs",
+    "practice.compiler.speculation-deoptimization.guard-model": "lab-compiler-jit.mjs",
 }
 PRACTICES = tuple(LABS)
 
@@ -57,7 +61,7 @@ def prepare(source, candidate, lab):
     assert blob(original) == FROZEN
     data = load(candidate)
     assert data["status"] == "candidate"
-    assert (len(data["nodes"]),len(data["resources"]),len(data["routes"])) == (65,53,6)
+    assert (len(data["nodes"]),len(data["resources"]),len(data["routes"])) == (69,57,6)
     ids = {p["id"] for n in data["nodes"] for p in n["practice"]}
     assert set(PRACTICES) <= ids
     code = (studio / "studio.mjs").read_text(encoding="utf-8")
@@ -91,7 +95,7 @@ def browser_test(site, output):
     resources = {r["id"]: r for r in data["resources"]}
     route_ids = set(route["node_refs"])
     related = {ref["resource_id"] for n in route_ids for ref in nodes[n]["resource_refs"]}
-    assert len(route_ids) == 30 and len(related) == 33
+    assert len(route_ids) == 34 and len(related) == 37
     output.mkdir(parents=True, exist_ok=True)
     with server(site) as url, sync_playwright() as p:
         browser = p.chromium.launch()
@@ -105,7 +109,7 @@ def browser_test(site, output):
             page.on("response", lambda res: errors.append(f"{res.status} {res.url}")
                     if res.url.startswith(url+"/") and res.status >= 400 and not res.url.endswith("/favicon.ico") else None)
             assert page.goto(url+"/learn/computer-science/studio/").ok
-            for section,count in [("routes",6),("nodes",65),("resources",53),("labs",92),("cards",91)]:
+            for section,count in [("routes",6),("nodes",69),("resources",57),("labs",96),("cards",95)]:
                 expect(page.locator(f"#{section} article")).to_have_count(count)
             expect(page.locator(".preview")).to_contain_text("编译原理")
             expect(page.locator("#notice")).to_have_text("")
@@ -130,7 +134,7 @@ def browser_test(site, output):
             page.keyboard.press("Tab")
             expect(page.get_by_role("button",name="清除筛选")).to_be_focused()
             page.keyboard.press("Enter")
-            expect(page.locator("#resource-count")).to_have_text("53 份资料")
+            expect(page.locator("#resource-count")).to_have_text("57 份资料")
             print(f"{label}: skip link, landmark, accessible filter names and keyboard reset PASS")
             node = nodes[route["node_refs"][0]]
             href = "#node-"+node["id"]
@@ -139,7 +143,7 @@ def browser_test(site, output):
             assert page.evaluate("location.hash") == href
             page.screenshot(path=output/f"{label}-compiler-node.png")
             page.locator("#route-filter").select_option(route["id"])
-            expect(page.locator("#resources article")).to_have_count(33)
+            expect(page.locator("#resources article")).to_have_count(37)
             page.locator("#scene").select_option("audio_only")
             expect(page.locator("#resources article")).to_have_count(0)
             page.locator("#scene").select_option("")
@@ -156,11 +160,11 @@ def browser_test(site, output):
                 card.scroll_into_view_if_needed()
                 page.screenshot(path=output/f"{label}-{rid.rsplit('.',1)[-1]}-hint.png")
             page.locator("#query").fill("")
-            expect(page.locator("#resources article")).to_have_count(33)
+            expect(page.locator("#resources article")).to_have_count(37)
             page.locator("#topic").select_option(node["id"])
             expect(page.locator("#resources article")).to_have_count(len(node["resource_refs"]))
             page.get_by_role("button", name="清除筛选").click()
-            expect(page.locator("#resources article")).to_have_count(53)
+            expect(page.locator("#resources article")).to_have_count(57)
 
             # Exercise repeated downloads on the original page first. If an event
             # times out, retain that failure and isolate the remaining links;
@@ -227,7 +231,7 @@ def browser_test(site, output):
             status = page.locator(f'[id="status-{node["id"]}"]')
             status.select_option("completed")
             page.locator(f'[id="save-{node["id"]}"]').click()
-            expect(page.locator("#summary h3")).to_have_text("1 / 65 知识点已完成")
+            expect(page.locator("#summary h3")).to_have_text("1 / 69 知识点已完成")
             expect(page.locator("#notice")).to_have_text(f'进度已保存：{node["title"]} · 已完成。')
             review = node["review"][0]
             card = page.locator("#cards article").filter(has_text=review["prompt"])
@@ -236,11 +240,11 @@ def browser_test(site, output):
             card.locator("summary").click()
             expect(card.locator(".answer")).to_be_visible()
             card.get_by_role("button",name="独立答对").click()
-            expect(page.locator("#cards article")).to_have_count(90)
+            expect(page.locator("#cards article")).to_have_count(94)
             page.reload()
             expect(status).to_have_value("completed")
             expect(done).to_have_text("取消完成")
-            expect(page.locator("#cards article")).to_have_count(90)
+            expect(page.locator("#cards article")).to_have_count(94)
             with page.expect_download() as dl:
                 page.locator("#export").click()
             exported = load(Path(dl.value.path()))
@@ -248,7 +252,7 @@ def browser_test(site, output):
             assert exported["practice"][PRACTICES[0]]["completed"] is True
             assert exported["review"][review["id"]]["attempts"] == 1
             assert not errors, errors
-            print(f"{label}: counts, route, search, facets, 30 lab downloads, progress, review and export PASS")
+            print(f"{label}: counts, route, search, facets, 34 lab downloads, progress, review and export PASS")
             ctx.close()
         browser.close()
         assert not shared_failures, f'Unresolved shared-page download failures: {shared_failures}'

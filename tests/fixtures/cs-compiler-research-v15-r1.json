@@ -1,0 +1,48 @@
+{
+  "comment": 7318767381,
+  "review_comment": 7319608700,
+  "payload": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-013 v0.15.1 / R-008 v0.64.1",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "database_candidate": "7d5b4d5326f4e46ef847e6a934cd9a802d369b90",
+      "compiler_candidate": "bffed84997589485b7b6c45fb0af4f45dc7ffa69",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+    },
+    "revision_of": 7316990318,
+    "review_finding": "V-069-01 / #7318222033",
+    "operation": "replace_original_lab_source_only",
+    "expected_source_comment": 7316990318,
+    "practice_ids": [
+      "practice.compiler.bytecode-vm.model",
+      "practice.compiler.bytecode-verification.model"
+    ],
+    "node_appends": [],
+    "resource_appends": [],
+    "route_appends": [],
+    "lab": {
+      "language": "JavaScript",
+      "counts": {
+        "original": {
+          "arithmetic": 343,
+          "branches": 343,
+          "loops": 201,
+          "peakChecks": 887,
+          "rejections": 15,
+          "initCases": 4
+        },
+        "regression": {
+          "argumentRejects": 13,
+          "opcodeRejects": 16,
+          "validCases": 81
+        }
+      },
+      "scope": "原单帧整数VM；修复输入参数及opcode验证，不改变合法输入语义；沿用原节点、资源、路线及先修。"
+    },
+    "handoff": "Builder: 保留 #7316990318 的候选JSON和稳定ID；用本评论完整JS替换原lab源码，待Reviewer独立复审再接入。不得重复追加节点。"
+  }
+}
