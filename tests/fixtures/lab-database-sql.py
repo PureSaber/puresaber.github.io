@@ -1,4 +1,4 @@
-"""CS Learning: eleven SQLite and database-system exercises.
+"""CS Learning: eighteen SQLite and database-system exercises.
 Run with Python 3 (standard library only): python lab-database-sql.py
 Databases use memory or self-created temporary files; no existing files or network are used.
 """
@@ -350,10 +350,287 @@ def wal_snapshot():
     print("wal-snapshot: old read, rejected write upgrade, fresh read")
 
 
+
+def locking():
+    from itertools import product
+    class Locks:
+        def __init__(self):
+            self.held = {}
+            self.shrinking = set()
+            self.waits = {}
+        def acquire(self, t, obj, mode):
+            if t in self.shrinking:
+                return False
+            owners = self.held.setdefault(obj, {})
+            old = owners.get(t)
+            blockers = {u for u, m in owners.items()
+                        if u != t and (mode == "X" or m == "X")}
+            if blockers:
+                self.waits[t] = blockers
+                return False
+            self.waits.pop(t, None)
+            owners[t] = "X" if old == "X" else mode
+            return True
+        def release(self, t, obj):
+            if t not in self.held.get(obj, {}):
+                return False
+            del self.held[obj][t]
+            self.shrinking.add(t)
+            return True
+    def cycle(g):
+        visiting, done = set(), set()
+        def dfs(t):
+            if t in visiting:
+                return True
+            if t in done:
+                return False
+            visiting.add(t)
+            if any(dfs(u) for u in g[t]):
+                return True
+            visiting.remove(t)
+            done.add(t)
+            return False
+        return any(dfs(t) for t in g)
+    m = Locks()
+    assert m.acquire(0,"a","S") and m.acquire(1,"a","S")
+    assert not m.acquire(0,"a","X") and m.waits[0] == {1}
+    assert m.release(1,"a") and m.acquire(0,"a","X")
+    assert m.acquire(0,"a","S") and m.held["a"][0] == "X"
+    assert not m.release(2,"a") and m.acquire(2,"b","X")
+    assert m.release(0,"a") and not m.acquire(0,"b","S")
+    assert not m.acquire(1,"a","S")
+    edges = [(i,j) for i in range(3) for j in range(3) if i != j]
+    for bits in product((False,True), repeat=len(edges)):
+        g = {i:set() for i in range(3)}
+        for (i,j),bit in zip(edges,bits):
+            if bit: g[i].add(j)
+        reach = [set(g[i]) for i in range(3)]
+        for k in range(3):
+            for i in range(3):
+                if k in reach[i]: reach[i].update(reach[k])
+        assert cycle(g) == any(i in reach[i] for i in range(3))
+    print("locking: S/X, upgrade, no downgrade, shrinking phase, 64 wait graphs")
+    # Waiting entries record the most recent blocked request, not a live scheduler.
+
+
+def mvcc():
+    class Store:
+        def __init__(self):
+            self.clock = 0
+            self.versions = {k:[(0,1)] for k in ("a","b")}
+        def begin(self):
+            return self.clock, {}
+        def read(self, tx, k):
+            snap, writes = tx
+            return writes[k] if k in writes else next(
+                v for ts,v in reversed(self.versions[k]) if ts <= snap)
+        def commit(self, tx):
+            snap,writes = tx
+            if any(self.versions[k][-1][0] > snap for k in writes):
+                return False
+            self.clock += 1
+            for k,v in writes.items():
+                self.versions[k].append((self.clock,v))
+            return True
+    db=Store()
+    t,u=db.begin(),db.begin()
+    assert [db.read(t,k) for k in ("a","b")] == [1,1]
+    assert [db.read(u,k) for k in ("a","b")] == [1,1]
+    t[1]["a"]=0
+    u[1]["b"]=0
+    assert db.read(t,"a")==0 and db.commit(t)
+    assert db.read(u,"a")==1 and db.commit(u)
+    fresh=db.begin()
+    assert [db.read(fresh,k) for k in ("a","b")] == [0,0]
+    t,u=db.begin(),db.begin()
+    t[1]["a"]=2
+    u[1]["a"]=3
+    assert db.commit(t) and not db.commit(u)
+    assert db.read(db.begin(),"a")==2
+    print("mvcc: snapshot, read-own-writes, write skew and write-write rejection (SI model)")
+
+
+def wal_recovery():
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory() as tmp:
+        path=Path(tmp)/"recovery.db"
+        with closing(sqlite3.connect(path,isolation_level=None)) as a, \
+             closing(sqlite3.connect(path,isolation_level=None)) as b:
+            assert a.execute("PRAGMA journal_mode=WAL").fetchone()[0]=="wal"
+            a.execute("PRAGMA wal_autocheckpoint=0")
+            a.executescript("CREATE TABLE task(v INTEGER);INSERT INTO task VALUES(1);")
+            a.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+            b.execute("BEGIN")
+            q="SELECT v FROM task"
+            assert b.execute(q).fetchone()==(1,)
+            a.execute("UPDATE task SET v=2")
+            assert a.execute(q).fetchone()==(2,) and b.execute(q).fetchone()==(1,)
+            passive=a.execute("PRAGMA wal_checkpoint(PASSIVE)").fetchone()
+            assert passive[1]>passive[2],passive
+            b.execute("COMMIT")
+            truncate=a.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()
+            assert truncate==(0,0,0) and Path(str(path)+"-wal").stat().st_size==0
+            print("wal-recovery: passive",passive,"truncate",truncate)
+    log=[("begin",1),("set","a",3),("commit",1),("begin",2),
+         ("set","b",7),("set","a",9),("commit",2)]
+    def replay(state, records):
+        out=state.copy()
+        pending={}
+        for record in records:
+            if record[0]=="begin": pending={}
+            elif record[0]=="set": pending[record[1]]=record[2]
+            elif record[0]=="commit": out.update(pending); pending={}
+        return out
+    for cut in range(len(log)+1):
+        expected={"a":9 if cut>=7 else 3 if cut>=3 else 0,
+                  "b":7 if cut>=7 else 0}
+        got=replay({"a":0,"b":0},log[:cut])
+        assert got==expected and replay(got,log[:cut])==got
+    print("wal-recovery: 8 complete-record prefixes, assignment redo idempotence; not ARIES")
+
+
+def join_algorithms():
+    from collections import defaultdict
+    from itertools import groupby,product
+    import random
+    def nested(a,b):
+        return sorted((i,j) for i,x in enumerate(a) for j,y in enumerate(b)
+                      if x is not None and x==y)
+    def hashed(a,b):
+        index=defaultdict(list)
+        for j,y in enumerate(b):
+            if y is not None: index[y].append(j)
+        return sorted((i,j) for i,x in enumerate(a) if x is not None for j in index[x])
+    def groups(xs):
+        rows=sorted((x,i) for i,x in enumerate(xs) if x is not None)
+        return [(k,[i for _,i in group]) for k,group in groupby(rows,key=lambda r:r[0])]
+    def merged(a,b):
+        left,right=groups(a),groups(b)
+        i=j=0
+        out=[]
+        while i<len(left) and j<len(right):
+            x,l=left[i]; y,r=right[j]
+            if x==y: out.extend(product(l,r)); i+=1; j+=1
+            elif x<y: i+=1
+            else: j+=1
+        return sorted(out)
+    rng=random.Random(31)
+    for _ in range(300):
+        a,b=([rng.choice([None,-1,0,1,2]) for _ in range(rng.randrange(12))]
+             for side in range(2))
+        assert nested(a,b)==hashed(a,b)==merged(a,b)
+    assert nested([1,1,None],[1,1,None])==[(0,0),(0,1),(1,0),(1,1)]
+    print("join-algorithms: 300 seeded nested/hash/merge row-pair comparisons")
+
+
+def query_optimization():
+    import random
+    rng=random.Random(19)
+    for _ in range(200):
+        a,b=([rng.choice([None,-1,0,1,2]) for _ in range(10)] for side in range(2))
+        pred=lambda x:x is not None and x>=1
+        after=[(i,j) for i,x in enumerate(a) for j,y in enumerate(b)
+               if x is not None and x==y and pred(x)]
+        before=[(i,j) for i,x in enumerate(a) if pred(x)
+                for j,y in enumerate(b) if x==y]
+        assert before==after
+    with closing(sqlite3.connect(":memory:")) as db:
+        db.executescript("CREATE TABLE a(k);CREATE TABLE b(k,v);"
+                         "INSERT INTO a VALUES(1),(2);INSERT INTO b VALUES(1,0);")
+        on=db.execute("SELECT a.k,b.v FROM a LEFT JOIN b ON a.k=b.k AND b.v=1 ORDER BY a.k").fetchall()
+        where=db.execute("SELECT a.k,b.v FROM a LEFT JOIN b ON a.k=b.k WHERE b.v=1").fetchall()
+        assert on==[(1,None),(2,None)] and where==[]
+    keys=[0]*90+list(range(1,11))
+    assert len(keys)==100 and len(set(keys))==11 and keys.count(0)==90
+    print("query-optimization: 200 pushdowns; outer join differs; uniform estimate",100/11,"actual",90)
+
+
+def execution_models():
+    import random
+    def execute(xs, threshold, k, b, mode):
+        out=[]; rows=calls=0
+        if k==0: return out,rows,calls
+        stride={"row":1,"batch":b,"materialize":max(1,len(xs))}[mode]
+        for start in range(0,len(xs),stride):
+            chunk=xs[start:start+stride]
+            rows+=len(chunk);calls+=1
+            out.extend(2*x for x in chunk if x is not None and x>=threshold)
+            if len(out)>=k: break
+        return out[:k],rows,calls
+    xs=[0,None,1,4,5,6,7,8]
+    assert [execute(xs,4,2,4,m) for m in ("row","batch","materialize")]==[
+        ([8,10],5,5),([8,10],8,2),([8,10],8,1)]
+    rng=random.Random(17)
+    for _ in range(500):
+        xs=[rng.choice([None,-1,0,1,2,3]) for _ in range(rng.randrange(25))]
+        threshold,k,b=rng.randrange(-2,5),rng.randrange(12),rng.randrange(1,9)
+        row,batch,mat=[execute(xs,threshold,k,b,m) for m in ("row","batch","materialize")]
+        expected=[2*x for x in xs if x is not None and x>=threshold][:k]
+        assert row[0]==batch[0]==mat[0]==expected
+        assert row[1]<=batch[1]<=row[1]+b-1
+        assert mat[1]==(len(xs) if k else 0)
+    print("execution-models: 500 ordered input/limit comparisons; counts, not CPU timing")
+
+
+def external_sort():
+    import random
+    from math import ceil
+    def sort_pages(records,p,b):
+        pages=[records[i:i+p] for i in range(0,len(records),p)]
+        if not pages:return [],[],0
+        n=len(pages); reads=writes=0; runs=[]
+        def pack(rows): return [rows[i:i+p] for i in range(0,len(rows),p)]
+        for start in range(0,n,b):
+            chunk=pages[start:start+b];reads+=len(chunk)
+            run=pack(sorted(x for page in chunk for x in page))
+            writes+=len(run);runs.append(run)
+        counts=[len(runs)]
+        while len(runs)>1:
+            next_runs=[]
+            for start in range(0,len(runs),b-1):
+                group=runs[start:start+b-1]
+                pos=[[0,0] for _ in group];reads+=len(group)
+                output=[];buf=[]
+                while True:
+                    candidates=[(run[pg][idx],i) for i,(run,(pg,idx)) in
+                                enumerate(zip(group,pos)) if pg<len(run)]
+                    if not candidates:break
+                    value,i=min(candidates);buf.append(value)
+                    pg,idx=pos[i];idx+=1
+                    if idx==len(group[i][pg]):
+                        pg+=1;idx=0
+                        if pg<len(group[i]):reads+=1
+                    pos[i]=[pg,idx]
+                    if len(buf)==p:output.append(buf);buf=[];writes+=1
+                if buf:output.append(buf);writes+=1
+                next_runs.append(output)
+            runs=next_runs;counts.append(len(runs))
+        return [x for page in runs[0] for x in page],counts,reads+writes
+    rng=random.Random(7)
+    for _ in range(300):
+        p,b=rng.randrange(1,8),rng.randrange(3,8)
+        records=[(rng.randrange(5),i) for i in range(rng.randrange(100))]
+        before=records.copy()
+        got,counts,io=sort_pages(records,p,b)
+        n=ceil(len(records)/p)
+        expected=[]
+        if n:
+            expected=[ceil(n/b)]
+            while expected[-1]>1:expected.append(ceil(expected[-1]/(b-1)))
+        assert got==sorted(before) and records==before and counts==expected
+        assert io==2*n*len(counts)
+    assert sort_pages([(i%3,i) for i in range(20)],2,3)[1:]==([4,2,1],60)
+    print("external-sort: 300 seeded logical page cases, 10 pages/B=3 -> 60 I/Os")
+
+
 CASES = {"constraints":constraints,"left-join":left_join,"normalization":normalization,
          "anti-join":anti_join,"windows":windows,
          "storage-pages":storage_pages,"leaf-split":leaf_split,"query-plans":query_plans,
-         "buffer-pool":buffer_pool,"transactions":transactions,"wal-snapshot":wal_snapshot}
+         "buffer-pool":buffer_pool,"transactions":transactions,"wal-snapshot":wal_snapshot,
+         "locking":locking,"mvcc":mvcc,"wal-recovery":wal_recovery,
+         "join-algorithms":join_algorithms,"query-optimization":query_optimization,
+         "execution-models":execution_models,"external-sort":external_sort}
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", choices=["all", *CASES], nargs="?", default="all")

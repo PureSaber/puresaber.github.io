@@ -20,6 +20,13 @@ PRACTICES = (
     "practice.database.buffer-pool.lru",
     "practice.database.transactions.atomic",
     "practice.database.isolation.wal-snapshot",
+    "practice.database.locking.wait-graph",
+    "practice.database.mvcc.write-skew",
+    "practice.database.wal-recovery.checkpoint",
+    "practice.database.join-algorithms.compare",
+    "practice.database.query-optimization.pushdown",
+    "practice.database.execution-models.limit",
+    "practice.database.external-sort.page-model",
 )
 HINTS = {
     "res.cmu.15445.2025fall.notes01": "集合并使用 UNION 去重；投影若采用集合语义，应使用 DISTINCT。",
@@ -74,6 +81,7 @@ def browser_test(site, output):
     output.mkdir(parents=True, exist_ok=True)
     with server(site) as url, sync_playwright() as p:
         browser = p.chromium.launch()
+        shared_failures = []
         for label, viewport in [("desktop",{"width":1440,"height":900}),("mobile",{"width":390,"height":844})]:
             ctx = browser.new_context(viewport=viewport, accept_downloads=True)
             errors = []
@@ -114,18 +122,63 @@ def browser_test(site, output):
             page.get_by_role("button", name="清除筛选").click()
             expect(page.locator("#resources article")).to_have_count(47)
 
-            for pid in PRACTICES:
-                done = page.locator(f'[id="done-{pid}"]')
+            # Exercise repeated downloads on the original page first. If an event
+            # times out, retain that failure and isolate the remaining links;
+            # do not treat HTTP success or a retry as a shared-page PASS.
+            from playwright.sync_api import TimeoutError as DownloadTimeout
+            from urllib.parse import urljoin
+            shared_failure = None
+            verified = []
+            def download_one(target, pid, mode):
+                done = target.locator(f'[id="done-{pid}"]')
                 card = done.locator("..")
                 expect(card.locator(".answer")).not_to_be_visible()
                 card.locator("summary").click()
                 expect(card.locator(".answer")).to_be_visible()
                 link = card.locator("a[download]")
                 expect(link).to_have_count(1)
+                href = urljoin(target.url, link.get_attribute("href"))
+                assert href == url+"/learn/computer-science/studio/"+LAB
                 assert link.get_attribute("download") == LAB
-                with page.expect_download() as dl:
+                # Separate HTTP probe, not evidence of a browser download.
+                probe = target.request.get(href)
+                print(f"{label} {mode} {pid} href={href} HTTP probe={probe.status}", flush=True)
+                assert probe.ok and probe.body() == (studio/LAB).read_bytes()
+                probe.dispose()
+                target.on("request", lambda req: print(f"{label} browser request {req.method} {req.url}", flush=True)
+                          if LAB in req.url else None)
+                with target.expect_download(timeout=10000) as dl:
                     link.click()
+                assert dl.value.url == href and dl.value.suggested_filename == LAB
                 assert Path(dl.value.path()).read_bytes() == (studio/LAB).read_bytes()
+                print(f"{label} {mode} {pid} browser event + exact bytes PASS", flush=True)
+                card.locator("summary").click()
+
+            for pid in PRACTICES:
+                if shared_failure is None:
+                    try:
+                        download_one(page, pid, "shared-page")
+                        verified.append(pid)
+                        continue
+                    except DownloadTimeout as error:
+                        shared_failure = pid
+                        print(f"{label} shared-page TIMEOUT {pid}: {error}", flush=True)
+                isolated = browser.new_context(viewport=viewport, accept_downloads=True)
+                try:
+                    isolated.route("**/*", lambda r: r.continue_() if r.request.url.startswith(url+"/") else r.abort())
+                    retry = isolated.new_page()
+                    retry.on("pageerror", lambda error: errors.append(str(error)))
+                    retry.on("response", lambda res: errors.append(f"{res.status} {res.url}")
+                             if res.url.startswith(url+"/") and res.status >= 400 and not res.url.endswith("/favicon.ico") else None)
+                    assert retry.goto(url+"/learn/computer-science/studio/").ok
+                    download_one(retry, pid, "isolated-context")
+                    verified.append(pid)
+                finally:
+                    isolated.close()
+            assert verified == list(PRACTICES)
+            if shared_failure:
+                shared_failures.append((label, shared_failure))
+            print(f"{label}: {len(verified)} real downloads; first shared-page failure={shared_failure}", flush=True)
             done = page.locator(f'[id="done-{PRACTICES[0]}"]')
             done.click()
             expect(done).to_have_text("取消完成")
@@ -153,9 +206,10 @@ def browser_test(site, output):
             assert exported["practice"][PRACTICES[0]]["completed"] is True
             assert exported["review"][review["id"]]["attempts"] == 1
             assert not errors, errors
-            print(f"{label}: counts, route, hints, facets, eleven lab downloads, progress, review and export PASS")
+            print(f"{label}: counts, route, hints, facets, eighteen lab downloads, progress, review and export PASS")
             ctx.close()
         browser.close()
+        assert not shared_failures, f'Unresolved shared-page download failures: {shared_failures}'
 
 
 if __name__ == "__main__":
