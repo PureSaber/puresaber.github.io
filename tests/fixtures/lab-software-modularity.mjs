@@ -57,3 +57,6 @@ export function test() {
   ok(!eq(wrong,dueIds(arrayRepo(boundary),1)));count.mutantDetected++;
   return count;
 }
+
+// Builder: execute the original teaching assertions when running this downloadable script.
+console.log(JSON.stringify(test()));

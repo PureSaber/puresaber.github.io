@@ -100,3 +100,5 @@ export function test() {
   return counts;
 }
 
+// Builder: execute the original teaching assertions when running this downloadable script.
+console.log(JSON.stringify(test()));
