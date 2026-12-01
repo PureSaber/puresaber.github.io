@@ -27,9 +27,9 @@ async function boot(){
   const snapshot=()=>store?store.snapshot():progress.empty();
   const canWrite=()=>!!store?.writable;
   if(store&&!canWrite())notice("此浏览器暂不支持进度写入，仍可查看和导出记录。");
-  const act=async(fn,render,focus)=>{
+  const act=async(fn,render,focus,success="进度已保存。")=>{
     if(!canWrite())return;
-    try{await fn();render();if(focus&&document.activeElement!==$(focus))$(focus)?.focus();notice("进度已保存。");}
+    try{await fn();render();if(focus&&document.activeElement!==$(focus))$(focus)?.focus();notice(success);}
     catch(e){notice("保存未完成："+e.message);}
   };
   function renderRoadmap(){
@@ -66,7 +66,11 @@ async function boot(){
       const missingView=el("p",missingText,"muted");if(missingText)x.append(missingView);
       const status=el("select");status.id="status-"+node.id;status.setAttribute("aria-label",node.title+"学习状态");
       status.add(new Option("未开始",""));status.add(new Option("学习中","learning"));status.add(new Option("已完成","completed"));status.value=state.nodes[node.id]?.status||"";
-      const save=button("保存状态",()=>act(()=>store.node(node.id,status.value),()=>{renderNodes();renderProgress();},save.id),"save-"+node.id);
+      const save=button("保存状态",()=>{
+        const value=status.value,label=status.selectedOptions[0].textContent;
+        return act(()=>store.node(node.id,value),()=>{renderNodes();renderProgress();},save.id,
+          "进度已保存："+node.title+" · "+label+"。");
+      },"save-"+node.id);
       named(save,node.title);save.disabled=!canWrite();
       const actions=el("div",undefined,"actions");actions.append(status,save);x.append(actions);$("nodes").append(x);
       nodeViews.set(node.id,{x,status,missing:missingView,actions});

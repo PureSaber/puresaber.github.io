@@ -5,6 +5,7 @@ The transcript is evidence for human review, never an automatic accessibility PA
 """
 import argparse
 import ctypes as C
+from datetime import datetime
 from ctypes.util import find_library
 import html
 import json
@@ -29,14 +30,32 @@ def stop(process):
             process.wait()
 
 
-def speech_lines(log, start):
+def clock_stamp():
+    # Orca's debug timestamps use the process-local clock, including microseconds.
+    return datetime.now().strftime("%H:%M:%S.%f")
+
+
+def after_action(line, stamp):
+    """Reject delayed flushes of speech emitted before the native action."""
+    match = re.match(r"^(\d{2}:\d{2}:\d{2}\.\d{6})\s+-", line)
+    if not match:
+        return False
+    def seconds(value):
+        h, m, s = value.split(":")
+        return int(h)*3600 + int(m)*60 + float(s)
+    # Action windows are bounded (<120 s); modulo handles midnight rollover.
+    return (seconds(match.group(1)) - seconds(stamp)) % 86400 < 120
+
+
+def speech_lines(log, start, after=None):
     if not log.exists():
         return [], 0
     end = log.stat().st_size
     with log.open("rb") as source:
         source.seek(start)
         raw = source.read(end - start).decode("utf-8", errors="replace")
-    return [line for line in raw.splitlines() if "SPEECH DISPATCHER: Speaking" in line], end
+    return [line for line in raw.splitlines() if "SPEECH DISPATCHER: Speaking" in line
+            and (after is None or after_action(line, after))], end
 
 
 def matches_speech(lines, phrase):
@@ -143,7 +162,9 @@ def main():
                            "status": "BLOCKED", "expected_speech": list(expected)}
                     rows.append(row)
                     try:
-                        action()
+                        boundary = action()
+                        if isinstance(boundary, str):
+                            row["action_at"] = boundary
                         row["interaction"] = "executed"
                     except Exception as exc:
                         row["interaction"] = "failed"
@@ -153,7 +174,7 @@ def main():
                         deadline = time.monotonic() + (14 if expected else 3)
                         while time.monotonic() < deadline:
                             page.wait_for_timeout(350)
-                            current, _ = speech_lines(log, start)
+                            current, _ = speech_lines(log, start, row.get("action_at"))
                             if expected and all(matches_speech(current, word) for word in expected):
                                 page.wait_for_timeout(1750)
                                 break
@@ -161,13 +182,14 @@ def main():
                     except Exception as exc:
                         row["interaction"] = "failed"
                         row["speech_error"] = repr(exc)
-                    lines, end = speech_lines(log, start)
+                    lines, end = speech_lines(log, start, row.get("action_at"))
                     row["end_byte"] = end
                     row["speech_lines"] = lines
                     row["matched_speech"] = {word: matches_speech(lines, word) for word in expected}
                     if row["interaction"] == "executed" and lines and all(row["matched_speech"].values()):
                         row["status"] = "SPEECH_CAPTURED_REVIEW_REQUIRED"
                     persist()
+                    return row
 
                 def open_page():
                     assert page.goto(url).ok
@@ -188,14 +210,17 @@ def main():
                         }""")
                     def is_active(target):
                         return target.evaluate("el=>el===document.activeElement")
-                    def press(key, pause=350):
+                    def press(key, pause=350, modifiers=()):
                         offset = log.stat().st_size if log.exists() else 0
                         before = active()
-                        native_key(key)
+                        stamp = clock_stamp()
+                        native_key(key, modifiers=modifiers)
                         page.wait_for_timeout(pause)
-                        lines, last = speech_lines(log, offset)
-                        trace.append({"key":key,"before":before,"after":active(),
+                        lines, last = speech_lines(log, offset, stamp)
+                        trace.append({"key":key,"modifiers":list(modifiers),"action_at":stamp,
+                                      "before":before,"after":active(),
                                       "start_byte":offset,"end_byte":last,"speech_lines":lines})
+                        return stamp
                     def tab_to(target, limit):
                         for _ in range(limit):
                             if is_active(target):
@@ -226,13 +251,23 @@ def main():
                             choose(status, "completed")
                             tab_to(save, 5)
                         capture("native-save-navigation", locate_save, ("保存状态",))
+                        def stored_status():
+                            return page.evaluate("""id => {
+                                const s=JSON.parse(localStorage.getItem("cs-learning.studio.candidate.v1"));
+                                return s.nodes[id]?.status || "";
+                            }""", node["id"])
+                        def confirm_save(label, value, total):
+                            expect(page.locator("#notice")).to_have_text(
+                                f'进度已保存：{node["title"]} · {label}。')
+                            expect(page.locator("#summary h3")).to_contain_text(f"{total} / ")
+                            expect(save).to_be_focused(timeout=2500)
+                            assert stored_status() == value
                         def save_isolated():
                             assert is_active(save), f"save button not reached: {active()}"
-                            press("Return", 850)
-                            expect(page.locator("#notice")).to_have_text("进度已保存。")
-                            expect(page.locator("#summary h3")).to_contain_text("1 / ")
-                            expect(save).to_be_focused(timeout=2500)
-                        capture("save-isolated", save_isolated, ("进度已保存",))
+                            stamp = press("Return", 850)
+                            confirm_save("已完成", "completed", 1)
+                            return stamp
+                        capture("save-isolated", save_isolated, ("进度已保存", "已完成"))
                         def repeat_save():
                             assert is_active(save), "cannot repeat: save focus lost"
                             # Reverse Tab via actual X11 key chord; never force DOM focus.
@@ -241,10 +276,10 @@ def main():
                             trace.append({"key":"Shift+Tab","after":active()})
                             choose(status, "")
                             tab_to(save, 5)
-                            press("Return", 850)
-                            expect(page.locator("#summary h3")).to_contain_text("0 / ")
-                            expect(save).to_be_focused(timeout=2500)
-                        capture("save-repeat", repeat_save, ("进度已保存",))
+                            stamp = press("Return", 850)
+                            confirm_save("未开始", "", 0)
+                            return stamp
+                        capture("save-repeat", repeat_save, ("进度已保存", "未开始"))
                     elif args.case == "import":
                         # File selection is synthesized as before; no claim of native chooser coverage.
                         upload.focus()
@@ -279,14 +314,22 @@ def main():
                             press("Return", 1000)
                             expect(card.locator(".answer")).to_be_visible()
                         capture("native-answer-expand", reveal_answer)
+                        # Orca desktop modifier is Insert; Down is reading navigation
+                        # in browse mode, not in focus mode. Require observed mode.
+                        def enter_browse():
+                            return press("a", 1200, modifiers=("Insert",))
+                        mode = capture("native-browse-mode", enter_browse, ("Browse mode",))
                         def read_answer():
+                            assert mode["status"] == "SPEECH_CAPTURED_REVIEW_REQUIRED", "browse mode not confirmed"
                             assert card.locator(".answer").is_visible(), "answer not expanded"
                             offset = log.stat().st_size if log.exists() else 0
-                            for _ in range(12):
+                            stamp = clock_stamp()
+                            for _ in range(16):
                                 press("Down", 950)
-                                lines, _ = speech_lines(log, offset)
+                                lines, _ = speech_lines(log, offset, stamp)
                                 if all(matches_speech(lines, phrase) for phrase in phrases):
-                                    return
+                                    return stamp
+                            return stamp
                         capture("native-answer-read", read_answer, phrases)
                     persist()
                 elif not args.full:
@@ -331,7 +374,7 @@ def main():
                     capture("save-focus", lambda: save.focus(), ("保存",))
                     def save_status():
                         page.keyboard.press("Enter")
-                        expect(page.locator("#notice")).to_have_text("进度已保存。")
+                        expect(page.locator("#notice")).to_contain_text("进度已保存")
                     capture("save-status", save_status, ("进度已保存",))
                     def read_answer(container, prefix, phrases):
                         summary = container.locator("summary")
@@ -406,7 +449,7 @@ def main():
                         page.keyboard.press("Tab")
                         expect(page.locator(f'[id="save-{node["id"]}"]')).to_be_focused()
                         page.keyboard.press("Enter")
-                        expect(page.locator("#notice")).to_have_text("进度已保存。")
+                        expect(page.locator("#notice")).to_contain_text("进度已保存")
                     capture("save-status", save)
                     done = page.locator(f'[id="done-{practice["id"]}"]')
                     lab = done.locator("..")
