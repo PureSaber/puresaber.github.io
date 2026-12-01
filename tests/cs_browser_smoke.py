@@ -134,8 +134,21 @@ def run(browser, candidate, baseline, root, out, catalog, label, viewport):
         download.value.save_as(target)
         assert hashlib.sha256(target.read_bytes()).digest() == hashlib.sha256((fixture / name).read_bytes()).digest()
         target.unlink()
+        # V-053-01: retain actual DOM nodes and expanded answers during progress changes.
+        page.evaluate("""() => {
+          window.csStable = Object.fromEntries(["#nodes article", "#labs article",
+            "#summary h3", "#summary progress", "#cards article"].map(sel=>[sel,document.querySelector(sel)]));
+          window.csMutations = [];
+          new MutationObserver(records => window.csMutations.push(...records.map(r=>({
+            removed:[...r.removedNodes].reduce((n,x)=>n+(x.nodeType===1?(x.matches("article")?1:0)+x.querySelectorAll("article").length:0),0)
+          })))).observe(document.querySelector("#main"),{childList:true,subtree:true});
+        }""")
+        assert page.locator("#notice").evaluate("el => getComputedStyle(el).display !== 'none'")
         done.click()
         expect(done).to_have_text("取消完成")
+        expect(lab.locator(".answer")).to_be_visible()
+        assert page.evaluate("Object.entries(window.csStable).every(([sel,el])=>document.querySelector(sel)===el)")
+        assert page.evaluate("window.csMutations.every(m=>m.removed===0)")
 
         assert page.evaluate("Boolean(navigator.locks)"), "Web Locks unavailable"
         status = page.locator(f'[id="status-{node["id"]}"]')
@@ -143,6 +156,10 @@ def run(browser, candidate, baseline, root, out, catalog, label, viewport):
         page.locator(f'[id="save-{node["id"]}"]').click()
         completed = f"1 / {len(nodes)} 知识点已完成"
         expect(page.locator("#summary h3")).to_have_text(completed)
+        expect(page.locator(f'[id="save-{node["id"]}"]')).to_be_focused()
+        assert page.evaluate("Object.entries(window.csStable).every(([sel,el])=>document.querySelector(sel)===el)")
+        assert page.evaluate("window.csMutations.every(m=>m.removed===0)")
+        expect(lab.locator(".answer")).to_be_visible()
         peer = ctx.new_page()
         attach(peer)
         peer.goto(url)
@@ -152,8 +169,11 @@ def run(browser, candidate, baseline, root, out, catalog, label, viewport):
         expect(card.locator(".answer")).not_to_be_visible()
         card.locator("summary").click()
         expect(card.locator(".answer")).to_be_visible()
+        second = page.locator("#cards article").nth(1).element_handle()
         card.get_by_role("button", name="独立答对").click()
         expect(page.locator("#cards article")).to_have_count(total_review - 1)
+        assert second.evaluate("el => el === document.querySelector('#cards article')")
+        assert page.evaluate("window.csMutations.reduce((n,m)=>n+m.removed,0)===1")
         expect(peer.locator("#cards article")).to_have_count(total_review - 1)
         page.locator("#due-only").uncheck()
         expect(page.locator("#cards article")).to_have_count(total_review)
@@ -175,9 +195,15 @@ def run(browser, candidate, baseline, root, out, catalog, label, viewport):
         expect(page.locator("#notice")).to_contain_text("原进度保留")
         expect(status).to_have_value("completed")
         empty = json.dumps({"version": 1, "nodes": {}, "practice": {}, "review": {}, "retired": {}}).encode()
+        page.evaluate("""() => {
+          window.csImportStable = [...document.querySelectorAll("#nodes article,#labs article,#cards article")];
+        }""")
+        imp.focus()
         imp.set_input_files({"name": "empty.json", "mimeType": "application/json", "buffer": empty})
         expect(page.locator("#notice")).to_have_text("进度已导入。")
         expect(page.locator("#summary h3")).to_have_text(f"0 / {len(nodes)} 知识点已完成")
+        expect(imp).to_be_focused()
+        assert page.evaluate("window.csImportStable.every(el=>el.isConnected)")
         imp.set_input_files(state_file)
         expect(page.locator("#summary h3")).to_have_text(completed)
         expect(done).to_have_text("取消完成")

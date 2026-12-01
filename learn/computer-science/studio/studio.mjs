@@ -29,7 +29,7 @@ async function boot(){
   if(store&&!canWrite())notice("此浏览器暂不支持进度写入，仍可查看和导出记录。");
   const act=async(fn,render,focus)=>{
     if(!canWrite())return;
-    try{await fn();render();if(focus)$(focus)?.focus();notice("进度已保存。");}
+    try{await fn();render();if(focus&&document.activeElement!==$(focus))$(focus)?.focus();notice("进度已保存。");}
     catch(e){notice("保存未完成："+e.message);}
   };
   function renderRoadmap(){
@@ -38,9 +38,22 @@ async function boot(){
       const x=el("article",undefined,"route");x.append(el("h3",route.title),list(route.node_refs.map(nodeLink),true));$("routes").append(x);
     }
   }
+  const nodeViews=new Map(),practiceViews=new Map(),reviewViews=new Map();
+  const setText=(element,value)=>{if(element.textContent!==value)element.textContent=value;};
   function renderNodes(){
-    const state=snapshot();$("nodes").replaceChildren();
+    const state=snapshot();
     for(const node of catalog.nodes){
+      const missing=node.required.filter(id=>state.nodes[id]?.status!=="completed");
+      const missingText=missing.length?"尚未完成的硬先修："+missing.map(id=>nodes.get(id).title).join("、"):"";
+      const value=state.nodes[node.id]?.status||"";
+      const existing=nodeViews.get(node.id);
+      if(existing){
+        if(existing.status.value!==value)existing.status.value=value;
+        setText(existing.missing,missingText);
+        if(missingText&&!existing.missing.isConnected)existing.x.insertBefore(existing.missing,existing.actions);
+        if(!missingText&&existing.missing.isConnected)existing.missing.remove();
+        continue;
+      }
       const x=card(node.title);x.id="node-"+node.id;x.tabIndex=-1;
       x.append(list(node.objectives.map(t=>el("span",t))),el("p","核心概念："+node.concepts.join(" · "),"muted"));
       for(const [label,refs] of [["硬先修",node.required],["建议先修",node.suggested],["后续",node.next_refs]]){
@@ -50,13 +63,13 @@ async function boot(){
       if(node.resource_refs.length){x.append(el("p","学习资料"),list(node.resource_refs.map(ref=>{const span=el("span",ref.role==="primary"?"主线 · ":"辅助 · ");span.append(resourceLink(resources.get(ref.resource_id)));return span;})));}
       const chapterURLs=[...new Set([...node.practice,...node.review].flatMap(item=>item.sources))];
       if(chapterURLs.length)x.append(el("p","章节与规范"),list(chapterURLs.map(u=>{const v=new URL(safeURL(u));return link(chapterLabel(v),v.href);})));
-      const missing=node.required.filter(id=>state.nodes[id]?.status!=="completed");
-      if(missing.length)x.append(el("p","尚未完成的硬先修："+missing.map(id=>nodes.get(id).title).join("、"),"muted"));
+      const missingView=el("p",missingText,"muted");if(missingText)x.append(missingView);
       const status=el("select");status.id="status-"+node.id;status.setAttribute("aria-label",node.title+"学习状态");
       status.add(new Option("未开始",""));status.add(new Option("学习中","learning"));status.add(new Option("已完成","completed"));status.value=state.nodes[node.id]?.status||"";
       const save=button("保存状态",()=>act(()=>store.node(node.id,status.value),()=>{renderNodes();renderProgress();},save.id),"save-"+node.id);
       named(save,node.title);save.disabled=!canWrite();
       const actions=el("div",undefined,"actions");actions.append(status,save);x.append(actions);$("nodes").append(x);
+      nodeViews.set(node.id,{x,status,missing:missingView,actions});
     }
   }
   const facet=key=>[...new Set(catalog.resources.map(r=>r[key]).filter(Boolean))].sort().map(v=>[v,labels[v]||v]);
@@ -92,37 +105,69 @@ async function boot(){
   // Native reset applies control defaults after dispatch; render in the next task.
   $("filters").addEventListener("reset",()=>setTimeout(renderLibrary,0));
   function renderPractice(){
-    const state=snapshot();$("labs").replaceChildren();
+    const state=snapshot();
     for(const n of catalog.nodes)for(const p of n.practice){
+      const completed=!!state.practice[p.id],label=completed?"取消完成":"标记完成";
+      const existing=practiceViews.get(p.id);
+      if(existing){
+        if(existing.textContent!==label){existing.textContent=label;named(existing,p.title);}
+        continue;
+      }
       const x=card(p.title);x.append(nodeLink(n.id),el("p",p.prompt),el("p","完成标准"),list(p.completion_criteria.map(t=>el("span",t))));
       const reveal=el("details");reveal.append(named(el("summary","核对答案与验证脚本"),p.title),el("p",p.solution,"answer"));
       if(labFiles[p.id]){const run=link("下载原创 "+(labFiles[p.id].endsWith(".js")?"JavaScript":"Python")+" 验证脚本","./"+labFiles[p.id]);run.download=labFiles[p.id];reveal.append(run);}
       reveal.append(list(p.sources.map((u,i)=>named(link("来源 "+(i+1),safeURL(u)),p.title))));x.append(reveal);
-      const completed=!!state.practice[p.id];
-      const complete=button(completed?"取消完成":"标记完成",()=>act(()=>store.practice(p.id,!completed),()=>{renderPractice();renderProgress();},"done-"+p.id),"done-"+p.id);
-      named(complete,p.title);complete.disabled=!canWrite();x.append(complete);$("labs").append(x);
+      const complete=button(label,()=>act(()=>store.practice(p.id,!snapshot().practice[p.id]),()=>{renderPractice();renderProgress();},"done-"+p.id),"done-"+p.id);
+      named(complete,p.title);complete.disabled=!canWrite();x.append(complete);$("labs").append(x);practiceViews.set(p.id,complete);
     }
   }
   function renderProgress(){
     const s=snapshot(),completed=Object.values(s.nodes).filter(n=>n.status==="completed").length,total=catalog.nodes.length;
     const labTotal=catalog.nodes.reduce((sum,n)=>sum+n.practice.length,0);
     const reviewTotal=catalog.nodes.reduce((sum,n)=>sum+n.review.length,0);
-    const meter=el("progress",undefined,"progress-meter");meter.max=total||1;meter.value=completed;meter.setAttribute("aria-label","知识点完成进度");
-    $("summary").replaceChildren(el("h3",completed+" / "+total+" 知识点已完成"),meter,el("p","实践 "+Object.keys(s.practice).length+" / "+labTotal+" · 已复习 "+Object.keys(s.review).length+" / "+reviewTotal));
+    const summary=$("summary");
+    if(!summary.children.length){
+      const meter=el("progress",undefined,"progress-meter");meter.max=total||1;meter.setAttribute("aria-label","知识点完成进度");
+      summary.append(el("h3"),meter,el("p"));
+    }
+    const [heading,meter,detail]=summary.children;
+    setText(heading,completed+" / "+total+" 知识点已完成");
+    if(meter.value!==completed)meter.value=completed;
+    setText(detail,"实践 "+Object.keys(s.practice).length+" / "+labTotal+" · 已复习 "+Object.keys(s.review).length+" / "+reviewTotal);
   }
+  const noDue=el("p","当前没有到期题目。");
   function renderReview(){
-    const s=snapshot();$("cards").replaceChildren();
+    const s=snapshot(),container=$("cards"),dueOnly=$("due-only").checked;
+    const visible=[];
     for(const n of catalog.nodes)for(const q of n.review){
-      const record=s.review[q.id];if($("due-only").checked&&!progress.due(record))continue;
-      const x=card(n.title);x.append(el("p",q.prompt),el("p",record?"下次复习："+new Date(record.due).toLocaleString():"尚未复习","muted"));
+      const record=s.review[q.id],show=!dueOnly||progress.due(record);
+      const dueText=record?"下次复习："+new Date(record.due).toLocaleString():"尚未复习";
+      const existing=reviewViews.get(q.id);
+      if(existing){
+        setText(existing.date,dueText);
+        if(show)visible.push(existing.x);
+        else if(existing.x.isConnected){
+          if(existing.x.contains(document.activeElement))$("due-only").focus();
+          existing.x.remove();
+        }
+        continue;
+      }
+      if(!show)continue;
+      const x=card(n.title),date=el("p",dueText,"muted");x.append(el("p",q.prompt),date);
       const reveal=el("details");reveal.append(named(el("summary","回忆后查看答案"),q.prompt),el("p",q.answer,"answer"));
       const actions=el("div",undefined,"actions");
       for(const [label,correct] of [["没想起来",false],["独立答对",true]]){
         const b=button(label,()=>act(()=>store.review(q.id,correct),()=>{renderReview();renderProgress();},"due-only"));named(b,q.prompt);b.disabled=!canWrite();actions.append(b);
       }
-      reveal.append(actions);x.append(reveal);$("cards").append(x);
+      reveal.append(actions);x.append(reveal);reviewViews.set(q.id,{x,date});visible.push(x);
     }
-    if(!$("cards").children.length)$("cards").append(el("p","当前没有到期题目。"));
+    if(visible.length)noDue.remove();
+    else if(!noDue.isConnected)container.append(noDue);
+    let cursor=container.firstElementChild;
+    for(const x of visible){
+      if(x===cursor)cursor=cursor.nextElementSibling;
+      else container.insertBefore(x,cursor);
+    }
   }
   $("due-only").addEventListener("change",renderReview);
   $("export").disabled=!store;$("import").disabled=!canWrite();

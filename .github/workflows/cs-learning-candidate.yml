@@ -212,7 +212,11 @@ jobs:
               openbox > "$1/openbox.log" 2>&1 &
               wm=$!
               trap "kill $wm 2>/dev/null || true; pulseaudio --kill || true" EXIT
-              "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_orca_session.py --site "$GITHUB_WORKSPACE/cs-reviewed-site" --output "$1"
+              rc=0
+              for scenario in save import; do
+                "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_orca_session.py --site "$GITHUB_WORKSPACE/cs-reviewed-site" --output "$1/$scenario" --case "$scenario" || rc=1
+              done
+              exit "$rc"
             ' bash "$out"
           } 2>&1 | tee "$out/environment.log"
       - name: Save test evidence (no site or deployment)

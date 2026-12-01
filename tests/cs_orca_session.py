@@ -80,13 +80,14 @@ def main():
     parser.add_argument("--site", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--full", action="store_true", help="repeat initial broad name/interaction checks")
+    parser.add_argument("--case", choices=("save","import"), help="isolated fresh dynamic-feedback session")
     args = parser.parse_args()
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=True)
     log = out / "orca-debug.log"
     rows = []
     report = {"status": "BLOCKED", "scope": "Orca speech requests; no manual speech or pronunciation verdict",
-              "source_sha": os.environ.get("GITHUB_SHA"), "mode": "full" if args.full else "V-053-01-focused", "steps": rows}
+              "source_sha": os.environ.get("GITHUB_SHA"), "mode": args.case or ("full" if args.full else "V-053-01-focused"), "steps": rows}
     def persist():
         (out / "session.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     persist()
@@ -159,7 +160,35 @@ def main():
                     expect(page.locator("#nodes article")).to_have_count(len(catalog["nodes"]))
                     page.keyboard.press("Tab")
                     expect(page.get_by_role("link", name="跳到正文")).to_be_focused()
-                if not args.full:
+                if args.case:
+                    assert page.goto(url).ok
+                    expect(page.locator("#nodes article")).to_have_count(len(catalog["nodes"]))
+                    status = page.locator(f'[id="status-{node["id"]}"]')
+                    save = page.locator(f'[id="save-{node["id"]}"]')
+                    upload = page.locator("#import")
+                    if args.case == "save":
+                        status.select_option("completed")
+                        save.focus()
+                        settle()
+                        def save_isolated():
+                            native_key("Return")
+                            expect(page.locator("#notice")).to_have_text("进度已保存。")
+                            expect(save).to_be_focused()
+                            expect(page.locator("#summary h3")).to_contain_text("1 / ")
+                        capture("save-isolated", save_isolated, ("进度已保存",))
+                    else:
+                        upload.focus()
+                        settle()
+                        def import_isolated():
+                            data = {"version": 1, "nodes": {node["id"]: {"status": "completed"}},
+                                    "practice": {}, "review": {}, "retired": {}}
+                            upload.set_input_files({"name": "synthetic.json", "mimeType": "application/json",
+                                                    "buffer": json.dumps(data).encode()})
+                            expect(page.locator("#notice")).to_have_text("进度已导入。")
+                            expect(upload).to_be_focused()
+                            expect(status).to_have_value("completed")
+                        capture("import-isolated", import_isolated, ("进度已导入",))
+                elif not args.full:
                     capture("load-and-skip-link", open_page, ("跳到正文",))
                     def enter_main():
                         page.keyboard.press("Enter")
