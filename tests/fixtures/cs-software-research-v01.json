@@ -1,0 +1,236 @@
+{
+  "comment": 7321926465,
+  "review_comment": 7323298768,
+  "payload": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-014 v0.1 / R-008 v0.67",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "database_candidate": "7d5b4d5326f4e46ef847e6a934cd9a802d369b90",
+      "compiler_candidate": "4844262f57b40995e317640ea2e43e9f7fdd449e",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+    },
+    "depends_on": {
+      "comments": [
+        7321288504,
+        7321874949
+      ],
+      "condition": "独立新路线，硬先修均在冻结目录，不依赖数据库或编译候选。"
+    },
+    "node_appends": [
+      {
+        "id": "cs.software.specifications",
+        "title": "软件规格与接口契约",
+        "objectives": [
+          "区分调用者前置条件与实现者后置条件",
+          "明确合法输入、输出、异常和副作用",
+          "依据规格判断两种实现是否可替换"
+        ],
+        "concepts": [
+          "specification",
+          "precondition",
+          "postcondition",
+          "behavioral equivalence",
+          "side effect",
+          "exception contract"
+        ],
+        "required": [
+          "cs.programming.functions"
+        ],
+        "suggested": [
+          "cs.programming.control"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.mit.6102.sp25.specifications",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.mit.6102.sp25.testing",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.software.specifications.clamp",
+            "title": "写出并验证整数区间截断契约",
+            "prompt": "实现 clamp(x,lo,hi)：三个参数必须为JS安全整数且lo≤hi；否则明确抛RangeError。合法输入返回区间内最接近x的整数，不改变外部状态。先写契约，再实现分支版和min/max版；用三数排序取中位数作为独立有限域参考。区分API承诺的非法输入拒绝和未约定行为的纯前置条件。",
+            "completion_criteria": [
+              "写明合法输入域、异常与输出性质",
+              "两个实现与独立参考一致",
+              "检查退化区间及安全整数端点",
+              "说明有限测试不是对所有输入的形式证明"
+            ],
+            "solution": "合法时若x低于lo返回lo，高于hi返回hi，否则返回x；也可使用min(hi,max(lo,x))。排序中位数作为对照。非法输入拒绝是本实验显式契约，不是所有带前置条件函数的通用义务。",
+            "sources": [
+              "https://web.mit.edu/6.102/www/sp25/classes/04-specifications/"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.software.specifications.contract",
+            "prompt": "若规格只保证有效区间的结果，非法区间一定必须抛异常吗？",
+            "answer": "不一定；只有异常行为被规格明确承诺才必须如此。纯前置条件不成立时通常不保证后置条件；本实验另外明确规定RangeError。",
+            "sources": [
+              "https://web.mit.edu/6.102/www/sp25/classes/04-specifications/"
+            ]
+          }
+        ],
+        "next_refs": [
+          "cs.software.systematic-testing"
+        ],
+        "next_notes": [
+          "使用同一契约设计等价类、边界值与回归测试。"
+        ]
+      },
+      {
+        "id": "cs.software.systematic-testing",
+        "title": "系统化测试、边界值与回归",
+        "objectives": [
+          "从契约划分输入域并选取边界值",
+          "区分黑盒与白盒测试、单元与集成测试",
+          "理解覆盖率与缺陷发现的区别",
+          "用人为错误版本检验测试的区分能力"
+        ],
+        "concepts": [
+          "equivalence partitioning",
+          "boundary value",
+          "test oracle",
+          "black box",
+          "white box",
+          "unit test",
+          "integration test",
+          "regression test",
+          "mutation testing"
+        ],
+        "required": [
+          "cs.software.specifications"
+        ],
+        "suggested": [
+          "cs.programming.collections"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.mit.6102.sp25.testing",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.mit.6102.sp25.specifications",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.software.systematic-testing.clamp-mutations",
+            "title": "用六个代表性测试捕获七种错误实现",
+            "prompt": "为clamp选择低于下界、等于下界、内部、等于上界、高于上界、退化区间六个用例，写出预期值。运行七种原创错误实现，记录每种是否被至少一个测试识别；再单独测试非法参数。解释为何即使所有七种均被发现也不能保证没有其他缺陷。",
+            "completion_criteria": [
+              "覆盖六种输入情形及非法输入",
+              "测试预期值来自契约而非被测实现",
+              "记录每个错误版本的检测结果",
+              "说明测试覆盖和测试数量不能代替正确性证明"
+            ],
+            "solution": "选[-1,0,4]、[0,0,4]、[2,0,4]、[4,0,4]、[5,0,4]、[3,2,2]，预期0、0、2、4、4、2。分别捕获上下界偏移、端点错误、遗漏上界、退化区间错误和内部值错误。非法输入另行测试。错误版本是教学自编，不是MIT讲义中的例子。",
+            "sources": [
+              "https://web.mit.edu/6.102/www/sp25/classes/02-testing/",
+              "https://web.mit.edu/6.102/www/sp25/classes/04-specifications/"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.software.systematic-testing.coverage",
+            "prompt": "100%语句覆盖是否保证边界值正确？为什么？",
+            "answer": "不能。语句被执行不代表每种条件、数据边界或输出断言均被检验；还需要规格导向的用例和正确预期。",
+            "sources": [
+              "https://web.mit.edu/6.102/www/sp25/classes/02-testing/"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "后续候选：抽象数据类型、表示不变量、接口设计与重构。"
+        ]
+      }
+    ],
+    "resource_appends": [
+      {
+        "id": "res.mit.6102.sp25.specifications",
+        "title": "Reading 4: Specifications",
+        "authors": null,
+        "institution": "MIT 6.102 Software Construction",
+        "requested_url": "https://web.mit.edu/6.102/www/sp25/classes/04-specifications/",
+        "resolved_url": "https://web.mit.edu/6.102/www/sp25/classes/04-specifications/",
+        "observed_version": "Spring 2025",
+        "checked_at": "2026-12-01",
+        "evidence": "实际读取官方HTML目录、37–77及161–184行：前后置条件、行为等价、接口解耦、异常及测试规格。",
+        "type": "article",
+        "difficulty": "本科基础至中级",
+        "language": "英语",
+        "fee": "公开免费阅读；课程交互工具访问未核实",
+        "duration_minutes": null,
+        "recommendation": "重点阅读契约、行为等价和异常，先用自己的简单函数写规格再检查两种实现。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      },
+      {
+        "id": "res.mit.6102.sp25.testing",
+        "title": "Reading 2: Testing",
+        "authors": null,
+        "institution": "MIT 6.102 Software Construction",
+        "requested_url": "https://web.mit.edu/6.102/www/sp25/classes/02-testing/",
+        "resolved_url": "https://web.mit.edu/6.102/www/sp25/classes/02-testing/",
+        "observed_version": "Spring 2025",
+        "checked_at": "2026-12-01",
+        "evidence": "实际读取官方HTML目录、26–50及135–154行：输入划分、覆盖率、测试类型、验证区别、先规格再测试再实现。",
+        "type": "article",
+        "difficulty": "本科基础至中级",
+        "language": "英语",
+        "fee": "公开免费阅读；课程交互工具访问未核实",
+        "duration_minutes": null,
+        "recommendation": "阅读系统化测试和覆盖率相关章节，按契约写边界测试；不要把覆盖率等同正确性。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      }
+    ],
+    "route_appends": [
+      {
+        "id": "route.software.core",
+        "title": "软件工程：规格、测试与可维护设计（起步）",
+        "node_refs": [
+          "cs.software.specifications",
+          "cs.software.systematic-testing"
+        ]
+      }
+    ],
+    "research_support": {
+      "notes": "沿用main原 software 锚点；单独路线候选，不新建网站入口。后续抽象数据类型、表示不变量、接口/重构、版本控制（交叉引用原Git路线）、构建/CI、集成测试及小型项目。无音频证据，U不进入纯听。章节作者和阅读时长未知。"
+    },
+    "lab": {
+      "language": "JavaScript",
+      "counts": {
+        "cases": 726,
+        "checks": 3587,
+        "rejections": 14,
+        "mutants": 7,
+        "detected": 7,
+        "selectedTests": 6
+      },
+      "scope": "纯函数有限域教学、七种人工错误版本；非正式schema CLI、通用自动变异工具或全输入正确性证明。"
+    }
+  }
+}
