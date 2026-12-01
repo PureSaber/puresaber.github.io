@@ -1,0 +1,258 @@
+{
+  "comment": 7312025170,
+  "review_comment": 7314893475,
+  "payload": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-013 v0.12 / R-008 v0.61",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2",
+      "compiler_candidate": "3bb5df531ec56381feb075082edd59c48f7e4c56",
+      "database_candidate": "7d5b4d5326f4e46ef847e6a934cd9a802d369b90"
+    },
+    "depends_on": {
+      "comments": [
+        7310687366,
+        7311544978,
+        7311958830
+      ],
+      "condition": "Builder正式映射；不进入冻结首批；v0.11待独立复核"
+    },
+    "node_appends": [
+      {
+        "id": "cs.compiler.graph-coloring-allocation",
+        "title": "干涉图与图着色寄存器分配",
+        "objectives": [
+          "从活跃集合和定义/Live-out约束构造保守干涉图",
+          "执行简化、乐观选择及逆序着色",
+          "区分潜在spill与实际spill",
+          "理解启发式不保证最少spill，真实分配需重写及重新分析"
+        ],
+        "concepts": [
+          "interference graph",
+          "K-coloring",
+          "simplify",
+          "optimistic coloring",
+          "spill",
+          "coalescing"
+        ],
+        "required": [
+          "cs.compiler.live-variable-analysis"
+        ],
+        "suggested": [
+          "cs.compiler.register-allocation"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.cornell.cs4120.2022sp.regalloc",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.llvm.18-1-8.code-generator",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.graph-coloring-allocation.model",
+            "title": "构建干涉图并进行乐观着色",
+            "prompt": "从已知活跃集合及定义与live-out集合构图；简化低度节点，无法简化时选择高度节点；逆序分配k种颜色，不可着色标记spill。穷举五节点图与最小spill数oracle对照。",
+            "completion_criteria": [
+              "每个节点恰好分配一种有效颜色或标记spill",
+              "干涉边的两端若均未spill，颜色必须不同",
+              "高阶节点不自动等于spill",
+              "用穷举反例展示启发式可能不是最优",
+              "说明spill标记并不等于生成可执行访存代码"
+            ],
+            "solution": "对于度小于k的节点，暂时移除再逆序恢复时总有剩余颜色。若无低度节点则乐观移除一个高度节点，恢复时才决定是否spill。本模型使用已给出的活跃点集合及def/live-out边，保守处理move，不合并、不重写、不考虑固定寄存器。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/regalloc/",
+              "https://releases.llvm.org/18.1.8/docs/CodeGenerator.html"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.graph-coloring-allocation.concept",
+            "prompt": "四节点环每个节点度均为2，当k=2时是否必须spill？",
+            "answer": "不必。四节点环可交替使用两种颜色。无低度节点意味着简化策略暂时不能保证继续成功，不意味着图不可着色。",
+            "sources": [
+              "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/regalloc/"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "可进一步学习move coalescing、spill重写、寄存器类及ABI约束。"
+        ]
+      },
+      {
+        "id": "cs.compiler.ssa-destruction",
+        "title": "SSA消解与并行复制",
+        "objectives": [
+          "将phi按实际入边转为并行复制",
+          "识别临界边并进行边隔离",
+          "使用依赖顺序和新鲜临时量消除复制环",
+          "区分教学算法与真实目标寄存器约束"
+        ],
+        "concepts": [
+          "out of SSA",
+          "critical edge",
+          "edge copy",
+          "parallel copy",
+          "swap problem",
+          "lost copy"
+        ],
+        "required": [
+          "cs.compiler.ssa",
+          "cs.compiler.control-flow-graphs"
+        ],
+        "suggested": [
+          "cs.compiler.register-allocation"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.cmu.15411.2020fa.rec02-ssa",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.llvm.18-1-8.code-generator",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.compiler.ssa-destruction.model",
+            "title": "并行复制调度与边隔离",
+            "prompt": "实现复制调度：目的地唯一，允许重复源、自复制和环，临时量全局新鲜。对每条进入phi块的边建立专属复制块，比较循环交换与汇合分支的phi解释结果。",
+            "completion_criteria": [
+              "复制后的值等于同时读取旧值的快照",
+              "自复制省略、循环依赖通过临时量打破",
+              "复制仅在实际所选边执行",
+              "保留非复制指令及分支结果；不修改输入",
+              "明确不支持多重边独立phi值、异常边、寄存器别名或完整SSA验证"
+            ],
+            "solution": "删除自复制；选择未出现在剩余源集合中的目的地并执行复制。若无此目的地，将任一目的地的旧值保存在新鲜临时量并替换所有对应源，再继续。对phi块每个原前驱拆边并将该边复制序列放入新块；所有入边处理后删除phi。本实验宁可多拆边，不做coalescing。",
+            "sources": [
+              "https://www.cs.cmu.edu/afs/cs/academic/class/15411-f20/www/rec/f20-02.pdf",
+              "https://releases.llvm.org/18.1.8/docs/CodeGenerator.html"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.compiler.ssa-destruction.concept",
+            "prompt": "并行赋值a←b,b←a，a=1,b=2。顺序执行a=b;b=a会怎样？如何修复？",
+            "answer": "会得到a=2,b=2，丢失a的旧值。应先保存t=a，再执行a=b,b=t，得到a=2,b=1。若复制来自phi，还要保证仅在对应入边执行。",
+            "sources": [
+              "https://www.cs.cmu.edu/afs/cs/academic/class/15411-f20/www/rec/f20-02.pdf"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "后续函数调用参数寄存器搬运、栈帧及调用约定。"
+        ]
+      }
+    ],
+    "resource_appends": [
+      {
+        "id": "res.cmu.15411.2020fa.rec02-ssa",
+        "title": "CMU 15-411 — Recitation 2: SSA",
+        "authors": null,
+        "institution": "Carnegie Mellon University",
+        "requested_url": "https://www.cs.cmu.edu/afs/cs/academic/class/15411-f20/www/rec/f20-02.pdf",
+        "resolved_url": "https://www.cs.cmu.edu/afs/cs/academic/class/15411-f20/www/rec/f20-02.pdf",
+        "observed_version": "Fall 2020, 18 September",
+        "checked_at": "2026-12-01",
+        "evidence": "实际读取5页PDF，第4页（0-based 3）截图核验 Getting out of SSA、复制依赖图、Checkpoint 5循环交换及临界边；不将后续CSSA简化教学条件当作一般保证。",
+        "type": "article",
+        "difficulty": "本科高年级",
+        "language": "英语",
+        "fee": "公开免费阅读",
+        "duration_minutes": null,
+        "recommendation": "主线：阅读第4页并实现自己的边复制和并行调度。图与公式是重要内容；未核查音频，无纯听资格。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      }
+    ],
+    "route_appends": [],
+    "research_support": {
+      "route_patch_proposal": {
+        "route_id": "route.compiler.core",
+        "expected_previous_node_refs": [
+          "cs.compiler.pipeline",
+          "cs.compiler.lexical-analysis",
+          "cs.compiler.recursive-descent",
+          "cs.compiler.finite-automata",
+          "cs.compiler.predictive-parsing",
+          "cs.compiler.symbol-tables",
+          "cs.compiler.static-type-checking",
+          "cs.compiler.lr-parsing",
+          "cs.compiler.intermediate-representation",
+          "cs.compiler.control-flow-graphs",
+          "cs.compiler.dominance",
+          "cs.compiler.ssa",
+          "cs.compiler.live-variable-analysis",
+          "cs.compiler.ssa-construction",
+          "cs.compiler.constant-propagation",
+          "cs.compiler.dead-code-elimination",
+          "cs.compiler.sccp",
+          "cs.compiler.unreachable-control-flow",
+          "cs.compiler.natural-loops",
+          "cs.compiler.licm",
+          "cs.compiler.induction-variables",
+          "cs.compiler.strength-reduction",
+          "cs.compiler.instruction-selection",
+          "cs.compiler.register-allocation"
+        ],
+        "append_node_refs": [
+          "cs.compiler.graph-coloring-allocation",
+          "cs.compiler.ssa-destruction"
+        ]
+      },
+      "node_next_patch_proposal": [
+        {
+          "node_id": "cs.compiler.register-allocation",
+          "append_next_refs": [
+            "cs.compiler.graph-coloring-allocation"
+          ]
+        },
+        {
+          "node_id": "cs.compiler.ssa",
+          "append_next_refs": [
+            "cs.compiler.ssa-destruction"
+          ]
+        }
+      ],
+      "notes": "图着色仅分配/标记，未做spill重写、coalescing或真实ABI。SSA消解为简单有效CFG的教学实现，假设临时量全局新鲜、phi覆盖所有前驱，无异常/独立多重边/别名。Cornell及LLVM沿用已有ID；CMU第4页截图核实，U。未运行正式schema CLI。"
+    },
+    "lab": {
+      "language": "JavaScript",
+      "counts": {
+        "graphs": 1024,
+        "colorCases": 4096,
+        "vertexChecks": 20480,
+        "edgeChecks": 20480,
+        "oracleChecks": 4096,
+        "heuristicExtraSpill": 22,
+        "interferenceChecks": 320,
+        "parallelCases": 1296,
+        "copyValueChecks": 6480,
+        "copyStructureChecks": 6318,
+        "cfgCases": 103,
+        "cfgChecks": 210,
+        "rejections": 4
+      },
+      "scope": "隔离V8实际执行；五节点全部1024个简单图×k=1..4，独立枚举最小spill数；穷举4目的地的复制映射；循环/临界边汇合执行对照。不是机器代码生成或工业级SSA验证。"
+    }
+  }
+}
