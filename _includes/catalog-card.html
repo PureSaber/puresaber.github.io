@@ -1,5 +1,6 @@
 {% assign family_config = site.data.product_families[include.entry.family] %}
-<li{% if family_config %} data-family="{{ include.entry.family | escape }}" data-family-title="{{ family_config.title | escape }}" data-family-placement="{{ family_config.placement | escape }}"{% endif %}{% if include.entry.alias %} data-alias="{{ include.entry.alias | escape }}"{% endif %}{% if include.entry.anchor %} id="tool-{{ include.entry.anchor | escape }}"{% endif %}{% if include.entry.integrations %} data-hosts="{{ include.entry.integrations | map: 'host' | join: '|' | escape }}"{% endif %}{% if include.entry.platforms %} data-platforms="{{ include.entry.platforms | join: ' ' | escape }}"{% endif %}>
+<li{% if include.component %} id="component-{{ include.component.id | escape }}" data-kind="{{ include.component.kind | escape }}" data-ecosystems="{{ include.component.ecosystems | join: '|' | escape }}" data-functions="{{ include.component.functions | join: '|' | escape }}"{% endif %}{% if family_config %} data-family="{{ include.entry.family | escape }}" data-family-title="{{ family_config.title | escape }}" data-family-placement="{{ family_config.placement | escape }}"{% endif %}{% if include.entry.alias %} data-alias="{{ include.entry.alias | escape }}"{% endif %}{% if include.entry.anchor and include.component == nil %} id="tool-{{ include.entry.anchor | escape }}"{% endif %}{% if include.entry.integrations %} data-hosts="{{ include.entry.integrations | map: 'host' | join: '|' | escape }}"{% endif %}{% if include.entry.platforms %} data-platforms="{{ include.entry.platforms | join: ' ' | escape }}"{% endif %}>
+  {% if include.component and include.entry.anchor %}<span id="tool-{{ include.entry.anchor | escape }}" class="anchor-compat" aria-hidden="true"></span>{% endif %}
   <div class="catalog-card-heading">
     <{{ include.heading }}{% if include.entry.icon or include.entry.icon_url %} class="card-title-with-icon"{% endif %}>
       {% if include.entry.icon or include.entry.icon_url %}<img class="tool-icon" src="{% if include.entry.icon_url %}{{ include.entry.icon_url | escape }}{% else %}{{ include.entry.icon | prepend: '/assets/tool-icons/' | relative_url | escape }}{% endif %}" width="20" height="20" alt="" loading="lazy" decoding="async">{% endif %}
@@ -20,7 +21,10 @@
     {% endif %}
   </div>
   <p>{{ include.entry.summary }}</p>
-  <div class="card-details"><span>{{ include.entry.type | escape }}</span>{% if include.entry.docs %}<a href="{{ include.entry.docs.url | escape }}">{{ include.entry.docs.label }}</a>{% endif %}</div>
+  <div class="card-details">{% if include.component %}<span class="component-kind">{% case include.component.kind %}{% when 'library' %}软件库{% when 'framework' %}开发框架{% when 'plugin' %}插件{% when 'sdk' %}SDK{% when 'runtime' %}运行时{% else %}辅助工具{% endcase %}</span>{% endif %}<span>{{ include.entry.type | escape }}</span>{% if include.entry.docs %}<a href="{{ include.entry.docs.url | escape }}">{{ include.entry.docs.label }}</a>{% endif %}</div>
+  {% if include.component %}
+    <ul class="component-tags" aria-label="技术生态">{% for ecosystem in include.component.ecosystems %}<li>{{ ecosystem | escape }}</li>{% endfor %}</ul>
+  {% endif %}
   {% if include.entry.platforms %}
     <ul class="tool-platforms" aria-label="可用平台">
       {% for platform in include.entry.platforms %}<li>{{ platform | escape }}</li>{% endfor %}
@@ -40,17 +44,43 @@
       {% for integration in include.entry.integrations %}<a href="{{ integration.url | escape }}">{{ integration.host | escape }} · 安装入口</a>{% endfor %}
     </div>
   {% endif %}
-  {% if include.entry.extension_host %}
-    <div class="card-details" id="extensions"><a href="{{ '/plugins/' | relative_url }}?host={{ include.entry.extension_host | uri_escape }}">查看 {{ include.entry.extension_host | escape }} 扩展 ↗</a></div>
-  {% endif %}
-  {% if include.entry.extensions %}
-    <details id="extensions" class="extensions">
-      <summary id="extensions-title">VS Code 扩展（{{ include.entry.extensions | size }}）</summary>
-      <ul class="extension-list">
-        {% for extension in include.entry.extensions %}
-          {% include catalog-card.html entry=extension heading="h6" %}
+  {% if page.catalog == 'tools' %}
+    {% assign extension_host = include.entry.extension_host | default: include.entry.name %}
+    {% assign extension_count = 0 %}
+    {% capture extension_items %}
+      {% for component_group in site.data.component_catalog %}
+        {% for component in component_group[1] %}
+          {% if component.kind == 'plugin' %}
+            {% assign plugin_entries = site.data.catalog[component.source_group] %}
+            {% assign plugin = plugin_entries | where: 'component_id', component.id | first %}
+            {% if plugin %}
+              {% assign matching_installation = plugin.integrations | where: 'host', extension_host | first %}
+              {% if matching_installation %}
+                {% assign extension_count = extension_count | plus: 1 %}
+                <li data-plugin-anchor="{{ plugin.anchor | escape }}">
+                  <div class="catalog-card-heading">
+                    <h6{% if plugin.icon or plugin.icon_url %} class="card-title-with-icon"{% endif %}>
+                      {% if plugin.icon or plugin.icon_url %}<img class="tool-icon" src="{% if plugin.icon_url %}{{ plugin.icon_url | escape }}{% else %}{{ plugin.icon | prepend: '/assets/tool-icons/' | relative_url | escape }}{% endif %}" width="20" height="20" alt="" loading="lazy" decoding="async">{% endif %}
+                      <a href="{{ matching_installation.url | escape }}">{{ plugin.name }}</a>
+                    </h6>
+                  </div>
+                  <p>{{ plugin.summary }}</p>
+                  <div class="card-details"><span>{{ plugin.type | escape }}</span><a href="{{ matching_installation.url | escape }}">安装入口</a></div>
+                </li>
+              {% endif %}
+            {% endif %}
+          {% endif %}
         {% endfor %}
-      </ul>
-    </details>
+      {% endfor %}
+    {% endcapture %}
+    {% if extension_count > 0 %}
+      {% assign extension_id = include.entry.anchor | default: extension_host | slugify | prepend: 'extensions-' %}
+      {% if extension_host == 'VS Code' %}{% assign extension_id = 'extensions' %}{% endif %}
+      <details id="{{ extension_id | escape }}" class="extensions">
+        <summary id="{{ extension_id | escape }}-title">{{ extension_host | escape }} 扩展（{{ extension_count }}）</summary>
+        <ul class="extension-list">{{ extension_items }}</ul>
+        <div class="card-details"><a href="{{ '/components/' | relative_url }}?host={{ extension_host | uri_escape }}">在扩展与组件中查看 ↗</a></div>
+      </details>
+    {% endif %}
   {% endif %}
 </li>

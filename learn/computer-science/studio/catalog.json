@@ -1,0 +1,3420 @@
+{
+  "schema_version": "0.2.0",
+  "status": "candidate",
+  "nodes": [
+    {
+      "id": "cs.digital-logic.gates",
+      "title": "逻辑门",
+      "objectives": [
+        "从真值表推导布尔表达式"
+      ],
+      "concepts": [
+        "真值表",
+        "布尔表达式",
+        "逻辑门"
+      ],
+      "required": [],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.mit.6004.2017",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.digital-logic.nand-xor",
+          "title": "仅用 NAND 构造 XOR",
+          "prompt": "先写四行 XOR 真值表，再只用 NAND 构造并逐行检验。",
+          "completion_criteria": [
+            "四种输入均匹配 XOR",
+            "指出中间 NAND 输出及其复用",
+            "解释这是理想逻辑模型，不包含延迟"
+          ],
+          "solution": "n=NAND(a,b)，输出 NAND(NAND(a,n),NAND(b,n))；运行 lab 的 gates 段。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-combinational-logic/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.digital-logic.gates",
+          "prompt": "NAND(1,1) 的输出？",
+          "answer": "0。",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/calendar/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.digital-logic.combinational"
+      ],
+      "next_notes": [
+        "下一步：组合电路。"
+      ]
+    },
+    {
+      "id": "cs.digital-logic.combinational",
+      "title": "组合电路",
+      "objectives": [
+        "设计无状态加法器与多路选择器"
+      ],
+      "concepts": [
+        "XOR",
+        "进位",
+        "全加器"
+      ],
+      "required": [
+        "cs.digital-logic.gates"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.mit.6004.2017",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.digital-logic.full-adder",
+          "title": "一位全加器",
+          "prompt": "先填写全部八组输入的 sum、carry，再用 Python 验证。",
+          "completion_criteria": [
+            "8 组输入通过",
+            "解释为何 XOR 不能单独产生进位"
+          ],
+          "solution": "打开 v0.7 原创脚本，普通 Python 模式运行。sum + 2 × carry = a + b + c。",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/calendar/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.digital-logic.adder",
+          "prompt": "三个输入均为1，sum 和 carry 分别是多少？",
+          "answer": "1 和 1。",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/calendar/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.digital-logic.sequential",
+        "cs.arch.datapath"
+      ],
+      "next_notes": [
+        "后续可学习 CPU 组合数据通路。"
+      ]
+    },
+    {
+      "id": "cs.digital-logic.sequential",
+      "title": "时序逻辑与寄存器",
+      "objectives": [
+        "区分组合输出与寄存状态",
+        "预测理想 D 触发器的输出"
+      ],
+      "concepts": [
+        "D 触发器",
+        "上升沿",
+        "寄存状态"
+      ],
+      "required": [
+        "cs.digital-logic.combinational"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.mit.6004.2017",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.digital-logic.dff-edge",
+          "title": "D 触发器边沿",
+          "prompt": "初始Q=0、前一CLK=0。事件按(CLK,D)依次为(0,1),(1,1),(1,0),(0,0),(1,0),(0,1),(1,1)。先画CLK/D/Q，逐步预测Q，再实现并验证。",
+          "completion_criteria": [
+            "完整填写七次事件后的Q",
+            "说明采样与保持条件",
+            "用脚本核对边沿行为"
+          ],
+          "solution": "核验：Q依次0,1,1,1,0,0,1。\n第一条 Q 轨迹为 0,1,1,1,0,0,1。运行 v0.8 原创脚本 DFF 段；理想模型不模拟 clk-to-Q 延迟。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/register/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.digital-logic.dff-edge",
+          "prompt": "CLK 持续为 1 时 D 改变，理想 Q 是否立即改变？",
+          "answer": "否。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/register/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.digital-logic.timing",
+        "cs.digital-logic.fsm",
+        "cs.arch.single-cycle"
+      ],
+      "next_notes": [
+        "可并行学习时序约束与有限状态机。"
+      ]
+    },
+    {
+      "id": "cs.digital-logic.timing",
+      "title": "建立与保持时间",
+      "objectives": [
+        "解释传播延迟及建立保持约束",
+        "计算两类 slack"
+      ],
+      "concepts": [
+        "关键路径",
+        "setup",
+        "hold"
+      ],
+      "required": [
+        "cs.digital-logic.sequential"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.mit.6004.2017",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.digital-logic.setup-hold",
+          "title": "计算 setup / hold slack",
+          "prompt": "整数 ps，零偏斜、单路径。周期 7000，最大 clk-to-Q 1000，最大路径 4000，setup 1000；最小 clk-to-Q 200，最小路径 100，hold 500。计算两类 slack。",
+          "completion_criteria": [
+            "五组脚本测试通过",
+            "解释增加周期为何不能修复同沿 hold"
+          ],
+          "solution": "setup=1000ps，hold=-200ps。运行 v0.8 脚本 timing 段；零 slack 在简化模型中视为满足。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/timing-synchronous-system/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.digital-logic.hold",
+          "prompt": "零时钟偏斜、单路径，最小 clk-to-Q 200ps、最小路径延迟 100ps、hold 要求 500ps。将周期从 7000ps 延长到 9000ps，hold slack 改变吗？",
+          "answer": "不变，仍为 -200ps。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/timing-synchronous-system/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.arch.single-cycle"
+      ],
+      "next_notes": [
+        "后续：时序 CPU；本练习非真实 STA。"
+      ]
+    },
+    {
+      "id": "cs.digital-logic.fsm",
+      "title": "有限状态机",
+      "objectives": [
+        "从状态表实现有限状态机",
+        "解释同步复位与非法编码恢复策略"
+      ],
+      "concepts": [
+        "状态表",
+        "状态保持",
+        "同步复位"
+      ],
+      "required": [
+        "cs.digital-logic.sequential"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.mit.6004.2017",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.digital-logic.mod3",
+          "title": "模 3 计数器",
+          "prompt": "先绘制合法状态 0–2、enable/reset 各为 0/1 的状态表。",
+          "completion_criteria": [
+            "12 组合法输入通过",
+            "解释复位优先与状态保持"
+          ],
+          "solution": "普通 Python 运行 v0.7 FSM 段；复位优先，未使能保持，已使能递增并模3。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/fsm/"
+          ]
+        },
+        {
+          "id": "practice.digital-logic.mod3-recovery",
+          "title": "非法状态恢复",
+          "prompt": "两位编码中，约定 11 下一时钟沿无条件回到 00。预测复位与使能四种组合，再验证所有 16 个转移。",
+          "completion_criteria": [
+            "16 个转移和 1 条恢复后轨迹通过",
+            "区分本练习选定策略与 FSM 一般性质"
+          ],
+          "solution": "运行 v0.8 FSM recovery 段；状态3或reset时返回0，其他合法状态保持原有逻辑。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/fsm/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.digital-logic.mod3-recovery",
+          "prompt": "状态11，enable=0 且 reset=0，下一状态是什么？",
+          "answer": "按本练习约定为00。",
+          "sources": [
+            "https://notes.cs61c.org/content/sds-state/fsm/"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "后续：时序 CPU 控制器；未做真实 HDL 验证。"
+      ]
+    },
+    {
+      "id": "cs.net.layering",
+      "title": "网络分层与封装",
+      "objectives": [
+        "解释封装、分用与数据报"
+      ],
+      "concepts": [
+        "封装",
+        "分用",
+        "数据报"
+      ],
+      "required": [],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.stanford.cs144.2026fall",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.dordal.networks.2.0.11",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.layering.tags",
+          "title": "封装与逆序解封装",
+          "prompt": "使用虚构标记1、2、3代表传输、网络、链路层，封装时在当前数据前加该层标记。对负载[65]、[]、[0,255]分别写出完整帧和逆序解封装的各步结果；再尝试从完整帧先移除标记2。",
+          "completion_criteria": [
+            "列出每个封装和解封装步骤",
+            "验证三种负载往返一致",
+            "说明错层请求的处理"
+          ],
+          "solution": "核验：[65]→[1,65]→[2,1,65]→[3,2,1,65]；逆序移除3、2、1得到[65]。另外两帧为[3,2,1]和[3,2,1,0,255]；先移除2须拒绝。\n每层前置标记，接收端逆序校验和移除；运行 layering 段。标记不是实际协议字段。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/intro.html"
+          ]
+        },
+        {
+          "id": "practice.net.layering.demux",
+          "title": "UDP 分用与数据报边界",
+          "prompt": "单一目的主机，UDP端口8000绑定A、8001绑定B，其他端口未绑定。按顺序输入(协议,目的端口,负载)：(UDP,8000,[1,2])、(UDP,8001,[3])、(UDP,8000,[])、(UDP,8000,[4])、(TCP,8000,[5])、(UDP,8002,[6])。预测每个应用收到的独立数据报、顺序和未交付数量。",
+          "completion_criteria": [
+            "逐条记录分用结果及数据报边界",
+            "处理空负载",
+            "解释协议不同和未绑定端口的处理"
+          ],
+          "solution": "核验：A收到[[1,2],[],[4]]；B收到[[3]]；两条记录未交付本模型中的UDP应用。\n运行 demux 段；只模拟单一目的地址、无连接UDP、唯一端口绑定、成功送达的抽象数据报；不模拟真实socket、内核校验、ICMP、TCP处理或并发。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/udp.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.layering.tags",
+          "prompt": "封装顺序是传输→网络→链路，接收端先处理哪一层？",
+          "answer": "先处理链路层，然后网络层、传输层，最后交付应用。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/intro.html"
+          ]
+        },
+        {
+          "id": "review.net.layering.demux",
+          "prompt": "同一UDP端口先后收到两个独立数据报，应用是否必须把它们当成连续字节流？",
+          "answer": "否。UDP保留数据报边界；本例还保留零长度负载。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/udp.html"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.net.reliability",
+        "cs.net.forwarding"
+      ],
+      "next_notes": [
+        "CS144 week2 Mon（目录定位）",
+        "画应用到链路的封装关系。",
+        "传输主线：可靠传输；网络主线：分组转发。"
+      ]
+    },
+    {
+      "id": "cs.net.reliability",
+      "title": "可靠传输",
+      "objectives": [
+        "解释丢包、确认与重传"
+      ],
+      "concepts": [
+        "丢包",
+        "确认",
+        "重传"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.stanford.cs144.2026fall",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.dordal.networks.2.0.11",
+          "role": "supplementary"
+        },
+        {
+          "resource_id": "res.ietf.rfc9293",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.reliability.stopwait",
+          "title": "停等协议的丢包与丢 ACK",
+          "prompt": "按顺序发送编号0、1的两个包，一次只允许一个未确认包；接收端初始期望0。超时后重发同一编号，收到有效包时发送该编号ACK。分别模拟无故障、首个数据包丢失、首个ACK丢失（仅一次），记录每次发送与应用交付。",
+          "completion_criteria": [
+            "列出每种故障下的发送轨迹和总次数",
+            "区分接收记录与应用交付记录",
+            "解释如何抑制重复以及超时的含义"
+          ],
+          "solution": "核验：发送轨迹依次为[0,1]、[0,0,1]、[0,0,1]，总次数2、3、3；三种情况下应用都只交付[0,1]，丢ACK时重复包不再次交付。\n接收端用期望编号抑制重复，重复数据仍返回该编号确认；运行 reliability 段。每次只模拟有限的单次故障，不包含真实计时或永久丢包。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/html/slidingwindows.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.reliability.stopwait",
+          "prompt": "数据0已收到但 ACK0 丢失，发送方超时重传0。应用是否应再次交付数据0？",
+          "answer": "不应；接收方识别重复编号并再次确认，避免重复交付。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/html/slidingwindows.html"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.net.tcp"
+      ],
+      "next_notes": [
+        "CS144 week2 Wed（目录定位）",
+        "模拟一次丢包后超时重传。",
+        "将可靠传输机制迁移到 TCP 字节流。"
+      ]
+    },
+    {
+      "id": "cs.net.tcp",
+      "title": "TCP 字节流",
+      "objectives": [
+        "解释字节流、序号及确认",
+        "通过真实TCP socket区分传输字节流与应用记录、循环读取、截断和半关闭后的反向通信"
+      ],
+      "concepts": [
+        "字节流",
+        "序号",
+        "累计确认",
+        "应用层长度前缀",
+        "短读与循环读取",
+        "零长度应用记录",
+        "有序流结束（EOF）",
+        "半关闭（SHUT_WR）"
+      ],
+      "required": [
+        "cs.net.reliability"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.stanford.cs144.2026fall",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.ietf.rfc9293",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.tcp.cumulative-ack",
+          "title": "乱序字节与累计 ACK",
+          "prompt": "已建立连接，下一期望字节100，缓存与已交付内容均为空。依次接收起始序号/ASCII负载：(103,DE)、(100,ABC)、(101,BC)、(107,H)、(105,FG)。每步记录累计ACK、尚未连续的缓存字节和累计交付字符串。",
+          "completion_criteria": [
+            "逐步填写ACK与缓存变化",
+            "记录累计应用交付",
+            "解释缺口与重复字节的处理"
+          ],
+          "solution": "核验：ACK为100、105、105、105、108；缓存分别为103:D/104:E、空、空、107:H、空；累计交付为\"\"、ABCDE、ABCDE、ABCDE、ABCDEFGH。\nACK 是下一期望连续字节编号；后两步 ACK 105、108，最终 ABCDEFGH。运行 tcp 段；已建立连接、ASCII单字节输入，不模拟窗口、回绕或冲突重叠。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9293.html"
+          ]
+        },
+        {
+          "id": "practice.net.tcp.framing-half-close",
+          "title": "真实 TCP：长度前缀、短读与半关闭",
+          "prompt": "在127.0.0.1随机端口建立TCP连接，采用一字节无符号长度前缀（0–255）和对应负载的教学协议。A连续发送十六进制字节 03 61 62 63 00 与 04 64 65 66 67（两次sendall），随后shutdown(SHUT_WR)。B每次recv最多2字节，循环读取指定长度，解出三个记录，再调用recv(1)。B向A发送OK，关闭自己的发送方向；A读取两字节，再recv(1)。另建连接，A发送03 61 62并半关闭，B尝试解一个记录。先预测六个返回值与截断情况，再运行原创Python脚本。",
+          "completion_criteria": [
+            "记录三个应用层记录及两端读到流结束时的观察",
+            "说明为何不能把一次sendall与一次recv或一个TCP段等同",
+            "区分零长度应用记录与TCP流结束，解释长度不足的处理及半关闭后反向通信"
+          ],
+          "solution": "三个记录是abc、空字节串、defg；B随后recv(1)返回b''表示A发送方向的有序结束；A仍可接收B的OK，之后才读到B方向的b''。第二连接宣称3字节负载但仅收到ab后结束，exact抛EOFError。两字节上限是人为读取切分，不代表观测到的TCP报文边界或固定分段；正常有序结束不同于RST/超时。长度0由应用层前缀表示；exact(0)不调用recv。仅回环、少量负载、阻塞socket及两秒超时；未抓包、未测试拥塞、丢包、重传或生产协议。运行 lab-tcp-v026.py。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9293.html#section-2.2",
+            "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.6.1",
+            "https://docs.python.org/3.13/howto/sockets.html",
+            "https://docs.python.org/3.13/library/socket.html#socket.socket.recv",
+            "https://docs.python.org/3.13/library/socket.html#socket.socket.shutdown"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.tcp.cumulative-ack",
+          "prompt": "期望字节100，先收到103–104，再收到100–102；累计 ACK 分别是多少？",
+          "answer": "100、105；累计确认不能越过尚未填补的缺口。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9293.html"
+          ]
+        },
+        {
+          "id": "review.net.tcp.framing-half-close",
+          "prompt": "TCP连接中A调用shutdown(SHUT_WR)，B已读完A的数据并读到b''。此时B还能向A发送数据吗？一个长度前缀为0的应用记录是否等于这个b''？",
+          "answer": "可以，前提是反向仍开放且连接正常。两个方向独立关闭。零长度应用记录由协议定义，读取完长度字段后返回空负载；正长度recv返回空则表示该方向有序结束，不能把两者当作同一事件。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9293.html#section-3.6.1",
+            "https://docs.python.org/3.13/library/socket.html#socket.socket.shutdown"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.net.congestion"
+      ],
+      "next_notes": [
+        "CS144 week3–4（目录定位）",
+        "画丢失字节段后的累计确认。",
+        "继续区分接收方流量限制与网络拥塞限制。",
+        "先做累计ACK，再阅读RFC 9293 §§2.2、3.4、3.6.1及Python socket HOWTO，完成长度前缀与半关闭实验；随后理解HTTP消息分帧及连接复用。实验建议具备基础编程。"
+      ]
+    },
+    {
+      "id": "cs.net.congestion",
+      "title": "拥塞控制与流量控制",
+      "objectives": [
+        "区分拥塞控制与接收端流控",
+        "在限定的经典TCP模型中预测慢启动、拥塞避免和首次重传超时后的窗口变化，区分FlightSize与窗口上限"
+      ],
+      "concepts": [
+        "拥塞窗口",
+        "接收窗口",
+        "瓶颈队列",
+        "SMSS",
+        "慢启动",
+        "拥塞避免",
+        "慢启动阈值（ssthresh）",
+        "FlightSize",
+        "重传超时（RTO）"
+      ],
+      "required": [
+        "cs.net.tcp"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.stanford.cs144.2026fall",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.ietf.rfc5681",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.congestion.window",
+          "title": "TCP 新数据发送预算",
+          "prompt": "单位为字节，待发数据充足；分别输入(cwnd,rwnd,未确认在途字节)：(8000,3000,1000)、(3000,8000,1000)、(8000,0,0)、(2000,4000,3000)、(4000,4000,0)。计算每组普通新数据发送预算，并解释哪种窗口限制当前发送。",
+          "completion_criteria": [
+            "完成五组预算计算",
+            "解释流控、拥塞控制及在途数据的作用",
+            "处理零窗口与在途超限"
+          ],
+          "solution": "核验：预算依次2000、2000、0、0、4000；简化公式max(0,min(cwnd,rwnd)-flight)。\n运行 下方原创 Python 脚本 budget 段，5 个检查。非负整数、连续字节空间、待发数据充足、忽略探测、恢复、重传、序号回绕及 ACK 调度；不是完整 TCP 拥塞算法。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc5681/"
+          ]
+        },
+        {
+          "id": "practice.net.congestion.slow-start-timeout",
+          "title": "TCP 慢启动、拥塞避免与超时",
+          "prompt": "经典 RFC 5681 教学模型，SMSS=1000 字节，给定初始 cwnd=2000、ssthresh=8000，接收窗口充足，每轮完整发送窗口并收到每个完整段的新数据 ACK，无丢包，达到阈值时选择拥塞避免，每轮拥塞避免增加一个 SMSS。写出四轮后的窗口序列。另设 cwnd=10000、rwnd=4000、FlightSize=4000，此前该丢失段未因超时重传过；首次 RTO 后选取规范允许的窗口与阈值上界。计算此时及确认至 FlightSize=1000 后（仍为原 cwnd=10000 的独立发送预算场景）的普通新数据预算。独立计算慢启动中新确认400及2000字节的两个 ACK 对初始 cwnd=2000 的影响。先作答再运行脚本。",
+          "completion_criteria": [
+            "记录各轮窗口及算法阶段",
+            "区分接收窗口与拥塞窗口，使用实际在途字节确定超时阈值",
+            "解释每个新数据ACK增量上限，并区分普通新数据与重传"
+          ],
+          "solution": "四轮序列（含初始）：2000、4000、8000、9000、10000。慢启动在本题假设下逐轮翻倍，达到阈值后选择拥塞避免，每轮约增一个SMSS。新确认400与2000字节的两个独立ACK分别令cwnd增至2400与3000。首次RTO后以FlightSize而不是cwnd计算，阈值上界max(4000/2,2000)=2000，cwnd上界1000；原窗口预算max(0,min(10000,4000)-4000)=0；独立的原窗口、flight=1000场景预算3000；超时后若仍有4000未确认，普通新数据预算0，不能据此断言不能重传。运行 lab-congestion-v030.py。只模拟整轮理想增长、恰好达到阈值、RFC推荐的ACK增量与首次超时所允许的上界，不包含ACK时钟、快速重传/恢复、实际RTO计时、窗口探测、延迟ACK或CUBIC/BBR。初始窗口是题设，不是现代默认。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc5681.html#section-2",
+            "https://www.rfc-editor.org/rfc/rfc5681.html#section-3.1"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.congestion.window",
+          "prompt": "cwnd=8000、rwnd=3000、flight=1000 字节，普通新数据还可发送多少？",
+          "answer": "2000 字节；接收窗口在此为瓶颈。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc5681/"
+          ]
+        },
+        {
+          "id": "review.net.congestion.slow-start-timeout",
+          "prompt": "SMSS=1000，cwnd=10000，rwnd=4000，实际FlightSize=4000。若首次因RTO检测到此段丢失，按RFC 5681选择允许的阈值及拥塞窗口上界，分别是多少？为什么不能用cwnd除以2？",
+          "answer": "ssthresh=2000字节、cwnd=1000字节（选取规范上界）。阈值基于尚未累计确认的实际发送数据；cwnd可大于接收窗口和实际在途数据。重传与普通新数据发送预算是不同问题。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc5681.html#section-2",
+            "https://www.rfc-editor.org/rfc/rfc5681.html#section-3.1"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "CS144 week5（目录定位）",
+        "区分瓶颈队列积累与接收端流控。",
+        "先做普通新数据窗口预算，再阅读RFC5681 §2、§3.1，比较慢启动与拥塞避免，并观察首次超时后的窗口上界；快速恢复和现代拥塞控制算法另学。"
+      ]
+    },
+    {
+      "id": "cs.net.forwarding",
+      "title": "分组转发",
+      "objectives": [
+        "解释分组交换与转发",
+        "计算IPv4前缀掩码、地址集合和常规LAN主机范围，并判断精确前缀聚合",
+        "给定IPv4转发失败原因与数据报类别，区分ICMP差错生成、抑制及反馈送达",
+        "计算IPv4分片的负载与偏移，比较IPv4 DF和IPv6路径MTU反馈，并预测固定路径的PMTU估计变化"
+      ],
+      "concepts": [
+        "转发表",
+        "最长前缀匹配",
+        "CIDR前缀",
+        "子网掩码",
+        "网络地址",
+        "广播地址",
+        "地址数量与可用主机数量",
+        "精确聚合与对齐",
+        "ICMP Type/Code",
+        "Time Exceeded",
+        "Destination Unreachable",
+        "ICMP差错抑制",
+        "链路MTU与路径MTU",
+        "IPv4 DF/MF",
+        "分片偏移（8字节单位）",
+        "IPv6源分片",
+        "ICMPv6 Packet Too Big",
+        "路径MTU发现（PMTUD）"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.stanford.cs144.2026fall",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.dordal.networks.2.0.11",
+          "role": "supplementary"
+        },
+        {
+          "resource_id": "res.ietf.rfc4632",
+          "role": "supplementary"
+        },
+        {
+          "resource_id": "res.ietf.rfc1812",
+          "role": "supplementary"
+        },
+        {
+          "resource_id": "res.ietf.rfc8201",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.forwarding.longest-prefix",
+          "title": "最长前缀匹配",
+          "prompt": "转发表：0.0.0.0/0→D，192.0.2.0/24→A，192.0.2.128/25→B，192.0.2.130/32→C。对192.0.2.127、192.0.2.128、192.0.2.130、192.0.2.255、198.51.100.1逐项列出所有匹配及选中下一跳，再删除默认路由并重查外部地址。",
+          "completion_criteria": [
+            "完整列出匹配前缀和最终选择",
+            "处理无匹配情况",
+            "解释表顺序与选择的关系"
+          ],
+          "solution": "核验：五个目标的下一跳为A、B、C、B、D；删除默认后198.51.100.1无匹配。选择匹配中前缀最长者。\n逐条判断地址前缀匹配，选择最大前缀长度；运行 forwarding 段。固定合法IPv4地址，不模拟路由协议、等价多路径、广播发送或真实转发。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc4632.html#section-5.1"
+          ]
+        },
+        {
+          "id": "practice.net.forwarding.ttl",
+          "title": "逐跳转发与 TTL",
+          "prompt": "路由器A到H下一跳B，B到H下一跳H。分别以TTL=3、2、1从A开始；随后以TTL=4测试B没有到H路由、B到H下一跳为A。模型每个有路由的转发步骤TTL减1，减至0即停止，抵达H不再递减。写出路径、终态和剩余TTL。",
+          "completion_criteria": [
+            "填写五组逐跳路径与剩余TTL",
+            "区分抵达、到期和无路由",
+            "解释TTL与路由循环的关系"
+          ],
+          "solution": "核验：TTL3→A,B,H/抵达/1；TTL2→A,B/到期/0；TTL1→A/到期/0；无路由→A,B/无路由/3；循环→A,B,A,B/到期/0。\n运行 forward 段；使用抽象目的标识与固定下一跳表、每跳减1；不实现真实IPv4前缀查找（另有v0.12）、ICMP报文、首部校验或本地交付异常。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.3.1"
+          ]
+        },
+        {
+          "id": "practice.net.forwarding.cidr-subnet",
+          "title": "IPv4 子网边界与精确前缀聚合",
+          "prompt": "普通IPv4单播LAN接口192.0.2.77/26。先手算网络地址、点分十进制掩码、地址总数、广播地址、可用主机地址范围及数量；分别判断.63、.64、.126、.127、.128是否属于该前缀（前三个八位组均192.0.2）。再求两组前缀的最简精确并集表示：(1)192.0.2.0/26与192.0.2.64/26，(2)192.0.2.64/26与192.0.2.128/26。最后计算/31、/32的地址总数。先独立填写，再运行参考Python subnet段。",
+          "completion_criteria": [
+            "完整写出网络、掩码、容量、广播和常规主机范围",
+            "逐项区分前缀成员资格与可分配主机地址",
+            "精确聚合不增加原并集之外的地址，并区分地址总数和主机数"
+          ],
+          "solution": "网络192.0.2.64/26，掩码255.255.255.192，总64个地址；广播192.0.2.127，常规可分配主机.65–.126共62个（不扣除管理员预留）。五项前缀成员结果False、True、True、True、False；网络地址与广播地址属于前缀但不是本题常规可分配主机。第一组精确聚合为192.0.2.0/25，第二组虽然相邻却不满足共同/25的对齐边界，需保留两个/26。/31有2个地址，/32有1个；不要机械套用总数减2，/31点到点链路与/32主机路由语义不同。运行 lab-ipv4-v027.py subnet段。仅地址集合计算，不表示自动发布聚合路由、实际接口配置或报文转发。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc4632.html#section-3.1",
+            "https://www.rfc-editor.org/rfc/rfc3021.html#section-2.1",
+            "https://docs.python.org/3.13/library/ipaddress.html"
+          ]
+        },
+        {
+          "id": "practice.net.forwarding.icmp-feedback",
+          "title": "IPv4 ICMP：转发失败与差错反馈",
+          "prompt": "给定路由器已经判定每个数据报的结果，忽略格式错误、限速、接口关闭差错生成等额外条件，默认有效源地址、普通IPv4单播、首片或未分片。依次输入：(1)TTL到期，(2)完全无匹配路由（包括默认路由），(3)转发成功，(4)TTL到期但原包是ICMP差错，(5)TTL到期且IP目的为广播/组播，(6)无路由且原包以链路层广播/组播送达，(7)TTL到期但不是首片，(8)无路由但源地址无效。先判断是否生成ICMP差错，若生成写出类型/代码，再运行参考Python icmp段。",
+          "completion_criteria": [
+            "为八个已给定事件逐项写出差错类型与代码或不生成",
+            "解释差错抑制条件为何优先于普通生成规则",
+            "区分反馈生成、实际反馈送达和IP可靠性"
+          ],
+          "solution": "(1)Type 11 Code 0（转发TTL到期）；(2)Type 3 Code 0（网络不可达）；(3)–(8)不生成本模型的ICMP差错。第4项只指ICMP差错而非所有ICMP报文；第5/6项为IP或链路层广播/组播；第7/8项为非首片、无效源地址。RFC1812 §4.3.2.7的抑制规则优先于差错生成规则。模型预先给定失败原因，不推断真实路由器先检查哪个条件；未覆盖其他ICMP代码、特殊参数错误、限速、报文生成/返回路径或ICMPv6。反馈可能丢失或被过滤，无反馈不等于成功，也不证明故障位置。运行 lab-ipv4-v027.py icmp段。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc792.html",
+            "https://www.rfc-editor.org/rfc/rfc1812.html"
+          ]
+        },
+        {
+          "id": "practice.net.forwarding.mtu-pmtud",
+          "title": "路径 MTU：IPv4 分片与 IPv6 PMTU 发现",
+          "prompt": "固定路径，合法普通单播数据报、路由和TTL/Hop Limit均有效，无隧道、IPv4选项或其他丢包。IPv4初始数据报总长2000字节（20字节首部），下一跳MTU1500；分别考虑DF=0与DF=1，计算分片负载、总长、以8字节为单位的offset及MF，另测总长1500的边界与MTU1501/负载1981。IPv6路径各链路MTU为1500、1400、1280，源从首跳MTU估计开始，假定有效ICMPv6 PTB总能送达且源按反馈重新分包；预测估计序列，再判断已匹配的1400、较大的1500、低于1280的1200及未匹配的PTB是否能更新估计。先独立作答再运行脚本。",
+          "completion_criteria": [
+            "写出各IPv4分片负载、总长、偏移、MF及DF置位后的处理",
+            "记录IPv6估计序列并说明为何中间路由器不分片",
+            "区分链路MTU、路径MTU和应用负载；解释四种PTB的更新规则"
+          ],
+          "solution": "IPv4 DF=0：负载1480和500，总长1500和520，offset 0和185，MF 1和0；DF=1时丢弃并在题设允许差错反馈的情况下返回ICMP Destination Unreachable Type 3 Code 4，报告下一跳MTU。总长1500无需分片；MTU1501、负载1981时首片仍须8字节对齐，负载1480/501，总长1500/521。IPv6中间路由器不分片，过大包被丢弃并反馈ICMPv6 PTB；本题估计1500→1400→1280，固定路径最小MTU为1280。有效且匹配已发送包的更小MTU可降低估计；PTB不能提高估计，低于1280的报告应丢弃，未匹配反馈不采信。IPv6源可以使用Fragment Header，但本题采用重新分包而非源分片。MTU计入IP首部，非应用有效负载。运行 lab-mtu-v029.py。仅初始未分片IPv4、固定20字节首部、正负载且合法IPv4长度、MTU至少68；仅合法IPv6链路MTU≥1280、固定路径及理想反馈。无真实发包、重组、计时、丢失PTB、路径变化或完整协议栈。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc791.html#section-2.3",
+            "https://www.rfc-editor.org/rfc/rfc1191.html#section-4",
+            "https://www.rfc-editor.org/rfc/rfc8200.html#section-4.5",
+            "https://www.rfc-editor.org/rfc/rfc8200.html#section-5",
+            "https://www.rfc-editor.org/rfc/rfc8201.html#section-3",
+            "https://www.rfc-editor.org/rfc/rfc8201.html#section-4"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.forwarding.longest-prefix",
+          "prompt": "同时匹配 /24、/25、/32 三条路由，选择哪条？",
+          "answer": "/32，最长匹配前缀最具体；不由表中先后顺序决定。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc4632.html#section-5.1"
+          ]
+        },
+        {
+          "id": "review.net.forwarding.ttl",
+          "prompt": "两台路由器因表不一致将数据报反复互送，TTL能解决路由计算错误吗？",
+          "answer": "不能；它限制该数据报的转发寿命，不能修正路由表。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc1812.html#section-5.3.1"
+          ]
+        },
+        {
+          "id": "review.net.forwarding.cidr-subnet",
+          "prompt": "192.0.2.64/26与192.0.2.128/26相邻，是否能在不扩大地址覆盖范围的条件下合成一个/25？",
+          "answer": "不能；/25的最后一字节起点必须是0或128。两个/26跨越该边界，不能精确合成一个/25。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc4632.html",
+            "https://docs.python.org/3.13/library/ipaddress.html"
+          ]
+        },
+        {
+          "id": "review.net.forwarding.icmp-feedback",
+          "prompt": "路由器收到一个普通单播IPv4 ICMP差错报文，转发时TTL耗尽，是否再生成一个ICMP Time Exceeded差错？",
+          "answer": "不生成；不得因接收到ICMP差错而再生成ICMP差错。该抑制规则优先。ICMP Echo等查询报文不等同于ICMP差错。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc1812.html"
+          ]
+        },
+        {
+          "id": "review.net.forwarding.mtu-pmtud",
+          "prompt": "一个1500字节的IPv6包从MTU1500链路进入下一跳MTU1280的路由器；它会像允许分片的IPv4一样由路由器分片吗？源收到对应的有效PTB后如何处理？",
+          "answer": "不会。路由器丢弃过大的IPv6包并返回PTB，源降低路径MTU估计并调整分包（或由源使用分片扩展首部）。路径MTU是路径上各链路MTU的最小值，不是应用负载；PTB不能用于提高估计。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc8200.html#section-4.5",
+            "https://www.rfc-editor.org/rfc/rfc8200.html#section-5",
+            "https://www.rfc-editor.org/rfc/rfc8201.html#section-3",
+            "https://www.rfc-editor.org/rfc/rfc8201.html#section-4"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.net.routing"
+      ],
+      "next_notes": [
+        "CS144 week4 Wed（目录定位）",
+        "给定前缀表选择最长匹配。",
+        "先掌握IPv4前缀与子网边界，再练最长前缀匹配及TTL，最后阅读RFC1812差错反馈小节；基础二进制与位运算为建议学习准备。",
+        "子网计算请读RFC 4632 §3.1及Python ipaddress；Dordal 2.0.11 §9.6的147.126.16.0/20示例第三字节范围应为16–31，不是32–63。",
+        "先学习IP分组转发与ICMP反馈，再对比RFC791 §2.3、RFC1191 §4、RFC8200 §§4.5、5及RFC8201 §§3、4，完成MTU练习。随后理解传输层分包与MSS。"
+      ]
+    },
+    {
+      "id": "cs.net.udp",
+      "title": "UDP 数据报",
+      "objectives": [
+        "区分数据报与字节流",
+        "解释端口分用和 UDP 不保证可靠交付"
+      ],
+      "concepts": [
+        "源/目的端口",
+        "数据报边界",
+        "长度与校验和",
+        "无内建重传保证"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.ietf.rfc768",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.udp.intro",
+          "title": "UDP 本地端口与数据报边界",
+          "prompt": "在127.0.0.1上建立两个绑定不同随机端口的UDP接收端A、B，发送端独立绑定端口。依次向A发送ab、向B发送xyz、向A发送空负载；每次发送后在目标端调用recvfrom(1024)。预测接收内容、来源端口和长度，并用Python验证。",
+          "completion_criteria": [
+            "记录三个接收结果及发送端口关系",
+            "解释零长度UDP与TCP EOF的区别",
+            "说明实验不覆盖哪些网络故障"
+          ],
+          "solution": "核验：A收到ab及空数据报，B收到xyz，长度依次2、3、0；三次来源均为发送端绑定端口。\n运行下方原创 Python 脚本 的 UDP 段；普通 Python，预期 UDP: 3 datagrams PASS。仅回环，2 秒超时，接收缓冲区足够容纳本例。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc768/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.udp.intro",
+          "prompt": "UDP 连续三次发送且本地全部收到，能否推出 UDP 保证可靠交付？",
+          "answer": "不能。回环试验只观察此次收发；UDP 本身不保证交付或去重。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc768/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.net.reliability"
+      ],
+      "next_notes": [
+        "套接字实践需基础编程；概念学习不要求先修 TCP。",
+        "实践建议先掌握基础编程和 socket 概念。"
+      ]
+    },
+    {
+      "id": "cs.net.http",
+      "title": "应用层 HTTP/1.1 消息",
+      "objectives": [
+        "区分传输字节流与应用层消息",
+        "依据已知合法长度识别响应体是否完整",
+        "给定已确定采用 chunked 的简化 ASCII 字节串，根据十六进制长度与终止空行恢复内容并识别不完整输入",
+        "在本地真实HTTP/1.1通信中区分请求次数、TCP连接次数及连接关闭后的重新建立"
+      ],
+      "concepts": [
+        "请求与响应",
+        "起始行与首部",
+        "Content-Length",
+        "字节数而非字符数",
+        "消息边界",
+        "Transfer-Encoding",
+        "chunked",
+        "十六进制块长度",
+        "CRLF",
+        "终止块",
+        "不完整消息",
+        "持久连接",
+        "Connection: close",
+        "连接复用",
+        "完整消费响应体"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [
+        "cs.net.tcp"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.ietf.rfc9112",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.http.intro",
+          "title": "已知长度的 HTTP 响应体分帧",
+          "prompt": "假定合法Content-Length已解析，普通200响应，输入有限字节块。分别预测(块序列,n)：([b'ab',b'cde'],3)、([b'abc'],3)、([UTF-8编码的'中'],3)、([b'next'],0)、([b'ab'],3)。写出响应体、剩余字节或异常。",
+          "completion_criteria": [
+            "逐项给出体与剩余字节或异常",
+            "按字节而非字符解释中文例",
+            "说明模型没有处理的HTTP边界"
+          ],
+          "solution": "核验：依次为(b'abc',b'de')、(b'abc',空)、(UTF-8的'中',空)、(空,b'next')、EOFError。\n运行 下方原创 Python 脚本 的 body 段；预期 HTTP framing: 5 cases PASS。假定 n 是已验证非负整数，输入为有限字节块，不解析首部、chunked、HEAD、CONNECT 或真实 socket，不是生产 HTTP 解析器。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc9112/"
+          ]
+        },
+        {
+          "id": "practice.net.http.chunked-body",
+          "title": "HTTP/1.1：分块传输的消息边界",
+          "prompt": "假定合法首部已确定普通响应仅使用 chunked，以下为 ASCII 字节串，\\r\\n 表示 CRLF。只处理无扩展、无 trailer 的教学子集；长度是1–4个十六进制数字，块数据后必须有 CRLF，零块后必须有空行。分别解码 (1) 2\\r\\nhi\\r\\n3\\r\\nbye\\r\\n0\\r\\n\\r\\nTAIL，(2) A\\r\\n0123456789\\r\\n00\\r\\n\\r\\n，(3) 0\\r\\n\\r\\n，(4) 2\\r\\nhi\\r\\n，(5) 0\\r\\n，(6) G\\r\\n，(7) 2\\r\\nhiXX，(8) 3\\r\\nh，(9) 0\\r\\nX: y\\r\\n\\r\\n。记录解码内容、未消费字节或失败类别，并解释为什么 TCP 接收边界不能代替 HTTP 分帧。",
+          "completion_criteria": [
+            "逐项区分完整、不完整、格式不符及超出教学子集",
+            "记录解码结果和未消费字节",
+            "解释十六进制长度、零块和空行的作用"
+          ],
+          "solution": "1 内容 hibye、未消费 TAIL（只记录剩余，不自动将其当作响应）；2 内容 0123456789、无剩余；3 空内容、无剩余；4/5/8 不完整；6 长度格式不符合子集；7 缺少正确块后 CRLF；9 是超出子集的 trailer，不能据此判定真实 HTTP 无效。参考 chunked 段。模型输入为有限 ASCII 串，不接收网络，不支持首部、扩展、trailer、任意二进制、超长长度或生产 HTTP 安全解析。\n参考脚本为教学子集：第6项非法十六进制格式和第9项合法语法的 trailer 示例均返回 outside subset；该标签只表示脚本拒绝处理，不能区分两者的 HTTP 语义。请按题目要求分别分类，并依据 RFC 9112 §7.1 说明原因；第7项 bad delimiter 单独表示块后分隔符不符。原脚本及九项断言不改。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9112.html"
+          ]
+        },
+        {
+          "id": "practice.net.http.persistent-live",
+          "title": "真实 HTTP/1.1：持久连接与重新建立",
+          "prompt": "本地127.0.0.1随机端口HTTP/1.1服务器，依次对GET /one、/two、/three返回200和字节体abc、defg、hi，Content-Length各为实际字节数；只有后两次响应包含Connection: close。同一HTTPConnection对象依次发起三次请求，每次完整读取响应体；服务器每次接受新的TCP连接时累计计数。预测每次状态码、响应体、累计接受连接数、响应是否要求关闭；再运行参考Python的http段。",
+          "completion_criteria": [
+            "预测并核对三条完整观测记录",
+            "解释响应分帧与完整消费如何支持连接复用",
+            "区分HTTPConnection对象、实际TCP连接及HTTP请求次数"
+          ],
+          "solution": "依次为(200,abc,1,False)、(200,defg,1,True)、(200,hi,2,True)。前两次请求共用首个TCP连接，第二次响应要求关闭；第三次由同一客户端对象建立新TCP连接。完整读响应体是复用的必要条件之一；服务器可提前关闭连接，不能保证永远复用。仅本地顺序GET、合法Content-Length、无TLS、无代理、无流水线、无协议升级，不测试外网。参考脚本 http 段，accept计数是真实服务器接受TCP连接次数。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9112.html#section-9.3",
+            "https://docs.python.org/3.13/library/http.client.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.http.intro",
+          "prompt": "合法 Content-Length=3 的普通响应仅收到2个字节就 EOF，是否完整？",
+          "answer": "不完整；有效长度是字节数，不能把 EOF 当成成功。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc9112/"
+          ]
+        },
+        {
+          "id": "review.net.http.chunked-end",
+          "prompt": "收到最后一个非零数据块及其 CRLF 后，连接关闭，能否认为 chunked 消息完整？",
+          "answer": "不能；还需零长度终止块、可选 trailer 以及最终空行。TCP 分段或关闭不能代替该消息边界。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9112.html"
+          ]
+        },
+        {
+          "id": "review.net.http.persistence",
+          "prompt": "HTTP/1.1响应没有Connection: close，客户端只读了一半响应体，能否把下一次收到的字节直接当下一条响应？",
+          "answer": "不能。应完整消费当前响应体才能按消息边界继续复用；否则关闭连接并按需要重新建立。HTTP/1.1默认持久不代表无限维持。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc9112.html#section-9.3"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "先研究 HTTP/1.1 的 Content-Length 与 chunked 两种消息分帧方法；后续扩展 HTTP 语义、TLS 与连接复用。",
+        "RFC 9112 §6.3、§7.1、§8 https://www.rfc-editor.org/rfc/rfc9112.html；先掌握 Content-Length，再比较未知长度时的 chunked。这里只练习已确定编码后的有限 ASCII 子集，不用于解析真实流量。",
+        "RFC 9112 §9.3 https://www.rfc-editor.org/rfc/rfc9112.html#section-9.3；先完成两种消息分帧练习，再执行本地持久连接实验。顺序请求不是流水线或HTTP/2多路复用。"
+      ]
+    },
+    {
+      "id": "cs.net.link",
+      "title": "数据链路层与邻居发现（ARP / ND）",
+      "objectives": [
+        "区分网络层目的地址和当前链路下一跳",
+        "理解 ARP 查询及地址缓存的作用",
+        "依据已知IPv6链路前缀与默认路由器选择下一跳，并计算地址解析所用请求节点组播地址"
+      ],
+      "concepts": [
+        "以太网链路",
+        "MAC 地址",
+        "同子网与默认网关",
+        "ARP 请求/应答",
+        "邻居缓存",
+        "IPv6 Neighbor Discovery",
+        "on-link前缀列表",
+        "Neighbor Solicitation / Advertisement",
+        "solicited-node multicast",
+        "IPv6链路本地地址"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [
+        "cs.net.forwarding"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.ietf.rfc826",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.ietf.rfc4861",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.link.intro",
+          "title": "下一跳地址解析模型",
+          "prompt": "单接口IPv4主机连接192.0.2.0/24，默认网关192.0.2.1。缓存含192.0.2.20→02:00:00:00:00:20，192.0.2.1→02:00:00:00:00:01。分别向192.0.2.20、198.51.100.8、192.0.2.99发送普通单播，再用空缓存查198.51.100.8。写出下一跳IP和缓存返回值；排除广播、组播、本机地址。",
+          "completion_criteria": [
+            "列出四种下一跳及地址解析结果",
+            "说明目的IP与下一跳IP的区别",
+            "解释未命中及模型边界"
+          ],
+          "solution": "核验：依次为(.20,MAC尾20)、(网关.1,MAC尾01)、(.99,None)、(网关.1,None)；完整前缀均192.0.2。\n运行 下方原创 Python 脚本 的 next_hop/resolve 段；预期 ARP next-hop model: 4 cases PASS。仅一个直连网段及默认路由的 IPv4 教学模型，None 表示未命中；不模拟 ARP 报文、缓存时效、代理 ARP 或实际网卡。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc826/"
+          ]
+        },
+        {
+          "id": "practice.net.link.ipv6-ndp",
+          "title": "IPv6 邻居发现：下一跳与请求节点组播",
+          "prompt": "单一组播可用链路，已明确配置on-link前缀2001:db8:1::/64及默认路由器fe80::1，链路本地地址也视为on-link。无重定向，邻居缓存初始为空。目标依次为2001:db8:1::12:3456、2001:db8:2::12:3456、fe80::abcd、2001:db8:1::ff:ffff。分别确定下一跳IPv6地址和地址解析所用的solicited-node组播地址；再假设对应下一跳已有可用缓存，判断是否还要执行初始地址解析。比较前缀不同但低24位相同的两个地址。先独立预测，再运行脚本。",
+          "completion_criteria": [
+            "逐项写出下一跳、请求节点组播地址及已有可用缓存时的行为",
+            "说明远程IP目的地址与本链路待解析下一跳的区别",
+            "解释组播地址可能重复，以及为何不能仅由本机IPv6地址推断on-link前缀"
+          ],
+          "solution": "四个下一跳依次为2001:db8:1::12:3456、fe80::1、fe80::abcd、2001:db8:1::ff:ffff；对应组播ff02::1:ff12:3456、ff02::1:ff00:1、ff02::1:ff00:abcd、ff02::1:ffff:ffff。可用缓存存在时不需要初始地址解析（不代表不会有后续NUD）。将目标低24位并入ff02::1:ff00:0/104；不同地址可共享同一组播组。对于远程目的，解析路由器而不是远程地址。NS的target字段仍是完整下一跳地址。该模型只计算地址及已给定可用缓存，不模拟实际NA、NUD、DAD、RA、重定向或网络报文；单接口、有默认路由器、输入限定合法非本机单播地址。运行 lab-ndp-v028.py。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc4861.html#section-5.2",
+            "https://www.rfc-editor.org/rfc/rfc4861.html#section-7.2.2",
+            "https://www.rfc-editor.org/rfc/rfc5942.html#section-3",
+            "https://www.rfc-editor.org/rfc/rfc4291.html#section-2.7.1"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.link.intro",
+          "prompt": "远端 IPv4 目的地址不在直连子网时，当前链路通常解析谁的 MAC？",
+          "answer": "路由选定的下一跳（本例默认网关），而不是远端主机。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc826/"
+          ]
+        },
+        {
+          "id": "review.net.link.ipv6-ndp",
+          "prompt": "IPv6主机已配置on-link前缀2001:db8:1::/64、默认路由器fe80::1。要向2001:db8:2::abcd发包，初始邻居缓存为空，地址解析的目标是谁？能否仅根据主机自己的IPv6地址推出on-link前缀？",
+          "answer": "解析fe80::1的链路层地址，远程目的仍为2001:db8:2::abcd。不能仅凭本机地址推导on-link前缀，应有明确配置或有效的路由器公告等信息。",
+          "sources": [
+            "https://www.rfc-editor.org/rfc/rfc4861.html#section-5.2",
+            "https://www.rfc-editor.org/rfc/rfc5942.html#section-3"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.net.forwarding"
+      ],
+      "next_notes": [
+        "先学习以太网帧与交换机，再比较 IPv4 ARP 和 IPv6 邻居发现的地址解析过程。",
+        "对比IPv4 ARP与IPv6 ND；RFC4861 §5.2、§7.2.2与RFC5942 §3明确下一跳选择；RFC4291 §2.7.1计算组播地址。这里的on-link前缀已显式配置，不由本机IPv6地址自动推出。"
+      ]
+    },
+    {
+      "id": "cs.net.dns",
+      "title": "DNS 名称解析与缓存",
+      "objectives": [
+        "区分递归查询与非递归查询及转介",
+        "解释资源记录、正缓存与 TTL"
+      ],
+      "concepts": [
+        "层次命名",
+        "递归解析器",
+        "权威服务器",
+        "A/AAAA",
+        "TTL"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [
+        "cs.net.udp",
+        "cs.net.tcp"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.ietf.rfc1034",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.peterman.dns.2026-10-19",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.dns.cache",
+          "title": "DNS 正缓存的 TTL",
+          "prompt": "正缓存初始为空，键为(规范域名,IN,记录类型)。在t=0查host.example.的A；t=10写入A=192.0.2.7、TTL=5；t=10、14查A，t=14查AAAA，t=15查A；t=16写入A=192.0.2.8、TTL=0并立即查询。记录每步值和剩余TTL或未命中。",
+          "completion_criteria": [
+            "完成各时间点查询记录",
+            "解释类型隔离与到期边界",
+            "区分本模型和递归解析"
+          ],
+          "solution": "核验：t0未命中；t10返回192.0.2.7/5；t14 A返回192.0.2.7/1，AAAA未命中；t15未命中；t16未命中。\n运行 下方原创 Python 脚本 Cache 段，6 个检查。输入限定规范化域名、IN 类型键、非负整数 TTL、单调时间；正记录简化模型，不发送 DNS 报文，不模拟递归查询链、RRset、负缓存、DNSSEC 或 stale serving。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc1034/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.dns.ttl",
+          "prompt": "缓存记录在 t=10 存入且 TTL=5，普通未过期缓存能否在 t=15 返回它？",
+          "answer": "不能，t=15 已到期；特殊 serve-stale 机制不在本例。",
+          "sources": [
+            "https://www.rfc-editor.org/info/rfc1034/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.net.http"
+      ],
+      "next_notes": [
+        "DNS 概念可以与 HTTP 并行；传输层知识为协议实践建议先修。"
+      ]
+    },
+    {
+      "id": "cs.net.ethernet",
+      "title": "以太网帧与交换机学习",
+      "objectives": [
+        "识别普通 Ethernet II 帧的 MAC、EtherType 和 FCS",
+        "根据源 MAC 学习表预测单播转发或泛洪"
+      ],
+      "concepts": [
+        "目的/源 MAC",
+        "EtherType",
+        "FCS",
+        "源地址学习",
+        "未知单播泛洪",
+        "同端口过滤"
+      ],
+      "required": [
+        "cs.net.layering"
+      ],
+      "suggested": [
+        "cs.net.link"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.dordal.networks.2.0.11",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.ethernet.learning",
+          "title": "三端口学习交换机",
+          "prompt": "端口1、2、3，交换表初始为空。顺序收到(入端口,源MAC符号,目的MAC符号)：(1,A,B),(2,B,A),(2,C,B),(3,A,B),(2,B,A)。每步画出学习表及出端口集合；假设单交换机、普通单播、无环。",
+          "completion_criteria": [
+            "逐步填写学习表与出端口集合",
+            "解释学习、泛洪、过滤和迁移",
+            "区分模型和真实以太网帧"
+          ],
+          "solution": "核验：出端口集合依次{2,3}、{1}、空、{2}、{3}；表依次{A:1}、{A:1,B:2}、{A:1,B:2,C:2}、{A:3,B:2,C:2}、同前。\n运行 下方原创 Python 脚本 Switch 段，6 个检查。A/B/C 代表合法单播 MAC，单交换机、无环、单广播域、端口有效；无 VLAN、老化、STP、广播组播或真实帧发送。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ethernet1.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.ethernet.learning",
+          "prompt": "交换机收到未知目的 MAC 的单播帧，从哪个地址学习端口？",
+          "answer": "根据源 MAC 及入端口学习；未知目的单播向其他端口泛洪。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ethernet1.html"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.net.link"
+      ],
+      "next_notes": [
+        "Ethernet II 帧字段先阅读 §2.1.1；交换机练习不验证真实帧编码或 CRC。"
+      ]
+    },
+    {
+      "id": "cs.digital-logic.representation",
+      "title": "二进制与补码",
+      "objectives": [
+        "转换二进制与十六进制，解释补码和位宽"
+      ],
+      "concepts": [
+        "二进制",
+        "十六进制",
+        "补码",
+        "位宽"
+      ],
+      "required": [],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.mit.6004.2017",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.representation.fixed-width",
+          "title": "八位数的两种解释",
+          "prompt": "给定整数 0、127、128、255、256、−5。先按模256取低8位，再写8位二进制、两位十六进制、无符号值和补码有符号值四列；解释 127 与 128 的分界。",
+          "completion_criteria": [
+            "六行均正确",
+            "解释相同位串在两种解释下的数值差异",
+            "说明截断不是数学整数运算的等价替换"
+          ],
+          "solution": "依次为 00000000/00/0/0，01111111/7f/127/127，10000000/80/128/−128，11111111/ff/255/−1，00000000/00/0/0，11111011/fb/251/−5。最高位为1时有符号值=无符号值−256。仅为固定位宽模型，不代表C有符号溢出语义。",
+          "sources": [
+            "https://notes.cs61c.org/content/number-rep/binary-decimal-hex/",
+            "https://notes.cs61c.org/content/number-rep/integer-representations/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.representation.signed",
+          "prompt": "8位位串 11111110 按无符号和补码解释分别是多少？",
+          "answer": "254 与 −2。",
+          "sources": [
+            "https://notes.cs61c.org/content/number-rep/binary-decimal-hex/",
+            "https://notes.cs61c.org/content/number-rep/integer-representations/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.programming.bits",
+        "cs.arch.isa",
+        "cs.os.address-space",
+        "cs.arch.cache"
+      ],
+      "next_notes": [
+        "CS61C Chapter 1；MIT 6.004 Unit 2（背景）"
+      ]
+    },
+    {
+      "id": "cs.programming.control",
+      "title": "程序控制流",
+      "objectives": [
+        "用变量、类型、分支、循环表达算法"
+      ],
+      "concepts": [
+        "变量",
+        "类型",
+        "条件分支",
+        "循环"
+      ],
+      "required": [],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.cs50x.2026.w1",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.control.even-sum",
+          "title": "循环、条件与边界",
+          "prompt": "对非负小整数 n，用整数变量 sum 和 count，从1到n逐个检查偶数；若为偶数则累加并计数。先手算 n=0、1、2、5、6 的 (sum,count)，再用 C 或熟悉的语言实现；n=5 时记录每轮状态。",
+          "completion_criteria": [
+            "五组输入均正确",
+            "正确处理 n=0 边界",
+            "解释循环边界及分支为何不改变奇数轮的累加值"
+          ],
+          "solution": "结果依次 (0,0),(0,0),(2,1),(6,2),(12,3)。n=5 的每轮状态为 (0,0),(2,1),(2,1),(6,2),(6,2)。实现：初始化两变量为0，for i=1..n，若 i%2==0 则 sum+=i 且 count++。参考 JS 验证算法，不是 C 编译测试。",
+          "sources": [
+            "https://cs50.harvard.edu/x/notes/1/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.control.empty-loop",
+          "prompt": "n=0 时条件 i<=n（初始 i=1）是否执行循环体？",
+          "answer": "否，初次条件即为假。",
+          "sources": [
+            "https://cs50.harvard.edu/x/notes/1/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.programming.bits",
+        "cs.programming.functions",
+        "cs.programming.collections",
+        "cs.programming.complexity"
+      ],
+      "next_notes": [
+        "CS50x Week 1 C；CS61C Chapter 2（背景）"
+      ]
+    },
+    {
+      "id": "cs.programming.bits",
+      "title": "位运算",
+      "objectives": [
+        "用无符号整数进行掩码、移位和位测试"
+      ],
+      "concepts": [
+        "无符号整数",
+        "掩码",
+        "移位",
+        "按位运算"
+      ],
+      "required": [
+        "cs.programming.control",
+        "cs.digital-logic.representation"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.cs50x.2026.w1",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.bits.flags",
+          "title": "标志位掩码与移位",
+          "prompt": "对8位无符号输入 0x9D、0x00、0xFF，依次置位 bit1、清除 bit3、翻转 bit0（bit0 为最低位）。记录每步十六进制值、最终 bit1 是否为1，以及最终高4位的数值。另算 0x96 左移和逻辑右移1位的8位结果。",
+          "completion_criteria": [
+            "三组逐步结果正确",
+            "清位不误伤其他位",
+            "明确左移丢弃超出8位的位、逻辑右移补0"
+          ],
+          "solution": "三组依次是 (9F,97,96,true,9)、(02,02,03,true,0)、(FF,F7,F6,true,15)。掩码分别 OR 02、AND F7、XOR 01，最终 (x>>4)&0xF；0x96 左移截断=2C，逻辑右移=4B。固定8位教学模型。",
+          "sources": [
+            "https://notes.cs61c.org/content/c-odds-and-ends/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.bits.clear",
+          "prompt": "要只清除8位数的 bit5，应与什么十六进制掩码做 AND？",
+          "answer": "0xDF（仅 bit5 为0）。",
+          "sources": [
+            "https://notes.cs61c.org/content/c-odds-and-ends/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.arch.encoding"
+      ],
+      "next_notes": [
+        "CS61C Chapters 1–2；CS50x Week 1（背景）"
+      ]
+    },
+    {
+      "id": "cs.arch.isa",
+      "title": "RISC-V 指令集基础",
+      "objectives": [
+        "读 RV32I 寄存器与算术指令"
+      ],
+      "concepts": [
+        "RV32I",
+        "寄存器",
+        "x0",
+        "算术指令"
+      ],
+      "required": [
+        "cs.digital-logic.representation"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.isa.register-trace",
+          "title": "RV32I 算术寄存器跟踪",
+          "prompt": "初始 x1=9,x2=4，其他寄存器为0。顺序执行 add x3,x1,x2；sub x1,x3,x2；addi x2,x2,-5；add x0,x3,x1；add x4,x0,x2。每一步列出 x0..x4 的低32位无符号值；说明 x0 写入行为。无需手工编码。",
+          "completion_criteria": [
+            "五行寄存器状态正确",
+            "解释负结果的低32位表示",
+            "区分源寄存器和目标寄存器，解释 x0 写入行为"
+          ],
+          "solution": "五行分别 [0,9,4,13,0]、[0,9,4,13,0]、[0,9,4294967295,13,0]、[0,9,4294967295,13,0]、[0,9,4294967295,13,4294967295]。x0 写入被忽略，算术结果取低32位。仅算术语义，不模拟译码、时序或异常。",
+          "sources": [
+            "https://notes.cs61c.org/content/rv-intro/rv-arithmetic/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.isa.zero",
+          "prompt": "执行 add x0,x1,x2 会改变 x0 吗？",
+          "answer": "不会，x0 始终为0。",
+          "sources": [
+            "https://notes.cs61c.org/content/rv-intro/rv-arithmetic/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.arch.encoding",
+        "cs.arch.datapath"
+      ],
+      "next_notes": [
+        "CS61C Chapter 4（目录定位）"
+      ]
+    },
+    {
+      "id": "cs.arch.encoding",
+      "title": "RISC-V 指令编码",
+      "objectives": [
+        "解码 RV32I 指令字段"
+      ],
+      "concepts": [
+        "I 型指令",
+        "opcode",
+        "寄存器字段",
+        "符号扩展"
+      ],
+      "required": [
+        "cs.arch.isa",
+        "cs.programming.bits"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.arch.encoding.addi-roundtrip",
+          "title": "ADDI 编解码与立即数边界",
+          "prompt": "RV32I ADDI：opcode=0x13、funct3=0；立即数字段位31–20、rs1位19–15、rd位11–7。依次编码(rd,rs1,imm)：(1,0,1)、(31,31,-1)、(0,0,-2048)、(2,3,2047)，再解码；检查(32,0,0)、(0,-1,0)、(0,0,-2049)、(0,0,2048)。",
+          "completion_criteria": [
+            "填写四组32位机器码并往返解码",
+            "处理四组越界输入",
+            "说明负立即数的符号扩展"
+          ],
+          "solution": "核验：0x00100093、0xffff8f93、0x80000013、0x7ff18113；解码恢复各自输入；四组越界均拒绝。运行下方 lab.py ADDI 段，12 个检查。整数输入；只处理 RV32I ADDI，不实现其他 I 型指令或执行语义。",
+          "sources": [
+            "https://notes.cs61c.org/content/rv-isa-formats-i/i-type/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.arch.encoding.addi-range",
+          "prompt": "RV32I ADDI 的12位有符号立即数可以表示 +2048 吗？",
+          "answer": "不能；范围为 -2048 至 2047。",
+          "sources": [
+            "https://notes.cs61c.org/content/rv-isa-formats-i/i-type/"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "CS61C Chapter 5；I-type §2–4"
+      ]
+    },
+    {
+      "id": "cs.os.address-space",
+      "title": "虚拟地址空间",
+      "objectives": [
+        "解释虚拟地址空间与地址转换"
+      ],
+      "concepts": [
+        "虚拟地址",
+        "物理地址",
+        "地址转换"
+      ],
+      "required": [
+        "cs.digital-logic.representation"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.ostep.v1-10",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.address-space.relocation",
+          "title": "两个进程的同一虚拟地址",
+          "prompt": "简化连续重定位模型：进程 A 的物理基址1000，B 的基址3000；各自虚拟字节地址有效范围0..255。求 A:0、A:40、B:40、B:255、A:256、B:-1 的物理地址或无效。解释同一虚拟地址为何可指向不同物理位置。",
+          "completion_criteria": [
+            "六组结果正确",
+            "越界地址不得转换",
+            "区分地址空间抽象与真实页表/权限机制"
+          ],
+          "solution": "1000、1040、3040、3255、无效、无效。先检查 0≤v<256，再计算基址+v。仅为连续重定位示意，不代表现代OS实际内存布局、权限或分页。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.address-space.same-va",
+          "prompt": "两个进程都使用虚拟地址40，是否必然访问同一物理字节？",
+          "answer": "否，取决于各自的地址映射；本模型中分别1040与3040。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.os.paging"
+      ],
+      "next_notes": [
+        "OSTEP Chapters 13–15（目录定位）"
+      ]
+    },
+    {
+      "id": "cs.os.paging",
+      "title": "分页与页表",
+      "objectives": [
+        "解释页、页表和 TLB",
+        "给定有效虚拟页访问序列和有限物理页框，逐步记录驻留集、缺页、淘汰及 FIFO/LRU 置换结果",
+        "区分 TLB 未命中、有效页不驻留引起的缺页及非法地址或权限异常；说明 FIFO 可能出现 Belady 异常而 LRU 具有栈性质",
+        "给定有后备副本的有限页框模型，追踪缺页调入、FIFO淘汰、脏页写回与重新读取的数据值",
+        "解释合法不驻留与非法访问的不同处理，以及脏页写回与真实文件持久化的区别",
+        "给定Clock有限页框访问序列，跟踪引用位、环形指针、淘汰页并比较精确LRU"
+      ],
+      "concepts": [
+        "页号",
+        "页内偏移",
+        "页表",
+        "TLB",
+        "物理页框",
+        "驻留集",
+        "缺页",
+        "页面置换",
+        "FIFO",
+        "LRU",
+        "Belady 异常",
+        "栈性质",
+        "present bit",
+        "按需调页",
+        "后备存储",
+        "脏位",
+        "写回",
+        "Clock",
+        "引用位",
+        "second chance"
+      ],
+      "required": [
+        "cs.os.address-space"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.ostep.v1-10",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.os.paging.translate",
+          "title": "页表地址转换与独立地址空间",
+          "prompt": "4 KiB 页，进程 A 的 VPN 0→PFN 3、1→7，进程 B 的 VPN 1→PFN 2；分别计算 A 的 0、4095、4096、4097、8191、8192 和 B 的4097，记录VPN、offset及物理地址或无映射。",
+          "completion_criteria": [
+            "正确拆分 VPN 与 offset",
+            "记录全部七次转换及未映射结果",
+            "解释两进程同一虚拟地址可能映射不同帧"
+          ],
+          "solution": "核验：A依次12288、16383、28672、28673、32767、无映射；B为8193。运行 lab.py Paging 段，7 个检查。输入为非负整数虚拟地址和合法驻留页表；None 仅代表模型无映射，不模拟实际异常处理、换页、权限或 TLB。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.paging.tlb-lru",
+          "title": "两项 TLB：命中、替换与地址空间标识",
+          "prompt": "每组TLB初始为空，两项全相联LRU，键为(ASID,VPN)，未映射项不缓存。4KiB页，A页0/1/2→帧3/7/9，B页0→帧5，其余未映射。地址均为十进制字节。(ASID,VA)序列一：(A,0),(A,1),(B,1),(A,4096),(B,2),(A,0),(A,8192),(A,12288)；序列二：(A,0),(A,4096),(A,1),(A,8192),(A,2),(A,4096)；序列三：(A,12288),(A,12288)。逐步记命中、物理地址或未映射、缓存顺序和累计查表次数。",
+          "completion_criteria": [
+            "完成三组访问轨迹并统计查表次数",
+            "展示命中更新LRU与淘汰过程",
+            "解释ASID和未映射项处理"
+          ],
+          "solution": "核验：序列一状态 miss,hit,miss,miss,hit,miss,miss,unmapped，物理地址12288,12289,20481,28672,20482,12288,36864,无，查表6次；序列二 miss,miss,hit,miss,hit,miss，物理地址12288,28672,12289,36864,12290,28672，查表4次；序列三两次未映射，查表2次。\n运行 tlb 段；仅两项全相联LRU、不可变映射、ASID不复用、单核抽象模型；不模拟权限、真实页故障、TLB shootdown或时延。\n逐步核验（LRU→MRU，A0表示ASID A、VPN 0）：序列一 A0；A0；A0,B0；B0,A1；A1,B0；B0,A0；A0,A2；A0,A2，累计查表1,1,2,3,3,4,5,6。序列二 A0；A0,A1；A1,A0；A0,A2；A2,A0；A0,A1，累计1,2,2,3,3,4。序列三均为空，累计1,2。运行本轮独立trace脚本tlb段核验每步状态、物理地址、缓存顺序、累计查表。原v0.13脚本保留。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.paging.frame-replacement",
+          "title": "物理页框替换：FIFO 与 LRU",
+          "prompt": "单进程模型，初始驻留集为空，访问虚拟页序列 2,4,2,7,4,9,2,4；先用3个物理页框，再用4个。所有页均合法可读、缺页时立即载入，不模拟脏页、I/O时延或TLB。FIFO：命中不改变进入顺序；LRU：命中更新最近使用顺序；满时按各自策略淘汰。记录3页框下每次命中/缺页、被淘汰页及队列（最旧→最新），比较两种策略的缺页总数；4页框时再计算总数。",
+          "completion_criteria": [
+            "逐步列出两种策略在3页框时的状态及淘汰",
+            "比较两种容量下缺页次数",
+            "区分驻留页缺页与TLB未命中"
+          ],
+          "solution": "FIFO 三帧：M M H M H M M M；队列 [2];[2,4];[2,4];[2,4,7];[2,4,7];[4,7,9];[7,9,2];[9,2,4]，后三次分别淘汰2、4、7，共6次缺页。LRU：M M H M H M M H；队列 [2];[2,4];[4,2];[4,2,7];[2,7,4];[7,4,9];[4,9,2];[9,2,4]，第6、7次淘汰2、7，共5次。四帧两策略均4次缺页。FIFO 在其他序列可能出现增加容量反而增加缺页的 Belady 异常；LRU 具有栈性质。本例不展示异常，也不把缺页模型等同实际磁盘访问或TLB查表。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.paging.dirty-writeback",
+          "title": "缺页处理：脏页写回与数据恢复",
+          "prompt": "单进程、两个页框、FIFO（命中不重排），初始无驻留页；后备存储 A=10、B=20、C=30，X 非法。合法页缺页时若满则淘汰最早调入页；脏页先写回，干净页直接丢弃；随后从后备存储载入目标页并完成访问，写操作将页标脏。访问顺序 R(A), W(A,11), R(B), R(C), R(A), W(C,31), R(B), R(X)。逐步记录命中/缺页/非法、淘汰页、是否写回、访问后的值、驻留顺序、累计读写后备次数及最终后备值。",
+          "completion_criteria": [
+            "完成每一步状态与累计 I/O 记录",
+            "解释重读与淘汰前数据的关系",
+            "区分非法访问、合法缺页及脏页写回的适用条件"
+          ],
+          "solution": "依次：fault/-/否/10/[A]/1,0；hit/-/否/11/[A]/1,0；fault/-/否/20/[A,B]/2,0；fault/A/是/30/[B,C]/3,1；fault/B/否/11/[C,A]/4,1；hit/-/否/31/[C,A]/4,1；fault/C/是/20/[A,B]/5,2；invalid/-/否/无/[A,B]/5,2。最终后备 A=11,B=20,C=31。仅模拟已有后备副本、同步成功I/O、页级单值及有限FIFO；不执行真实换页、权限检查、TLB失效、写时复制、异常信号或断电持久化。参考脚本 pages 段。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf",
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.paging.clock",
+          "title": "Clock 页面置换：引用位和环形指针",
+          "prompt": "3个物理页框按0,1,2排列，初始均空、引用位0、指针0。访问 A,B,C,A,D,B,E,A；命中将对应位设1、指针不动；缺页从指针开始，遇空位或引用位0则装入（记录原页），遇1则清0并移至下一位置继续；装入后引用位设1、指针移至下一位置。逐步记录命中/缺页、淘汰页、被清零位置、三个页框与位、下一指针和总缺页数。",
+          "completion_criteria": [
+            "逐步记录全部八次状态",
+            "解释全为1时的环形扫描与命中后的引用位变化",
+            "对比精确LRU和Clock记录的历史信息"
+          ],
+          "solution": "每行：结果/淘汰/清零位置/页框/位/下一指针。M/-/-/[A,-,-]/100/1；M/-/-/[A,B,-]/110/2；M/-/-/[A,B,C]/111/0；H/-/-/[A,B,C]/111/0；M/A/0,1,2/[D,B,C]/100/1；H/-/-/[D,B,C]/110/1；M/C/1/[D,B,E]/101/0；M/B/0/[D,A,E]/011/2。共6次缺页。Clock只记录近期是否访问，而非精确访问时间顺序；本模型固定槽位、有效页、无脏位或并发，不是实际内核。运行clock段。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.os.paging.offset",
+          "prompt": "4 KiB 页，VPN 1 映射到 PFN 7，虚拟地址4097对应什么物理地址？",
+          "answer": "28673，即7×4096+1；偏移不变。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-paging.pdf"
+          ]
+        },
+        {
+          "id": "review.os.paging.tlb-miss",
+          "prompt": "TLB未命中是否必然需要从磁盘加载页面？",
+          "answer": "否；驻留页表可能已有有效映射，TLB只缓存地址转换。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf"
+          ]
+        },
+        {
+          "id": "review.os.paging.fifo-lru-hit",
+          "prompt": "同一驻留页再次被访问，FIFO 和 LRU 是否都会把它移到队尾？",
+          "answer": "FIFO 不改变进入顺序；LRU 将它标记为最近使用。此处队尾代表最新进入或最近使用，含义随策略不同。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+          ]
+        },
+        {
+          "id": "review.os.paging.dirty-writeback",
+          "prompt": "在所有页面已有有效后备副本的模型中，为什么淘汰一个刚写过的页可能比干净页多一次 I/O？",
+          "answer": "脏页内存数据比后备副本新，必须先保存新值才能复用页框；干净页已有一致副本，不需额外写回。真实系统可能提前或批量写回。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+          ]
+        },
+        {
+          "id": "review.os.paging.clock-bit",
+          "prompt": "Clock 扫描候选页时发现引用位1，为什么先清零并跳过，而非立即淘汰？",
+          "answer": "给予近期访问页第二次机会；清零后若没有再次访问，后续扫描可选择它。该位不表示精确最近访问顺序。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "OSTEP Chapters 18–20；§18.1 页表地址转换",
+        "OSTEP 第19章 §19.1、§19.5、§19.6：TLB、ASID 与替换",
+        "OSTEP 第22章 §22.1–22.5，图22.2及 Belady 异常旁注；先区分页表与 TLB，再做有限物理页框替换实验。这里的缺页模型只处理有效页不驻留，不覆盖权限异常、写回或真实内核。",
+        "OSTEP 第21章 §21.2–21.5 Fig21.2/21.3 https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf，第22章 §22.9–22.10 https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。先做页框置换，再加入数据与脏位；限定已有后备副本的同步模型。",
+        "OSTEP 第22章 §22.8 https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf；先比较FIFO/LRU，再跟踪Clock引用位。"
+      ]
+    },
+    {
+      "id": "cs.os.files",
+      "title": "文件、目录与持久化",
+      "objectives": [
+        "解释文件、目录与持久化",
+        "通过真实文件API区分文件描述符、打开文件描述及底层文件，追踪共享和独立偏移",
+        "通过真实文件 API 区分硬链接、符号链接、目录项与 inode 身份，解释最后链接删除后的打开文件行为",
+        "根据给定 inode 直接和一级间接块映射计算有效文件偏移及寻址容量"
+      ],
+      "concepts": [
+        "文件",
+        "目录",
+        "持久化",
+        "redo 日志",
+        "文件描述符",
+        "打开文件描述（open file description）",
+        "文件偏移",
+        "dup",
+        "lseek",
+        "inode",
+        "目录项",
+        "硬链接",
+        "符号链接",
+        "链接计数",
+        "数据块",
+        "直接指针",
+        "一级间接指针",
+        "文件长度与寻址容量"
+      ],
+      "required": [],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.ostep.v1-10",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.os.files.redo-crash",
+          "title": "单事务 redo 日志与崩溃切点",
+          "prompt": "初态 allocated=referenced=0，目标都为1。写日志两项→持久提交标记→写两个 home 项→清日志。预测每个操作之前及全部完成后崩溃的恢复结果，再运行7个切点。",
+          "completion_criteria": [
+            "逐个填写七个崩溃切点恢复后的两个字段",
+            "解释提交标记和清日志时机",
+            "区分日志模型与实际掉电验证"
+          ],
+          "solution": "核验：按完成0至6个操作划分切点，0–2恢复(0,0)，3–6恢复(1,1)。运行 lab.py Redo 段，7 个切点。单事务、原子且有序持久写、完整提交标记，恢复过程本身不发生崩溃；不模拟设备缓存、撕裂写、真实 ext4、并发事务或文件系统 API。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.files.sync-replace",
+          "title": "文件替换的可见性与持久化",
+          "prompt": "Linux 临时目录中创建 state 内容old，保持旧文件的读描述符打开。创建同目录 state.tmp 内容new，flush并fsync临时文件。记录替换前state和state.tmp内容；os.replace后记录state内容、旧描述符读出的内容、临时路径是否存在；最后对目录描述符fsync，再读state。先预测六项观测，再运行参考Python。解释文件同步、目录同步和原子替换的不同职责。",
+          "completion_criteria": [
+            "独立预测并实际核对六个观测",
+            "区分可见性与崩溃持久性",
+            "解释目录项同步的作用及旧描述符行为"
+          ],
+          "solution": "依次old、new、new、old、False、new。文件fsync先同步新文件数据及相关元数据；同文件系统os.replace使目标路径原子替换，已打开旧描述符仍指原文件；目录fsync同步目录项。脚本使用TemporaryDirectory，不改用户文件。只验证运行时可见性及同步调用成功，不注入断电、不证明所有文件系统或存储设备的掉电保证；真正耐久性测试另需可控环境。",
+          "sources": [
+            "https://man7.org/linux/man-pages/man2/fsync.2.html",
+            "https://man7.org/linux/man-pages/man2/rename.2.html"
+          ]
+        },
+        {
+          "id": "practice.os.files.shared-offset",
+          "title": "真实文件 API：dup 与独立 open 的偏移",
+          "prompt": "在临时目录创建内容为ASCII字节abcdef的文件。a=open只读，b=dup(a)，c=再次open同一文件只读。依次read(a,2), read(b,2), read(c,2), lseek(b,1,SEEK_SET), read(a,1), read(c,1), close(a), read(b,2)。预测六次read返回的字节串，逐步记录共享/独立偏移，解释close(a)后b能否继续读取。然后运行参考Python的files段。",
+          "completion_criteria": [
+            "逐次记录六个读取结果及偏移变化",
+            "根据实际结果画出描述符与打开文件描述的关系",
+            "说明关闭一个描述符与底层打开文件描述生命周期的关系"
+          ],
+          "solution": "六次读取依次为 ab、cd、ab、b、c、cd。a和b指向同一打开文件描述，偏移先后为2、4、4、1、2、2，关闭a后b继续读取并到4；c是另一次open的独立描述，偏移先2后3。三个描述符引用同一底层文件，但偏移有两份；不是每个描述符都独立保存偏移。临时目录真实Linux API；仅规则文件同步读，不测并发、管道或持久化。参考脚本 files 段。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf",
+            "https://man7.org/linux/man-pages/man2/open.2.html",
+            "https://man7.org/linux/man-pages/man2/dup.2.html"
+          ]
+        },
+        {
+          "id": "practice.os.files.inode-links",
+          "title": "真实文件 API：硬链接、符号链接与 inode 生命周期",
+          "prompt": "Linux 临时目录：创建 a 内容 old，硬链接 b 指向同一文件，符号链接 s 存储相对路径 a；保持 a 的只读描述符打开。依次记录：(1) a/b 的 (st_dev,st_ino) 是否相等及 a 的 st_nlink；(2) s 的 lstat 是否为符号链接、readlink 与读内容；(3) 通过 b 截断写入 new 后 a、s 的内容；(4) unlink(a) 后 b 的链接数、s 是否仍为链接、目标是否存在、b 内容；(5) 重新创建 a 内容 other 后 s、b 的内容及两文件身份是否不同；(6) unlink(b) 后原描述符 fstat 链接数、从未读取过的旧描述符读出的内容、s 内容。先预测六组，再运行 links()。",
+          "completion_criteria": [
+            "按阶段记录六组实际观测并与预测比对",
+            "用目录项、inode 和符号链接保存的路径解释重新创建 a 后的行为",
+            "区分目录链接计数与仍打开的文件引用"
+          ],
+          "solution": "依次 (True,2)、(True,'a',old)、(new,new)、(1,True,False,new)、(other,new,True)、(0,new,other)。硬链接是同一文件的另一个名字；符号链接解析路径，目标消失时仍可存在，之后同名新文件会成为其目标。旧 inode 在最后一个名字被删除后仍被打开描述符引用，直到关闭才可释放；本实验只验证零链接数及仍可读取，不测实际磁盘空间回收时间或掉电。st_dev 与 st_ino 一起比较身份，限定本地同一文件系统、普通文件。",
+          "sources": [
+            "https://man7.org/linux/man-pages/man2/link.2.html",
+            "https://man7.org/linux/man-pages/man7/symlink.7.html",
+            "https://man7.org/linux/man-pages/man2/unlink.2.html",
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.files.indirect-blocks",
+          "title": "inode 的直接与一级间接块寻址",
+          "prompt": "假设教学文件系统块长16字节，每个块地址4字节；inode含两个直接地址[9,3]及一个一级间接索引块11，索引内容[14,6,18,空]，文件大小69字节（无洞、无双重间接）。对偏移0,15,16,31,32,63,68,69,95,-1，逐项写出逻辑块号、物理数据块号、块内偏移、额外需查询的索引块（不计inode本身；非法偏移标记无有效字节）。再计算该模型可寻址的最大文件大小和当前实际数据块数。先预测再运行 blocks()。",
+          "completion_criteria": [
+            "逐项记录偏移有效性与逻辑到物理地址映射",
+            "区分索引块与存储文件内容的数据块",
+            "区分当前文件长度、已分配数据块数与理论寻址容量"
+          ],
+          "solution": "有效偏移结果依次为(0,9,0,[])、(0,9,15,[])、(1,3,0,[])、(1,3,15,[])、(2,14,0,[11])、(3,6,15,[11])、(4,18,4,[11])；69、95、-1 无有效字节。最大(2+4)×16=96字节；当前 ceil(69/16)=5个数据块，另有1个间接索引块。这里记录逻辑上需要查阅的元数据，并非磁盘实际读次数（可能缓存）；越过EOF只是没有可读字节，不代表 lseek 必然报错。参数为原创小模型，不是 ext4 真实格式。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.os.files.redo-commit",
+          "prompt": "日志完整并持久提交后，home 只写完第一项即崩溃，恢复应得到什么？",
+          "answer": "重放完整已提交日志，使两个 home 字段均为1，而不是保留部分更新。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/file-journaling.pdf"
+          ]
+        },
+        {
+          "id": "review.os.files.directory-sync",
+          "prompt": "为什么仅fsync临时文件再rename，不等同于已保证目标目录项在崩溃后持久？",
+          "answer": "文件同步不必然同步包含它的目录项；同目录替换后还需同步该目录，且实际持久保证取决于系统和设备是否履行同步语义。",
+          "sources": [
+            "https://man7.org/linux/man-pages/man2/fsync.2.html",
+            "https://man7.org/linux/man-pages/man2/rename.2.html"
+          ]
+        },
+        {
+          "id": "review.os.files.shared-offset",
+          "prompt": "a= open(path)，b=dup(a)，c=再次open(path)。lseek(b,5,SEEK_SET)后，a与c的当前偏移分别是什么？假定此前无读写。",
+          "answer": "a为5，c为0。dup共享打开文件描述及偏移；独立open创建新的打开文件描述。",
+          "sources": [
+            "https://man7.org/linux/man-pages/man2/open.2.html",
+            "https://man7.org/linux/man-pages/man2/dup.2.html"
+          ]
+        },
+        {
+          "id": "review.os.files.inode-links",
+          "prompt": "a 与 b 是硬链接，s 是指向路径 a 的符号链接。删除 a 后重新创建同名普通文件。b 和 s 是否一定仍指同一文件？",
+          "answer": "不。b 继续引用旧文件，s 重新解析 a，指向新文件；文件身份与路径字符串不是同一概念。",
+          "sources": [
+            "https://man7.org/linux/man-pages/man2/link.2.html",
+            "https://man7.org/linux/man-pages/man7/symlink.7.html"
+          ]
+        },
+        {
+          "id": "review.os.files.indirect-blocks",
+          "prompt": "一个 inode 有3个直接地址与一个一级间接指针，块长64字节、地址长4字节，不考虑其他限制。最多可寻址多少字节的文件内容？",
+          "answer": "(3+64/4)×64=1216字节；间接索引块自身不计入文件内容。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "OSTEP Chapters 36–42；§42.3 数据日志",
+        "OSTEP 第39章 §§39.4–39.6 https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf；先阅读基本文件API，再比较独立open与dup，之后再做原子替换和日志实验。",
+        "OSTEP 第40章 §§40.2–40.4 https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf；先区分文件名与文件身份，再练习 inode 到数据块的寻址；随后理解元数据一致性和日志。"
+      ]
+    },
+    {
+      "id": "cs.net.routing",
+      "title": "路由计算",
+      "objectives": [
+        "区分路由计算与逐包转发"
+      ],
+      "concepts": [
+        "链路状态图",
+        "最短路径",
+        "下一跳"
+      ],
+      "required": [
+        "cs.net.forwarding"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.stanford.cs144.2026fall",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.dordal.networks.2.0.11",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.net.routing.spf",
+          "title": "链路状态图与最短路径重算",
+          "prompt": "无向正权边A-B=1、B-D=2、A-D=7、A-C=2、C-D=3。分别计算原图、仅删除B-D、仅保留A-B三种独立拓扑下A到D的最短路径、成本及下一跳。",
+          "completion_criteria": [
+            "写出三个拓扑的可达性及最短路径结果",
+            "说明选中的下一跳和成本",
+            "解释控制面重算与数据面查表的差别"
+          ],
+          "solution": "核验：原图A-B-D，成本3，下一跳B；删B-D后A-C-D，成本5，下一跳C；仅保留A-B时D不可达，距离无穷，无路径。\n运行 routing 段；静态一致拓扑、正权、无ECMP、无真实OSPF消息传播、收敛或BGP；排序仅用于确定性教学。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/routing.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.net.routing.spf",
+          "prompt": "最短路径算法在每个IP包到达时都必须重新计算整张拓扑吗？",
+          "answer": "不必。控制面可预先生成下一跳，数据面逐包查询转发表。",
+          "sources": [
+            "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/routing.html"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "CS144 week7（目录定位）；Dordal §13.5、§13.5.1"
+      ]
+    },
+    {
+      "id": "cs.arch.datapath",
+      "title": "CPU 组合数据通路",
+      "objectives": [
+        "解释组合 ALU、选择器与数据路径"
+      ],
+      "concepts": [
+        "ALU",
+        "多路选择器",
+        "组合数据路径"
+      ],
+      "required": [
+        "cs.arch.isa",
+        "cs.digital-logic.combinational"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.arch.datapath.alu-add-sub",
+          "title": "32位组合 ALU 加减选择",
+          "prompt": "将输入视为32位无符号位模式，输出只保留低32位。分别计算 ADD(7,5)、SUB(7,5)、ADD(0xffffffff,1)、SUB(0,1)，记录结果；解释组合逻辑是否需要保存旧输出。",
+          "completion_criteria": [
+            "计算四组输出",
+            "说明高位截断与回绕",
+            "区分组合输出和寄存器写回"
+          ],
+          "solution": "结果12、2、0、0xffffffff（4294967295）。组合ALU无需保存旧输出。运行lab的alu段；仅ADD/SUB和低32位，不模拟门延迟或完整ALU。",
+          "sources": [
+            "https://notes.cs61c.org/content/datapath/r-type/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.arch.datapath.alu-state",
+          "prompt": "ADD的组合输出稳定后，目标寄存器是否已经更新？",
+          "answer": "不一定；组合输出与受时钟及控制约束的状态写回是不同步骤。",
+          "sources": [
+            "https://notes.cs61c.org/content/datapath/",
+            "https://notes.cs61c.org/content/datapath/r-type/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.arch.single-cycle"
+      ],
+      "next_notes": [
+        "CS61C Datapath §2–3；R-type §2–4"
+      ]
+    },
+    {
+      "id": "cs.arch.single-cycle",
+      "title": "单周期处理器",
+      "objectives": [
+        "解释 PC、寄存器写回及控制时序"
+      ],
+      "concepts": [
+        "PC",
+        "寄存器写回",
+        "控制信号",
+        "时钟沿"
+      ],
+      "required": [
+        "cs.arch.datapath",
+        "cs.digital-logic.sequential",
+        "cs.digital-logic.timing"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.arch.single-cycle.edge-commit",
+          "title": "R型指令组合计算与时钟沿写回",
+          "prompt": "初态 PC=100、x1=7、x2=5、其余寄存器0。依次执行 add x1,x1,x2；sub x3,x1,x2；add x0,x3,x2；add x4,x0,x3。逐条记录沿前PC、ALU输出、沿后PC及x0至x4。每指令一周期，无分支、异常、数据存储器操作。",
+          "completion_criteria": [
+            "区分沿前旧状态与组合值",
+            "逐条填写沿后PC及寄存器",
+            "解释同一寄存器读写和x0"
+          ],
+          "solution": "沿前PC 100、104、108、112；ALU输出12、7、12、7；沿后PC104、108、112、116；沿后x0..x4为[0,12,5,0,0]、[0,12,5,7,0]、[0,12,5,7,0]、[0,12,5,7,7]。x0写入忽略。运行lab的edge段；已解码ADD/SUB，prepare不修改旧状态，edge返回新状态，不模拟取指、门级时序或完整CPU。",
+          "sources": [
+            "https://notes.cs61c.org/content/datapath/",
+            "https://notes.cs61c.org/content/datapath/r-type/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.arch.single-cycle.old-state",
+          "prompt": "add x1,x1,x2 的组合运算读取旧x1还是本指令即将写入的新x1？",
+          "answer": "旧值；结果在下一有效沿更新，随后指令才读到新值。",
+          "sources": [
+            "https://notes.cs61c.org/content/datapath/",
+            "https://notes.cs61c.org/content/datapath/r-type/"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.arch.pipeline"
+      ],
+      "next_notes": [
+        "CS61C Datapath §2–3；R-type §2–4"
+      ]
+    },
+    {
+      "id": "cs.arch.pipeline",
+      "title": "五级流水线与数据冒险",
+      "objectives": [
+        "区分指令延迟与吞吐量",
+        "识别 RAW 数据依赖并预测限定五级流水线的转发和停顿"
+      ],
+      "concepts": [
+        "IF/ID/EX/MEM/WB",
+        "RAW",
+        "转发",
+        "load-use",
+        "停顿",
+        "吞吐量"
+      ],
+      "required": [
+        "cs.arch.single-cycle"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.arch.pipeline.ex-schedule",
+          "title": "五级流水线的 EX/WB 周期跟踪",
+          "prompt": "采用顺序单发射五级流水线，第一条 EX 在周期3，MEM=EX+1，WB=EX+2；每周期最多一条进入EX，完整 MEM/WB 到 EX 转发，ALU结果在EX结束可用、load结果在MEM结束可用，x0不产生依赖；无分支、结构冒险、存储等待。A: lw x5,0(x1); add x6,x5,x2; sub x7,x6,x3; add x0,x7,x4; add x8,x0,x2。B: lw x5,0(x1); add x9,x2,x3; add x6,x5,x9。逐条记录 EX、WB 周期及相对于上一条EX+1的额外等待（首条以3为基准），比较两组总周期与停顿数。",
+          "completion_criteria": [
+            "两组逐指令周期表正确",
+            "指出实际数据依赖及转发来源",
+            "解释插入独立指令和零寄存器的影响"
+          ],
+          "solution": "A 的(EX,WB,额外等待)依次(3,5,0),(5,7,1),(6,8,0),(7,9,0),(8,10,0)，总10周期、1停顿；B 为(3,5,0),(4,6,0),(5,7,0)，总7周期、0停顿。A load-use 通过一拍停顿和WB→EX转发解决，后续连续ALU通过MEM→EX；x0不产生真实写依赖。B独立ADD填充load后的时隙，最后ADD同时用WB与MEM转发。参考JS是已译码EX调度模型，不计算寄存器数值，不模拟全CPU或分支。 A与B指令数量及计算任务不同，仅比较各自停顿与周期，不构成同一程序的加速比。",
+          "sources": [
+            "https://notes.cs61c.org/content/pipeline/five-stage-pipeline/",
+            "https://notes.cs61c.org/content/pipeline-hazards/data-hazards/"
+          ]
+        },
+        {
+          "id": "practice.arch.pipeline.branch-flush",
+          "title": "静态预测不跳转：分支冲刷",
+          "prompt": "限定五级流水线 IF/ID/EX/MEM/WB，单发射、每级一周期、没有其他冒险，分支 B 周期1取指，在周期4末（MEM）确定结果。默认取顺序指令 I1,I2,I3，分别在周期2,3,4取指；目标 T 不等于顺序指令。分别考虑 B taken 与 not taken：画周期4时年轻指令所在阶段；列出需要冲刷的指令，首条正确后继的 IF 与 WB 周期，及相对于正确预测的额外周期。",
+          "completion_criteria": [
+            "正确标记周期4的三个阶段",
+            "解释两种分支结果下正确后继的周期",
+            "区分冲刷和数据冒险停顿"
+          ],
+          "solution": "周期4中 I1=EX,I2=ID,I3=IF。taken：三者全部作废，不得写寄存器或存储器；T 周期5 IF、周期9 WB，额外3周期。not taken：三者保留，I1 周期2 IF、周期6 WB，额外0周期。分支结果在MEM确定是此教学微架构的限定，不是所有RISC-V流水线的保证。模型只核查固定周期和分支结果，不执行指令。",
+          "sources": [
+            "https://notes.cs61c.org/content/pipeline-hazards/control-hazards/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.arch.pipeline.load-use",
+          "prompt": "在此五级模型中，紧随lw的依赖ADD为什么不能仅靠MEM→EX转发而无停顿？",
+          "answer": "load数据在MEM结束才可用，而后一条原定EX与该MEM同拍；延后一拍并用WB→EX转发。",
+          "sources": [
+            "https://notes.cs61c.org/content/pipeline-hazards/data-hazards/"
+          ]
+        },
+        {
+          "id": "review.arch.pipeline.branch-flush",
+          "prompt": "为什么预测不跳转的分支在实际不跳转时不必冲刷顺序后继？",
+          "answer": "因为其取指路径与真实控制流一致；在无其他冒险的模型中，后继无需作废。",
+          "sources": [
+            "https://notes.cs61c.org/content/pipeline-hazards/control-hazards/"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "CS61C 9.1/9.2；后续可学习控制冒险、分支预测；目前不建立未入库链接。"
+      ]
+    },
+    {
+      "id": "cs.arch.cache",
+      "title": "高速缓存与直接映射",
+      "objectives": [
+        "用地址计算 tag/index/offset",
+        "逐步判断直接映射缓存命中与冲突"
+      ],
+      "concepts": [
+        "局部性",
+        "缓存块",
+        "有效位",
+        "Tag",
+        "Index",
+        "Offset",
+        "冲突失效"
+      ],
+      "required": [
+        "cs.digital-logic.representation"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.berkeley.cs61c.notes",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.arch.cache.direct-trace",
+          "title": "直接映射缓存逐访问轨迹",
+          "prompt": "冷缓存，4行，每行8字节，读访问且miss时填充整块。对字节地址0、7、8、32、0、39、32、40，逐个计算tag、index、offset，标注hit/miss，记录四行tag（无效为—）；计算命中率，并解释同一块内访问和同索引不同tag的影响。",
+          "completion_criteria": [
+            "八行地址字段与缓存状态均正确",
+            "给出命中率并说明冲突",
+            "区分字节地址与块号"
+          ],
+          "solution": "依次(tag,index,offset,hit/miss)：(0,0,0,M),(0,0,7,H),(0,1,0,M),(1,0,0,M),(0,0,0,M),(1,0,7,M),(1,0,0,H),(1,1,0,M)。四行tag依次[0,—,—,—]、[0,—,—,—]、[0,0,—,—]、[1,0,—,—]、[0,0,—,—]、[1,0,—,—]、[1,0,—,—]、[1,1,—,—]。2/8=25%。block=floor(addr/8)，index=block%4，tag=floor(block/4)，offset=addr%8。仅读访问、单层、直接映射；不模拟写回、缓存一致性或时延。",
+          "sources": [
+            "https://notes.cs61c.org/content/caches-ii/direct-mapped/"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.arch.cache.same-index",
+          "prompt": "在该缓存中，地址0与32能否同时驻留？为什么？",
+          "answer": "不能，两者块号0与4，索引都为0但tag不同，只能占用同一行。",
+          "sources": [
+            "https://notes.cs61c.org/content/caches-ii/direct-mapped/"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "CS61C 10.2；后续可学习组相联、写策略与缓存优化，当前不建立未入库链接。"
+      ]
+    },
+    {
+      "id": "cs.os.process",
+      "title": "进程与状态转换",
+      "objectives": [
+        "区分程序文件、进程与 CPU 执行状态",
+        "识别就绪、运行、阻塞及其转换事件",
+        "通过真实子进程观察 execve 替换程序映像、保留 PID、传入新参数与环境并返回退出状态",
+        "解释fork的写时复制，按给定私有页模型追踪物理页共享、首次写入和引用数"
+      ],
+      "concepts": [
+        "进程",
+        "PCB",
+        "上下文切换",
+        "时间共享",
+        "进程状态",
+        "execve",
+        "程序映像",
+        "PID",
+        "argv",
+        "环境变量",
+        "退出状态",
+        "写时复制（COW）",
+        "写保护故障",
+        "物理页引用计数"
+      ],
+      "required": [],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.ostep.v1-10",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.os.process.state-trace",
+          "title": "进程状态机：调度、I/O 与退出",
+          "prompt": "限定单进程状态模型，初态 ready；dispatch 表示调度运行，preempt 表示抢占，io 表示发出阻塞I/O，complete 表示I/O完成，exit 表示正常退出。ready 仅允许 dispatch，running 允许 preempt/io/exit，blocked 仅允许 complete，done 无后续；非法事件不改变状态。按顺序处理 dispatch,io,dispatch,complete,dispatch,preempt,dispatch,exit,dispatch。每步写出是否合法及新状态，并解释为什么第二次 dispatch 可能失败。",
+          "completion_criteria": [
+            "九个事件的状态与合法性正确",
+            "区分等待 CPU 与等待 I/O",
+            "解释退出后的事件处理"
+          ],
+          "solution": "依次 ok/running，ok/blocked，invalid/blocked，ok/ready，ok/running，ok/ready，ok/running，ok/done，invalid/done。I/O未完成时模型中不能调度该进程；I/O完成后先变为就绪，不必立即运行。done 是本实验终点，不代表真实内核的僵尸、回收等全部状态；不模拟信号或真实调度。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.process.fork-wait",
+          "title": "真实进程：fork、私有变量与 waitpid",
+          "prompt": "在支持 fork 的类Unix环境中，单线程 Python 进程先建立 pipe，普通整数 value=7，再调用 os.fork()。子进程关闭读端，将 value 加5，通过管道写入十进制文本，然后 os._exit(23)；父进程关闭写端，调用 waitpid(子PID,0)，从管道读取子值，转换退出状态。先预测父值、子值、waitpid返回PID是否匹配、退出码，再编写或运行参考程序。只创建一个子进程，不使用循环 fork 或共享内存；重复实验必须逐个回收。",
+          "completion_criteria": [
+            "正确预测四个观察值",
+            "解释父子普通变量与显式IPC的区别",
+            "验证退出码和子进程回收"
+          ],
+          "solution": "父值7、子值12、返回PID与子PID一致、退出码23。fork后普通进程私有变量不因另一方写入而改变；管道是显式通信。waitpid等待指定子进程终止并回收，不表示所有子进程均退出。此处小管道消息才可先wait再read，大数据可能阻塞，应另行设计。仅在单线程Unix脚本中运行；不在多线程宿主直接fork。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.process.exec-image",
+          "title": "真实 execve：PID 与程序映像",
+          "prompt": "在 Linux/Unix 的独立 Python 3.13 脚本中，用 Popen 启动一个子 Python 进程并捕获 stdout/stderr。子进程先输出 before 与 PID，再 execve 同一个 Python 可执行文件，参数为 [解释器路径,'-I','-c',新程序,'hello']，新环境仅显式设置 CS_LAB=new。新程序输出 after、PID、sys.argv[1]、CS_LAB，然后以17退出；原程序 execve 后写一条 unreachable。父进程等待并读取两条输出，预测 PID、参数、环境、退出码及 unreachable 是否出现。无需 shell，不在当前交互进程直接 execve。",
+          "completion_criteria": [
+            "记录并对照运行输出核对两次 PID、参数、环境变量与退出状态",
+            "核对 execve 后原控制流是否继续，并说明依据",
+            "区分创建进程与替换程序映像"
+          ],
+          "solution": "成功 execve 不返回；before 与 after 均为 Popen 子进程 PID；after 其余字段 hello new，退出码17；原程序后续语句不执行。失败会抛 OSError，此实验仅观察成功路径。参考脚本 exec_check() 用 communicate(timeout=5)，超时终止并回收子进程；不执行任意用户命令。",
+          "sources": [
+            "https://docs.python.org/3.13/library/os.html#os.execve",
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.process.cow-page",
+          "title": "写时复制：共享物理页与私有写入",
+          "prompt": "单虚拟页教学模型：P映射物理页F0，值10，初始可写。fork得到C后两者映射同页、暂标COW只读。读不复制；写COW页时若引用数大于1则分配新页复制原值，再改为私有可写并写入；若仅有一个引用则本模型直接恢复可写，无需复制。退出释放映射，最后引用消失时释放页。依次 fork(P,C), read(C), write(C,20), read(P), write(P,30), exit(C), exit(P)。记录每步P/C映射、权限、值、物理页引用数、累计复制和存活页数；再解释如果初始页本来不可写且非COW，写入应怎样处理。建议先完成分页节点。",
+          "completion_criteria": [
+            "逐步列出映射、值、模式及引用数",
+            "核对复制次数与物理页释放",
+            "区分COW写保护与本来只读的页"
+          ],
+          "solution": "fork：P/C均F0(COW,10,ref2)，0次复制、1页；read C=10，状态不变；C写：P=F0(COW,10,ref1)，C=F1(W,20,ref1)，复制1、2页；P读10；P写：F0(W,30,ref1)，C仍F1(W,20,ref1)，复制1、2页；C退出释放F1，剩P/F0，复制1、1页；P退出释放F0，复制1、0页。原本只读页不能借COW变可写，模型拒绝。引用数按映射计算；单引用恢复可写是本模型的优化，不保证真实内核一定如此。不涉及真实页表、TLB失效、并发、内存不足或共享可写映射。运行cow段。",
+          "sources": [
+            "https://pdos.csail.mit.edu/6.1810/2024/labs/cow.html",
+            "https://man7.org/linux/man-pages/man2/fork.2.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.os.process.blocked",
+          "prompt": "一个进程在等待磁盘 I/O 完成时，和另一个仅等待 CPU 的进程有什么状态区别？",
+          "answer": "前者在简化模型中阻塞，不具备运行条件；后者就绪，等待调度。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-intro.pdf"
+          ]
+        },
+        {
+          "id": "review.os.process.fork-wait",
+          "prompt": "为什么 fork 后子进程修改普通私有变量不会直接改变父进程中的同名变量？",
+          "answer": "父子拥有独立逻辑地址空间；即使底层最初采用写时复制，共享物理页也不等于共享可写普通变量。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf"
+          ]
+        },
+        {
+          "id": "review.os.process.exec-image",
+          "prompt": "成功 execve 会创建新的 PID 吗？原 Python 函数会继续执行吗？",
+          "answer": "在 Unix 上不会创建新 PID；原程序映像被替换，成功调用不返回。创建进程与替换映像是不同操作。",
+          "sources": [
+            "https://docs.python.org/3.13/library/os.html#os.execve"
+          ]
+        },
+        {
+          "id": "review.os.process.cow-isolation",
+          "prompt": "fork后父子最初共享同一物理页，为什么子进程修改普通私有页不会改变父进程观察到的值？",
+          "answer": "COW映射在首次需要私有写入时由内核处理写保护故障，将仍共享的页复制并更新写方映射；物理共享不等于共享可写语义。",
+          "sources": [
+            "https://pdos.csail.mit.edu/6.1810/2024/labs/cow.html",
+            "https://man7.org/linux/man-pages/man2/fork.2.html"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.os.scheduling",
+        "cs.os.concurrency"
+      ],
+      "next_notes": [
+        "OSTEP 4.1、4.4–4.5；后续可结合地址空间与进程API",
+        "OSTEP 第5章 §5.3；Python 3.13 os.execve 官方 API https://docs.python.org/3.13/library/os.html#os.execve；先预测再运行独立子进程，勿在交互宿主直接调用 execve。",
+        "建议先完成分页节点的页表基础，再学习写时复制；MIT 6.1810 2024 COW lab https://pdos.csail.mit.edu/6.1810/2024/labs/cow.html；Linux fork(2) Notes。"
+      ]
+    },
+    {
+      "id": "cs.os.scheduling",
+      "title": "CPU 调度与响应时间",
+      "objectives": [
+        "根据同一负载画出 FCFS 与 RR 时间轴",
+        "计算响应时间、周转时间、等待时间并比较取舍",
+        "给定优先级、时间片与各级累计 CPU 配额，画 MLFQ 调度轨迹并判断降级时刻",
+        "解释累计配额为何跨主动让出保留，以及优先级提升缓解饥饿的目的"
+      ],
+      "concepts": [
+        "FCFS",
+        "RR",
+        "时间片",
+        "抢占",
+        "响应时间",
+        "周转时间",
+        "MLFQ",
+        "优先级队列",
+        "累计 CPU 配额",
+        "降级",
+        "优先级提升",
+        "饥饿"
+      ],
+      "required": [
+        "cs.os.process"
+      ],
+      "suggested": [
+        "cs.programming.control"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.ostep.v1-10",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.os.scheduling.fcfs-rr",
+          "title": "同一批任务的 FCFS 与 RR",
+          "prompt": "单核，A/B/C 均在 t=0 到达，初始队列 A,B,C，CPU需求分别4、2、3单位；无I/O、切换开销或新增任务。FCFS运行至完成；RR时间片2，未完成者放队尾，完成者移除。分别画执行区间并求每任务响应时间（首次运行−到达）、周转时间（完成−到达）、等待时间（周转−CPU需求），再比较两策略三项平均值。",
+          "completion_criteria": [
+            "两条执行时间轴正确",
+            "每任务三项指标及平均值正确",
+            "解释本负载下响应与周转之间的取舍"
+          ],
+          "solution": "FCFS: A[0,4),B[4,6),C[6,9)，响应0,4,6；周转4,6,9；等待0,4,6；均值10/3,19/3,10/3。RR: A[0,2),B[2,4),C[4,6),A[6,8),C[8,9)，响应0,2,4；周转8,4,9；等待4,2,6；均值2,7,4。此负载RR响应较短但平均周转较长；不是对所有负载的保证。只支持同时到达、正整数CPU需求、正时间片；非真实OS调度器。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.scheduling.mlfq-two-level",
+          "title": "两级反馈队列：降级与累计 CPU 配额",
+          "prompt": "单核，两级 QH（高）和 QL（低）；A/B/C 均在 t=0 到达，顺序 A,B,C，CPU需求6、3、1。QH 时间片与总配额均为2；耗尽且未完成者进入 QL 队尾，QL 时间片4，未完成者回到 QL 队尾；总是优先执行非空高队列，队内 FIFO/RR。无 I/O、后续到达、优先级提升或切换成本。画每个执行区间及队列层级，求每个任务首次运行和结束时间。另作独立配额题：某高优先级任务的总配额4，依次使用 CPU 1、1、2 单位（前两段后主动让出），无优先级提升，写出前两段的累计使用量以及何时降级。",
+          "completion_criteria": [
+            "给出完整的执行区间与所在队列",
+            "正确计算每个任务首次运行及完成时间",
+            "区分累计配额与单次时间片，解释让出CPU的影响"
+          ],
+          "solution": "时间轴：A/QH[0,2), B/QH[2,4), C/QH[4,5), A/QL[5,9), B/QL[9,10)。首次运行 A/B/C=0/2/4，完成=9/10/5。另题累计1、2、4，第三段结束降级；主动让出不重置该级配额。周期性提升可缓解低优先级任务长期得不到服务，但本实验没有实现提升、I/O、新到达抢占或真实内核；不声称该调度器适用于全部工作负载。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.os.scheduling.metrics",
+          "prompt": "任务在 t=2 到达、t=5 首次运行、t=12 完成，响应时间和周转时间分别是多少？",
+          "answer": "3 和 10。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched.pdf"
+          ]
+        },
+        {
+          "id": "review.os.scheduling.mlfq-accounting",
+          "prompt": "为什么 MLFQ 应按某一优先级累计 CPU 使用量，而不是每次进程主动让出就重置配额？",
+          "answer": "否则任务可能通过频繁提前让出 CPU 长期保持较高优先级；累计使用量达到配额后仍应降级。周期性提升是另一个处理长期等待及行为变化的机制。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "OSTEP 7.2、7.3、7.6、7.7；后续学习 SJF/STCF、MLFQ 和真实调度",
+        "OSTEP 第8章 §8.1、§8.3–8.5，图8.5及累计配额规则；先掌握 FCFS/RR，再做两级反馈队列实验；优先级提升为阅读目标，不在本实验模型中。"
+      ]
+    },
+    {
+      "id": "cs.os.concurrency",
+      "title": "线程、竞态与互斥锁",
+      "objectives": [
+        "区分线程私有执行状态与共享进程地址空间",
+        "枚举读改写交错并解释丢失更新",
+        "说明同一互斥锁保护临界区的作用及局限",
+        "用真实线程和条件变量验证无数据通知后必须重新检查共享谓词，并在生产者提交数据后完成消费与 join"
+      ],
+      "concepts": [
+        "线程",
+        "共享地址空间",
+        "读改写",
+        "竞态",
+        "临界区",
+        "互斥锁",
+        "条件变量",
+        "共享谓词",
+        "通知",
+        "重新获取锁",
+        "线程 join",
+        "死锁",
+        "锁顺序"
+      ],
+      "required": [
+        "cs.os.process"
+      ],
+      "suggested": [
+        "cs.os.address-space",
+        "cs.programming.control"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.ostep.v1-10",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.os.concurrency.interleavings",
+          "title": "两线程的六种读改写交错",
+          "prompt": "共享整数 x 初始10。A执行 R_A（读取x到自己的临时变量），W_A（写回临时值+2）；B执行 R_B、W_B（+3）。每线程内部读先于写，读写作为顺序一致模型的单步操作。枚举全部六种合法交错，记录每步共享x与最终结果。再假设同一互斥锁保护各线程完整的读写区间，列出允许的两种执行顺序及结果。",
+          "completion_criteria": [
+            "六种合法交错无遗漏且结果正确",
+            "解释哪些交错发生丢失更新",
+            "说明保护范围与结果的关系"
+          ],
+          "solution": "用 A/B 表示该线程下一步（首次读、第二次写）：AABB→10,12,12,15；ABAB→10,10,12,13；ABBA→10,10,13,12；BAAB→10,10,12,13；BABA→10,10,13,12；BBAA→10,13,13,15。最终12/13/15各两种；两种串行顺序均15。锁保护整个读改写区间时，本模型只允许两种串行的临界区顺序。不是随机概率分布、不是C/C++未同步数据竞争的语言语义，也不是实际锁实现或死锁证明。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf",
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.concurrency.condition-recheck",
+          "title": "条件变量：唤醒不等于条件成立",
+          "prompt": "容量1的队列，初始为空。C1持锁发现空并原子释放锁等待；P持锁放入值42，通知C1并释放锁；C2先取得锁，取走42并释放锁；随后C1重新取得锁，从wait返回。列出每个事件后的队列数量，判断C1若使用 if 判空后wait并直接取值，或使用 while 判空后wait，两种结果分别如何。再考虑没有入队的虚假唤醒。",
+          "completion_criteria": [
+            "队列状态轨迹正确",
+            "解释重新取得锁与重新检查谓词的区别",
+            "比较两种代码结构在虚假唤醒时的行为"
+          ],
+          "solution": "队列数0,1,0,0；C1重新取得锁时无数据。if版本可能尝试非法取空，while版本重新检查并再次等待；虚假唤醒同理。条件变量不是保存数据的队列；共享谓词须由锁保护。该模型限定事件顺序，不模拟真实线程调度或证明全部活性。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.concurrency.deadlock-order",
+          "title": "两把锁：枚举顺序与死锁",
+          "prompt": "两线程 A、B，各自依次获取两把不同的独占锁，完成临界区后逆序释放。锁不可抢占，未取得下一把锁前保留已取得锁，不允许超时或主动释放。情况甲：A取L0再L1，B取L1再L0；情况乙：两者均按L0再L1。分别举例能否全部结束，能否进入死锁，画出死锁等待关系，并解释修改全局获取顺序的作用。",
+          "completion_criteria": [
+            "分别给出可达终态",
+            "解释等待关系与四个必要条件",
+            "说明统一顺序的适用边界"
+          ],
+          "solution": "甲可完成（A先取得并释放两锁，再B）；也可死锁（A持L0等待L1，B持L1等待L0）。乙可完成，在该有限模型中无死锁，因为等待关系不可能形成环。必要条件为互斥、持有并等待、不可抢占、循环等待。只保证此模型按统一顺序获取的锁，不保证任意程序无死锁、无饥饿。参考模型枚举全部可达状态，而非真实阻塞线程。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf"
+          ]
+        },
+        {
+          "id": "practice.os.concurrency.condition-live",
+          "title": "真实线程：通知与谓词重新检查",
+          "prompt": "共享列表初始为空，消费者持有 Condition 锁，设置 waiting 事件，然后在 while not items 循环中 wait；每次返回后若仍为空，设置 rechecked 事件。生产者等待 waiting，再持锁发出一次 notify（不添加数据）；等待 rechecked 后，持锁核对列表仍空且未消费，加入42并 notify。消费者取走数据，主线程 join。预测无数据通知后的谓词、消费次数、最后列表、线程是否结束；说明事件同步为什么比 sleep 猜测时序更可靠。",
+          "completion_criteria": [
+            "记录两次通知后的共享谓词、消费结果和 join 状态",
+            "对照预测与实际输出，解释两次通知产生的不同结果",
+            "说明 wait、重新取得锁、谓词检查与 notify 的关系"
+          ],
+          "solution": "无数据通知后谓词仍假，消费者继续等待；入队并通知后消费42一次，最终列表为空且 join 完成。waiting/rechecked 配合同一 Condition 锁确保主线程通知时消费者已释放锁进入等待；不是依赖固定 sleep。实验发出真实通知但不改变谓词，不声称制造了操作系统虚假唤醒，也不是所有调度下的活性证明；测试使用有限等待和清理。",
+          "sources": [
+            "https://docs.python.org/3.13/library/threading.html#condition-objects",
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.os.concurrency.lock-scope",
+          "prompt": "只在写回时加锁，而读取共享值在锁外，为什么仍可能丢失更新？",
+          "answer": "两线程可能在写入前都读到旧值，随后即使写入互斥也会覆盖另一线程的更新；应按共享状态协议保护完整读改写操作。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-intro.pdf",
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-locks.pdf"
+          ]
+        },
+        {
+          "id": "review.os.concurrency.condition-recheck",
+          "prompt": "被条件变量唤醒且重新取得锁，是否保证队列非空？",
+          "answer": "不保证。其他线程可能先消费数据，也可能发生虚假唤醒，应在锁内循环检查谓词。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf"
+          ]
+        },
+        {
+          "id": "review.os.concurrency.deadlock-order",
+          "prompt": "为什么互斥锁并不自动消除死锁？",
+          "answer": "独占资源仍可能形成相互等待环；统一获取顺序可破坏此类循环等待条件。",
+          "sources": [
+            "https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf"
+          ]
+        },
+        {
+          "id": "review.os.concurrency.condition-live",
+          "prompt": "调用 Condition.notify 后，生产者是否立即释放锁？消费者能否直接假定共享列表非空？",
+          "answer": "不会自动释放锁；消费者从 wait 返回前须重新取得锁，仍需在锁内检查共享谓词。通知本身不代表有数据。",
+          "sources": [
+            "https://docs.python.org/3.13/library/threading.html#condition-objects"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "OSTEP 26、28.1–28.2；后续学习条件变量、死锁与真实线程API",
+        "Python 3.13 threading.Condition https://docs.python.org/3.13/library/threading.html#condition-objects；先学习 OSTEP 第30章与已有条件变量模型，再运行无数据通知与真实入队的实验。"
+      ]
+    },
+    {
+      "id": "cs.programming.functions",
+      "title": "函数、参数与返回值",
+      "objectives": [
+        "将重复逻辑封装为可独立测试的函数",
+        "区分返回值、输出与局部变量"
+      ],
+      "concepts": [
+        "函数定义",
+        "参数",
+        "返回值",
+        "局部作用域",
+        "边界测试"
+      ],
+      "required": [
+        "cs.programming.control"
+      ],
+      "suggested": [],
+      "resource_refs": [
+        {
+          "resource_id": "res.python.tutorial.3-13",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.cs50x.2026.w1",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.programming.functions.fare",
+          "title": "分解计算与展示",
+          "prompt": "设计 fare(units, rate)，非负整数输入，前2单位免费，其余按rate计费。先写返回值，再由调用者打印。预测 (0,3),(2,3),(5,3),(5,0) 的结果；连续调用两次，解释为何不累计历史费用。",
+          "completion_criteria": [
+            "四组输入和重复调用正确",
+            "函数返回计算结果，调用者决定如何展示",
+            "解释局部变量与函数边界"
+          ],
+          "solution": "依次0、0、9、0；可返回 max(0, units-2)*rate；每次调用独立计算。",
+          "sources": [
+            "https://docs.python.org/3.13/tutorial/controlflow.html#defining-functions"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.programming.functions.return",
+          "prompt": "Python函数只执行 print(7)，没有 return 表达式；调用者把返回值赋给 x，x 是什么？",
+          "answer": "None；屏幕输出7不等于函数返回7。",
+          "sources": [
+            "https://docs.python.org/3.13/tutorial/controlflow.html#defining-functions"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.programming.collections",
+        "cs.programming.recursion"
+      ],
+      "next_notes": [
+        "Python教程4.8；先预测再执行，再改变收费规则检验迁移。"
+      ]
+    },
+    {
+      "id": "cs.programming.collections",
+      "title": "列表、集合与映射",
+      "objectives": [
+        "根据顺序、重复元素和键值查询需求选择容器",
+        "用遍历构建频次及首次出现顺序"
+      ],
+      "concepts": [
+        "索引",
+        "遍历",
+        "列表",
+        "集合",
+        "字典",
+        "键唯一",
+        "空输入"
+      ],
+      "required": [
+        "cs.programming.control"
+      ],
+      "suggested": [
+        "cs.programming.functions"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.python.tutorial.3-13",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.programming.collections.frequency",
+          "title": "保序去重与频次统计",
+          "prompt": "输入 [4,2,4,3,2] 与 []。用列表保存首次出现顺序，用集合记录已见元素，用字典统计频次；不依赖集合迭代顺序，不修改输入。预测结果并实现。",
+          "completion_criteria": [
+            "同时输出正确的首次出现顺序和各值频次",
+            "空输入结果正确且原列表保持不变",
+            "解释三个容器各自承担的职责"
+          ],
+          "solution": "顺序[4,2,3]，频次{4:2,2:2,3:1}；空输入得到空列表和空字典。每次更新字典，只在首次出现时追加列表并加入集合。Python list 不等同于 C 固定长度数组。",
+          "sources": [
+            "https://docs.python.org/3.13/tutorial/datastructures.html"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.programming.collections.choice",
+          "prompt": "需要保留重复元素的原始顺序，并查询每个值出现次数，应只用集合吗？",
+          "answer": "不应。列表保存原始顺序和重复，字典保存频次；集合只能辅助判断成员是否已出现。",
+          "sources": [
+            "https://docs.python.org/3.13/tutorial/datastructures.html"
+          ]
+        }
+      ],
+      "next_refs": [
+        "cs.programming.recursion",
+        "cs.programming.complexity"
+      ],
+      "next_notes": [
+        "读Python教程5.1、5.4、5.5；进一步学习容器实现时再讨论复杂度，不把集合查找描述为无条件常数时间。"
+      ]
+    },
+    {
+      "id": "cs.programming.recursion",
+      "title": "递归、终止条件与调用栈",
+      "objectives": [
+        "确定递归的终止条件与严格缩小的问题",
+        "追踪调用返回顺序，比较递归与循环"
+      ],
+      "concepts": [
+        "base case",
+        "recursive case",
+        "调用帧",
+        "返回传播",
+        "递归深度"
+      ],
+      "required": [
+        "cs.programming.functions"
+      ],
+      "suggested": [
+        "cs.programming.collections"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.cs50x.2026.w3.notes",
+          "role": "primary"
+        },
+        {
+          "resource_id": "res.python.tutorial.3-13",
+          "role": "supplementary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.programming.recursion.triangular",
+          "title": "递归求和与调用轨迹",
+          "prompt": "对非负小整数 n 定义 S(n)=1+…+n。实现 S(0)=0、S(n)=n+S(n-1)；记录 n=4 的进入和退出顺序，比较迭代版本，测试 n=0、1、4、8。仅讨论小整数，不扩大解释器递归限制。",
+          "completion_criteria": [
+            "四组结果与迭代一致",
+            "正确记录进入与返回顺序",
+            "解释终止条件和问题严格缩小"
+          ],
+          "solution": "结果0、1、10、36；进入4,3,2,1,0，返回0,1,3,6,10；深度为n+1个递归函数调用帧（不计外部调用）。迭代累加可避免线性递归调用栈。",
+          "sources": [
+            "https://composingprograms.com/pages/17-recursive-functions.html",
+            "https://docs.python.org/3.13/tutorial/controlflow.html#defining-functions"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.programming.recursion.base",
+          "prompt": "若 S(0) 也调用 S(-1)，且没有其他终止条件，会怎样？",
+          "answer": "问题不再朝有效终止条件推进；Python通常在达到递归深度限制时抛出 RecursionError，而不是返回预期和。",
+          "sources": [
+            "https://composingprograms.com/pages/17-recursive-functions.html",
+            "https://docs.python.org/3.13/library/exceptions.html#RecursionError"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "先画调用轨迹再运行。后续可迁移到树遍历、分治与回溯；这些不是本节点的硬性先修。"
+      ]
+    },
+    {
+      "id": "cs.programming.complexity",
+      "title": "操作计数与渐近复杂度",
+      "objectives": [
+        "在明确计数模型下比较常数、线性、对数、平方增长",
+        "区分渐近上界、下界、紧界与最佳最坏输入"
+      ],
+      "concepts": [
+        "输入规模",
+        "基本操作",
+        "O",
+        "Ω",
+        "Θ",
+        "最好情况",
+        "最坏情况"
+      ],
+      "required": [
+        "cs.programming.control"
+      ],
+      "suggested": [
+        "cs.programming.collections"
+      ],
+      "resource_refs": [
+        {
+          "resource_id": "res.mit.6006.2020.rec01",
+          "role": "primary"
+        }
+      ],
+      "practice": [
+        {
+          "id": "practice.programming.complexity.count",
+          "title": "从循环次数推导增长阶",
+          "prompt": "对 n=1,2,4,8：A 固定执行一次计数操作；B 遍历 n 次；C 两个独立嵌套循环各 n 次；D 初始 m=n，每轮计数一次再令 m=floor(m/2)，直到m=0。预测各次数与紧界，再说明 n 加倍的变化。仅计指定操作，不计 Python 大整数成本。",
+          "completion_criteria": [
+            "正确计算四组操作次数",
+            "说明渐近紧界及计数模型",
+            "解释上界不必是紧界，最坏情况是另一维度"
+          ],
+          "solution": "A为1；B为1,2,4,8；C为1,4,16,64；D为1,2,3,4（正整数 n 时 floor(log2 n)+1）。分别为Θ(1)、Θ(n)、Θ(n²)、Θ(log n)（渐近 n→∞）；线性函数也属于O(n²)。",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/c6d8f06c6f11e3342633dec85498f551_MIT6_006S20_r01.pdf"
+          ]
+        }
+      ],
+      "review": [
+        {
+          "id": "review.programming.complexity.bounds",
+          "prompt": "一个算法最坏情况恰为 3n+2 次操作。O(n²) 是否成立？Θ(n²) 是否成立？",
+          "answer": "O(n²)成立但不紧；Θ(n²)不成立。最坏情况的紧界是Θ(n)，O和Ω是所选函数的上下界，不等价于最坏和最好情况。",
+          "sources": [
+            "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/c6d8f06c6f11e3342633dec85498f551_MIT6_006S20_r01.pdf"
+          ]
+        }
+      ],
+      "next_refs": [],
+      "next_notes": [
+        "MIT Recitation 1第2–3页；后续搜索、排序和数据结构分析可复用这一计数方法。"
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "id": "res.mit.6004.2017",
+      "title": "MIT 6.004 Computation Structures",
+      "authors": [
+        "Chris Terman"
+      ],
+      "institution": "MIT",
+      "requested_url": "https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/pages/calendar/",
+      "resolved_url": null,
+      "observed_version": null,
+      "checked_at": "2026-11-25",
+      "evidence": "R-004/V-004：日历单元2、4、5、6；校内实验未收录。",
+      "type": "course_container",
+      "difficulty": "本科",
+      "language": "英语",
+      "fee": "公开材料免费阅读",
+      "duration_minutes": null,
+      "recommendation": "按节点阅读对应章节，配合原创练习。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.berkeley.cs61c.notes",
+      "title": "CS61C Course Notes",
+      "authors": [
+        "John Wawrzynek",
+        "Lisa Yan（部分章节编辑）"
+      ],
+      "institution": "UC Berkeley",
+      "requested_url": "https://notes.cs61c.org/",
+      "resolved_url": null,
+      "observed_version": null,
+      "checked_at": "2026-11-29",
+      "evidence": "R-004/R-008 v0.8–0.9 / V-012：Register §3.1–3.3、Timing §3–4、FSM §3.3–3.4；讲义含图，未审核音轨。 R-006 v0.2 / V-014：直接映射缓存 §2/3.1/4、R-type §1/2；https://notes.cs61c.org/content/caches-ii/direct-mapped/ 与 https://notes.cs61c.org/content/rv-isa-formats-i/r-type/。 R-008 v0.12 / V-016：Logic Gates §1–2，https://notes.cs61c.org/content/sds-combinational-logic/。 R-008 v0.11 / V-015：I-type §2–4，https://notes.cs61c.org/content/rv-isa-formats-i/i-type/。 R-008 v0.15 / V-019：Datapath §2–3、R-type §2–4；https://notes.cs61c.org/content/datapath/ 与 https://notes.cs61c.org/content/datapath/r-type/。 R-008 v0.16 / V-020：数制、补码 §7、位运算 §2/4/5、RV 算术 §2–4；https://notes.cs61c.org/content/number-rep/binary-decimal-hex/；https://notes.cs61c.org/content/number-rep/integer-representations/；https://notes.cs61c.org/content/c-odds-and-ends/（正文公开，walkthrough视频需Berkeley登录）；https://notes.cs61c.org/content/rv-intro/rv-arithmetic/。 R-008 v0.17 / V-021：Pipeline §2、Five-stage Pipeline、Data Hazards §4–5.2、Direct-mapped Cache §2–4；https://notes.cs61c.org/content/pipeline/；https://notes.cs61c.org/content/pipeline/five-stage-pipeline/；https://notes.cs61c.org/content/pipeline-hazards/data-hazards/；https://notes.cs61c.org/content/caches-ii/direct-mapped/。\nR-008 v0.19 / V-023 (2026-11-29): Control Hazards §§2–3, Tables 2–4, branch resolved at MEM and flush IF/ID/EX; https://notes.cs61c.org/content/pipeline-hazards/control-hazards/; U unchanged.",
+      "type": "course_container",
+      "difficulty": "本科",
+      "language": "英语",
+      "fee": "公开材料免费阅读",
+      "duration_minutes": null,
+      "recommendation": "按节点阅读对应章节，配合原创练习。",
+      "scenes": [
+        "focused_reading",
+        "screen_required",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.stanford.cs144.2026fall",
+      "title": "Introduction to Computer Networking (CS144)",
+      "authors": [
+        "Keith Winstein"
+      ],
+      "institution": "Stanford",
+      "requested_url": "https://cs144.github.io/",
+      "resolved_url": null,
+      "observed_version": "2026 Fall",
+      "checked_at": "2026-11-25",
+      "evidence": "R-004 v0.3（目录级候选）：week2–7、checkpoint0–7；具体章节和实验环境尚未核实。",
+      "type": "course_container",
+      "difficulty": "本科",
+      "language": "英语",
+      "fee": "公开目录免费；实验访问未知",
+      "duration_minutes": null,
+      "recommendation": "按路线阅读相应单元。",
+      "scenes": [
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc768",
+      "title": "User Datagram Protocol",
+      "authors": [
+        "J. Postel"
+      ],
+      "institution": "ISI",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc768",
+      "resolved_url": "https://www.rfc-editor.org/info/rfc768/",
+      "observed_version": "RFC 768 (1980-08); updated by RFC 9868",
+      "checked_at": "2026-11-29",
+      "evidence": "Introduction, Format, Fields, User Interface：无交付/去重保证，8 字节头部及接收端口；RFC Editor 标注 RFC 9868 更新，未全面分析扩展。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "按证据指定小节精读；协议原始规范，不要求初学者通读。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc9112",
+      "title": "HTTP/1.1",
+      "authors": [
+        "R. Fielding",
+        "M. Nottingham",
+        "J. Reschke"
+      ],
+      "institution": "IETF",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc9112",
+      "resolved_url": "https://www.rfc-editor.org/info/rfc9112/",
+      "observed_version": "RFC 9112 (2022-06); updated by RFC 9931",
+      "checked_at": "2026-11-29",
+      "evidence": "§2.2, §6.2–6.3：根据首部决定消息体长度；合法长度未收满为不完整；其他 framing 优先规则另论。RFC Editor 标注 RFC 9931 更新，未全面分析更新。 三位署名为编辑（Eds.）；另精读 §8、§9.2。\nR-008 v0.22: https://www.rfc-editor.org/rfc/rfc9112.html §§6.3,7.1,8, June 2022, chunk-size hexadecimal octets and zero chunk plus final empty line; restricted ASCII no extensions/trailers model. Audio grade unchanged.\nV-026-01 RFC 9112 §7.1 / §7.1.2: hex chunk length versus trailer field section; original teaching script intentionally collapses unsupported input categories.\nR-008 v0.24: RFC 9112 June 2022 §9.3, default persistence, close option, self-delimiting messages and entire response consumption; Python 3.13.18 HTTPConnection request/connect docs. RFC Editor update RFC 9931 (March 2026) abstract concerns optimistic protocol transitions; excluded from ordinary GET lab; not a comprehensive update audit. U unchanged.",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "按证据指定小节精读；协议原始规范，不要求初学者通读。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc826",
+      "title": "An Ethernet Address Resolution Protocol",
+      "authors": [
+        "David C. Plummer"
+      ],
+      "institution": null,
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc826",
+      "resolved_url": "https://www.rfc-editor.org/info/rfc826/",
+      "observed_version": "RFC 826 (1982-11); updated by RFC 5227 and RFC 5494",
+      "checked_at": "2026-11-29",
+      "evidence": "Abstract, Packet Generation：路由先决定下一跳协议地址，再解析该链路硬件地址；更新文档列于 RFC Editor，未全面分析。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "按证据指定小节精读；协议原始规范，不要求初学者通读。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc1034",
+      "title": "Domain Names — Concepts and Facilities",
+      "authors": [
+        "P. Mockapetris"
+      ],
+      "institution": "ISI",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc1034",
+      "resolved_url": "https://www.rfc-editor.org/info/rfc1034/",
+      "observed_version": "RFC 1034 / STD 13 (1987-11); multiple updates including RFC 2308, 8767, 9471",
+      "checked_at": "2026-11-29",
+      "evidence": "§3.6 RR 格式/TTL，§4.3.1 递归与非递归请求/转介，官方正文与更新清单可读；不把旧文档等同全部现代 DNS 规范。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "精选概念小节，主线精读而非通读整个标准。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.dordal.networks.2.0.11",
+      "title": "An Introduction to Computer Networks",
+      "authors": [
+        "Peter L. Dordal"
+      ],
+      "institution": "Loyola University Chicago",
+      "requested_url": "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/index.html",
+      "resolved_url": "https://intronetworks.cs.luc.edu/current2/ComputerNetworks/index.html",
+      "observed_version": "desktop edition 2.0.11",
+      "checked_at": "2026-11-29",
+      "evidence": "目录显示作者与版本；Chapter 2 Ethernet Basics 正文：https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ethernet1.html，§2.1.1 普通 Ethernet II 字段，§2.4.1 源学习、未知目的泛洪及同端口过滤。仅采用这些小节，不采用历史速率描述作现况。 R-008 v0.12 / V-016：§1.1、1.3 https://intronetworks.cs.luc.edu/current2/ComputerNetworks/intro.html；§8.1、8.1.1 https://intronetworks.cs.luc.edu/current2/html/slidingwindows.html；§9.5、9.5.1 https://intronetworks.cs.luc.edu/current2/ComputerNetworks/ipv4.html。 R-008 v0.13 / V-017：§13.5、§13.5.1，https://intronetworks.cs.luc.edu/current2/ComputerNetworks/routing.html。",
+      "type": "book",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "用于以太网与交换机教学主线；保留整书唯一 ID，按章节定位而非重复建资源。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc5681",
+      "title": "TCP Congestion Control",
+      "authors": [
+        "M. Allman",
+        "V. Paxson",
+        "E. Blanton"
+      ],
+      "institution": "ICSI / Purdue University",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc5681",
+      "resolved_url": "https://www.rfc-editor.org/info/rfc5681/",
+      "observed_version": "RFC 5681 (2009-09); updated by RFC 9438",
+      "checked_at": "2026-11-29",
+      "evidence": "§2 与 §3.1 区分 cwnd、rwnd 并取较小限制，官方正文列 RFC 9438 更新；不把初始窗口或 Reno 当现代全部实现。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "先读§2理解窗口与在途数据，再读§3.1学习慢启动、拥塞避免及超时响应。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ostep.v1-10",
+      "title": "Operating Systems: Three Easy Pieces",
+      "authors": [
+        "Remzi H. Arpaci-Dusseau",
+        "Andrea C. Arpaci-Dusseau"
+      ],
+      "institution": "University of Wisconsin–Madison",
+      "requested_url": "https://ostep.org/",
+      "resolved_url": "https://pages.cs.wisc.edu/~remzi/OSTEP/",
+      "observed_version": "v1.10 (2023-11)",
+      "checked_at": "2026-11-29",
+      "evidence": "R-004 v0.3：官方目录；R-008 v0.11 / V-015：§18.1 图18.3 与 §42.3 正文及图独立核查。 R-008 v0.15 / V-019：第19章 §19.1 图19.1、§19.5、§19.6；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-tlbs.pdf。 R-008 v0.16 / V-020：第13章，第4页图13.3与正文；https://pages.cs.wisc.edu/~remzi/OSTEP/vm-intro.pdf。 R-008 v0.18 / V-022: v1.10: Ch4 §4.1,4.4, Fig4.1/4.2; Ch7 §7.2,7.3,7.6,7.7; Ch26 opening/Fig26.1 and race/critical section discussion; Ch28 §28.1–28.2. Official chapter PDFs linked in node items. No audio evidence; retain U.\nR-008 v0.19 / V-023 (2026-11-29): Ch5 §§5.1–5.3 Fig5.1 PDF p2 v1.10; Ch30 §30.1, §30.2 and Fig30.3 PDF p3, v1.10; Ch32 §32.3, Fig32.7 PDF p6 and conditions text p7, chapter footer VERSION 1.20 (catalog landing still 1.10; do not label this specific PDF as v1.10). Links https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-api.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-cv.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/threads-bugs.pdf. U unchanged; retain resource ID, do not overwrite book-wide version based on one chapter; Reviewer verify edition discrepancy.\n2026-11-29 R-008 v0.20: Ch8 §§8.1,8.3,8.4,8.6，PDF p8 Fig8.5及Rule4 v1.10；Ch22 §§22.2,22.3,22.5，PDF p5 Fig22.2及Belady异常说明，p2正文页脚v1.10；https://pages.cs.wisc.edu/~remzi/OSTEP/cpu-sched-mlfq.pdf ; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf。音轨未核查，U不变。\nR-008 v0.21 / V-025 (2026-11-29): Ch5 §5.3 and Ch30 previously verified; supplement API evidence: https://docs.python.org/3.13/library/os.html#os.execve (3.13.18 docs execve replacement/PID/args/env), https://docs.python.org/3.13/library/threading.html#condition-objects (3.13.18 docs Condition while/wait/notify). API docs are practice source locators, not duplicate catalog resources. U unchanged; runtime Python 3.13.5 differs from docs patch version.\nR-008 v0.22: https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf §21.2–21.5, PDF printed pp5,7 screenshots (Fig21.3), p4 footer v1.10; https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf §22.9–22.10 printed p13 screenshot, p14 footer v1.10, copyright 2008–25 on p13. Existing version/ID and U retained.\nR-008 v0.23: OSTEP Ch22 §22.8, printed p12 screenshot, v1.10 footer; use/reference bit, clearing and circular scan. MIT 6.1810 2024 COW lab (problem/solution/implementation) and Linux fork(2) DESCRIPTION/NOTES cited as practice sources, not duplicate OSTEP resource entries. Existing U unchanged.\nR-008 v0.24: OSTEP Ch39 §§39.5–39.6, printed pp9–11 screenshots, p10 footer v1.10; independent open vs shared open file table entries, offsets, Fig39.3–39.4. Linux open(2), dup(2) DESCRIPTION corroborate. Original live API lab; no audio verification; U unchanged.\nR-008 v0.25: OSTEP Ch40 §§40.2–40.4, printed pp4,6,8 screenshots, v1.10 footers, Fig40.1 metadata and direct/indirect pointers, directory name/inode pairs. Linux link(2), symlink(7), unlink(2) DESCRIPTION checked; practice source locators not new catalog resources. U unchanged. V-029 independent review.",
+      "type": "book",
+      "difficulty": "本科",
+      "language": "英语",
+      "fee": "分章 PDF 免费阅读",
+      "duration_minutes": null,
+      "recommendation": "按节点阅读对应章节，配合原创模型。",
+      "scenes": [
+        "focused_reading",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cs50x.2026.w1",
+      "title": "CS50x 2026 Week 1: C",
+      "authors": [
+        "David J. Malan"
+      ],
+      "institution": "Harvard University",
+      "requested_url": "https://cs50.harvard.edu/x/2026/weeks/1/",
+      "resolved_url": "https://cs50.harvard.edu/x/weeks/1/",
+      "observed_version": "2026",
+      "checked_at": "2026-11-29",
+      "evidence": "R-004 v0.1/v0.3：编译、控制流、类型及练习入口；位运算仅背景关联。 V-019：核实 Week 1 页面重定向及类型、变量、循环、条件。 R-008 v0.16 / V-020：Conditionals、Loops and meow.c；https://cs50.harvard.edu/x/notes/1/。",
+      "type": "course_container",
+      "difficulty": "入门",
+      "language": "英语",
+      "fee": "公开页面免费",
+      "duration_minutes": null,
+      "recommendation": "从变量与控制流开始。",
+      "scenes": [
+        "focused_reading",
+        "hands_on",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.peterman.dns.2026-10-19",
+      "title": "The Story Behind Creating DNS — 16:33–20:27（DNS 原理选段）",
+      "authors": [
+        "Ryan Peterman",
+        "Paul Mockapetris"
+      ],
+      "institution": "The Peterman Pod",
+      "requested_url": "https://www.developing.dev/p/e071-paul-mockapetris",
+      "resolved_url": "https://www.developing.dev/p/e071-paul-mockapetris",
+      "observed_version": "2026-10-19 episode; chapter 16:33–20:27 only",
+      "checked_at": "2026-11-29",
+      "evidence": "Publisher public episode page, total runtime 53:54; timestamped transcript 16:33–20:27 (lines 119–141 at inspection); section describes namespace hierarchy, referrals and caching verbally. RFC 1034 §§2.2–2.4 cross-check: https://www.rfc-editor.org/rfc/rfc1034.html. Audio player shown, playback not tested. Chapter link navigates to episode page, manually seek 16:33 and stop 20:27. V-046/V-047: 实际CI媒体请求被浏览器跨域响应策略拒绝；音轨可用性未核实。历史A级内容判定保留，暂不进入完全纯听筛选。",
+      "type": "audio",
+      "difficulty": "入门",
+      "language": "英语",
+      "fee": null,
+      "duration_minutes": 3.9,
+      "recommendation": "直觉辅助：阅读指定时间段的访谈转录，结合RFC 1034理解层次命名、转介和缓存。TTL是可缓存时长，不保证权威记录在此期间不变；区分迭代转介与递归请求。",
+      "scenes": [
+        "focused_reading",
+        "bite_sized"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": "仅16:33–20:27：逐段阅读发布者带时间戳全文；16:38–18:33用语言说明树、root及转介，18:48–20:03用文字化口述说明缓存与时效；未见依赖屏幕的指示、代码或图表。A为字幕/转录内容证据，不是实际音轨播放核验；不推广至53:54全期。 V-047：原A级是转录内容适配证据；当前可用性未核实，暂用U作为发布资格状态，不代表内容重新判为C。",
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc9293",
+      "title": "Transmission Control Protocol (TCP)",
+      "authors": [
+        "W. Eddy (Ed.)"
+      ],
+      "institution": "IETF",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "resolved_url": "https://www.rfc-editor.org/rfc/rfc9293.html",
+      "observed_version": "RFC 9293 / STD 7 (2022-08); RFC Editor info identifies Internet Standard; errata/updates not exhaustively audited",
+      "checked_at": "2026-11-29",
+      "evidence": "RFC Editor https://www.rfc-editor.org/info/rfc9293/ metadata; full HTML §2.2 ordered byte stream, retransmission, bidirectional communication; §3.4 octet sequence numbers and cumulative ACK; §3.6.1 independently closed directions. RFC 9293 obsoletes RFC 793. Read these sections; not a complete protocol-update audit.",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "在CS144主线之后按小节查阅协议定义；先看§2.2，再结合累计ACK实验看§3.4，做半关闭实验时看§3.6.1。不要求初学者通读规范。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc4632",
+      "title": "Classless Inter-domain Routing (CIDR): The Internet Address Assignment and Aggregation Plan",
+      "authors": [
+        "V. Fuller",
+        "T. Li"
+      ],
+      "institution": "IETF",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc4632.html",
+      "resolved_url": "https://www.rfc-editor.org/rfc/rfc4632.html",
+      "observed_version": "RFC 4632 / BCP 122 (2006-08); obsoletes RFC 1519",
+      "checked_at": "2026-11-29",
+      "evidence": "官方HTML首部、§3.1 前缀记法和地址数量表、§5.1 最长匹配及聚合空洞处理；仅核查指定小节，不作完整更新审计。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "结合子网计算和最长前缀匹配练习查阅；区分地址集合聚合与真实路由公告。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc1812",
+      "title": "Requirements for IP Version 4 Routers",
+      "authors": [
+        "F. Baker (Ed.)"
+      ],
+      "institution": "IETF",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc1812.html",
+      "resolved_url": "https://www.rfc-editor.org/rfc/rfc1812.html",
+      "observed_version": "RFC 1812 (1995-06), Standards Track; limited section review",
+      "checked_at": "2026-11-29",
+      "evidence": "官方HTML首部、§4.3.2.7 差错抑制、§4.3.2.8 限速、§4.3.3.1 完全无路由、§5.2.7.3及§5.3.1 TTL到期；未审计全规范或其全部更新，未采用旧Source Quench规则。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "阅读指定ICMP/TTL小节，联系逐跳转发与差错反馈模型；不要求通读。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc4861",
+      "title": "Neighbor Discovery for IP version 6 (IPv6)",
+      "authors": [
+        "T. Narten",
+        "E. Nordmark",
+        "W. Simpson",
+        "H. Soliman"
+      ],
+      "institution": "IETF",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc4861.html",
+      "resolved_url": "https://www.rfc-editor.org/rfc/rfc4861.html",
+      "observed_version": "RFC 4861 (2007-09), Standards Track; on-link interpretation explicitly paired with RFC 5942 (2010-07); limited section review",
+      "checked_at": "2026-11-29",
+      "evidence": "RFC Editor HTML metadata and §§5.2, 7.2.2: next-hop determination, neighbor cache, multicast NS; RFC 5942 §§3,6 clarifies explicit on-link configuration; RFC 4291 §2.7.1 low 24 bits. No complete update audit.",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "学完IPv4 ARP后对比IPv6邻居发现；阅读§5.2和§7.2.2，并结合RFC5942理解on-link前缀并非地址配置自动推断。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.ietf.rfc8201",
+      "title": "Path MTU Discovery for IP version 6",
+      "authors": [
+        "J. McCann",
+        "S. Deering",
+        "J. Mogul",
+        "R. Hinden (Ed.)"
+      ],
+      "institution": "IETF",
+      "requested_url": "https://www.rfc-editor.org/rfc/rfc8201.html",
+      "resolved_url": "https://www.rfc-editor.org/rfc/rfc8201.html",
+      "observed_version": "RFC 8201 / STD 87 (2017-07); obsoletes RFC 1981",
+      "checked_at": "2026-11-29",
+      "evidence": "官方正文§3首跳估计、PTB反馈、迭代收敛；§4匹配已发送流量、低于1280丢弃、PTB不提高估计。RFC Editor info https://www.rfc-editor.org/info/rfc8201/ 可读；未全面核对更新与勘误。",
+      "type": "documentation",
+      "difficulty": "进阶",
+      "language": "英语",
+      "fee": "免费阅读",
+      "duration_minutes": null,
+      "recommendation": "先读§3建立路径MTU直觉，再读§4核对反馈限制；结合IPv4 DF与IPv6路由器不分片练习，不要求通读。",
+      "scenes": [
+        "focused_reading"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.python.tutorial.3-13",
+      "title": "The Python Tutorial (3.13)",
+      "authors": null,
+      "institution": "Python Software Foundation",
+      "requested_url": "https://docs.python.org/3.13/tutorial/",
+      "resolved_url": "https://docs.python.org/3.13/tutorial/",
+      "observed_version": "3.13.18（本次页面显示）",
+      "checked_at": "2026-11-29",
+      "evidence": "官方教程首页说明读者须已有基本编程知识；§4.8 函数、return；§5.1、5.4、5.5 列表、集合、字典正文核查；未逐章验证。",
+      "type": "documentation",
+      "difficulty": "有控制流基础的入门者",
+      "language": "英语",
+      "fee": "公开页面免费",
+      "duration_minutes": null,
+      "recommendation": "已有变量与循环基础后，按4.8及5.1/5.4/5.5学习；不必从头通读。",
+      "scenes": [
+        "focused_reading",
+        "hands_on",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.cs50x.2026.w3.notes",
+      "title": "CS50x 2026 Lecture 3: Algorithms — Notes",
+      "authors": [
+        "David J. Malan"
+      ],
+      "institution": "Harvard University",
+      "requested_url": "https://cs50.harvard.edu/x/2026/notes/3/",
+      "resolved_url": "https://cs50.harvard.edu/x/notes/3/",
+      "observed_version": "2026",
+      "checked_at": "2026-11-29",
+      "evidence": "版本路径重定向至当前课程；Recursion 小节阐述终止条件及缩小问题。Running Time 小节对O/Ω与最坏/最好情况的联系表述过于简化，本候选不以其为复杂度定义。",
+      "type": "documentation",
+      "difficulty": "入门",
+      "language": "英语",
+      "fee": "公开页面免费",
+      "duration_minutes": null,
+      "recommendation": "先读 Recursion 小节；复杂度定义另读MIT Recitation 1。",
+      "scenes": [
+        "focused_reading",
+        "hands_on",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    },
+    {
+      "id": "res.mit.6006.2020.rec01",
+      "title": "MIT 6.006 Spring 2020 — Recitation 1",
+      "authors": null,
+      "institution": "MIT",
+      "requested_url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/c6d8f06c6f11e3342633dec85498f551_MIT6_006S20_r01.pdf",
+      "resolved_url": "https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/c6d8f06c6f11e3342633dec85498f551_MIT6_006S20_r01.pdf",
+      "observed_version": "Spring 2020",
+      "checked_at": "2026-11-29",
+      "evidence": "此前核查PDF第2–4页：第3页渐近界定义。课程教师 Erik Demaine、Jason Ku、Justin Solomon；讲义具体编写者未知，authors置null。",
+      "type": "documentation",
+      "difficulty": "入门至中级",
+      "language": "英语",
+      "fee": "公开页面免费",
+      "duration_minutes": null,
+      "recommendation": "精读第2–3页，先学操作计数与渐近界，不要求完成全课。",
+      "scenes": [
+        "focused_reading",
+        "hands_on",
+        "systematic"
+      ],
+      "audio_grade": "U",
+      "audio_evidence": null,
+      "parent_id": null
+    }
+  ],
+  "routes": [
+    {
+      "id": "route.digital-logic.core",
+      "title": "数字逻辑：组合到时序",
+      "node_refs": [
+        "cs.digital-logic.representation",
+        "cs.digital-logic.gates",
+        "cs.digital-logic.combinational",
+        "cs.digital-logic.sequential",
+        "cs.digital-logic.timing",
+        "cs.digital-logic.fsm"
+      ]
+    },
+    {
+      "id": "route.net.core",
+      "title": "计算机网络：分层、传输与链路",
+      "node_refs": [
+        "cs.net.layering",
+        "cs.net.reliability",
+        "cs.net.tcp",
+        "cs.net.congestion",
+        "cs.net.forwarding",
+        "cs.net.udp",
+        "cs.net.dns",
+        "cs.net.http",
+        "cs.net.link",
+        "cs.net.ethernet",
+        "cs.net.routing"
+      ]
+    },
+    {
+      "id": "route.arch.core",
+      "title": "计算机组成：表示、指令与处理器",
+      "node_refs": [
+        "cs.digital-logic.representation",
+        "cs.programming.control",
+        "cs.programming.bits",
+        "cs.arch.isa",
+        "cs.arch.encoding",
+        "cs.digital-logic.gates",
+        "cs.digital-logic.combinational",
+        "cs.digital-logic.sequential",
+        "cs.digital-logic.timing",
+        "cs.arch.datapath",
+        "cs.arch.single-cycle",
+        "cs.arch.pipeline",
+        "cs.arch.cache"
+      ]
+    },
+    {
+      "id": "route.os.core",
+      "title": "操作系统：进程、调度、内存、并发与文件",
+      "node_refs": [
+        "cs.os.process",
+        "cs.os.scheduling",
+        "cs.digital-logic.representation",
+        "cs.os.address-space",
+        "cs.os.paging",
+        "cs.os.concurrency",
+        "cs.os.files"
+      ]
+    },
+    {
+      "id": "route.programming.core",
+      "title": "编程基础：控制流、函数、容器与算法思维",
+      "node_refs": [
+        "cs.programming.control",
+        "cs.programming.functions",
+        "cs.programming.collections",
+        "cs.programming.recursion",
+        "cs.programming.complexity"
+      ]
+    }
+  ],
+  "migrations": {}
+}

@@ -1,0 +1,230 @@
+name: CS Learning candidate verification
+on:
+  push:
+    branches:
+      - cs-learning/b003-studio
+permissions:
+  contents: read
+concurrency:
+  group: cs-learning-candidate-verification
+  cancel-in-progress: true
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    timeout-minutes: 25
+    env:
+      BASELINE_SHA: ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26
+          path: baseline
+          persist-credentials: false
+      - name: Bind exact source and environment
+        run: |
+          mkdir -p "$RUNNER_TEMP/cs-evidence"
+          {
+            git -C candidate rev-parse HEAD
+            git -C baseline rev-parse HEAD
+            python3 --version
+            node --version
+            ruby --version
+          } | tee "$RUNNER_TEMP/cs-evidence/versions.txt"
+          test "$(git -C candidate rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git -C baseline rev-parse HEAD)" = "$BASELINE_SHA"
+      - name: Formal catalog and unit checks
+        working-directory: candidate
+        run: |
+          set -o pipefail
+          {
+            python3 scripts/validate_cs_catalog.py learn/computer-science/studio/catalog.json
+            python3 -m unittest discover -s tests -p 'test_cs_*.py' -v
+            node tests/test_cs_studio_catalog.mjs
+            node tests/test_cs_studio_progress.mjs
+            node tests/test_cs_pages_artifact.mjs
+          } 2>&1 | tee "$RUNNER_TEMP/cs-evidence/unit.log"
+      - name: Original lab regression
+        if: always()
+        working-directory: candidate
+        run: |
+          set -o pipefail
+          {
+            for file in learn/computer-science/studio/lab-*.py; do
+              echo "$file"
+              timeout 20 python3 -I "$file" || exit $?
+              echo "PASS $file (exit 0)"
+            done
+            for file in learn/computer-science/studio/lab-*.js; do
+              echo "$file"
+              timeout 20 node "$file" || exit $?
+              echo "PASS $file (exit 0)"
+            done
+          } 2>&1 | tee "$RUNNER_TEMP/cs-evidence/labs.log"
+      - name: Build baseline with actual Pages action (no deploy)
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697
+        with:
+          source: baseline
+          destination: cs-baseline-site
+          build_revision: ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26
+      - name: Build integrated candidate with actual Pages action (no deploy)
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697
+        with:
+          source: candidate
+          destination: cs-candidate-site
+          build_revision: ${{ github.sha }}
+      - name: Inspect actual build output and exact allowed new paths
+        if: always()
+        run: |
+          set -o pipefail
+          node candidate/scripts/check_cs_pages_artifact.mjs cs-candidate-site --candidate | tee "$RUNNER_TEMP/cs-evidence/isolation.json"
+          # Strict release mode must reject the still-unreviewed candidate.
+          if node candidate/scripts/check_cs_pages_artifact.mjs cs-candidate-site > "$RUNNER_TEMP/cs-evidence/release-gate.json"; then
+            echo "Expected the strict release gate to reject candidate data"
+            exit 1
+          fi
+          (cd cs-baseline-site && find . -type f | LC_ALL=C sort) > "$RUNNER_TEMP/cs-evidence/baseline-files.txt"
+          (cd cs-candidate-site && find . -type f | LC_ALL=C sort) > "$RUNNER_TEMP/cs-evidence/candidate-files.txt"
+          comm -23 "$RUNNER_TEMP/cs-evidence/baseline-files.txt" "$RUNNER_TEMP/cs-evidence/candidate-files.txt" > "$RUNNER_TEMP/cs-evidence/missing-baseline-files.txt"
+          test ! -s "$RUNNER_TEMP/cs-evidence/missing-baseline-files.txt"
+          comm -13 "$RUNNER_TEMP/cs-evidence/baseline-files.txt" "$RUNNER_TEMP/cs-evidence/candidate-files.txt" > "$RUNNER_TEMP/cs-evidence/added-files.txt"
+          (cd candidate && find ./learn/computer-science/studio -type f | LC_ALL=C sort) > "$RUNNER_TEMP/cs-evidence/expected-added-files.txt"
+          diff -u "$RUNNER_TEMP/cs-evidence/expected-added-files.txt" "$RUNNER_TEMP/cs-evidence/added-files.txt"
+          while IFS= read -r path; do
+            cmp "candidate/$path" "cs-candidate-site/$path"
+          done < "$RUNNER_TEMP/cs-evidence/expected-added-files.txt"
+          python3 - <<'PY' | tee "$RUNNER_TEMP/cs-evidence/changed-baseline-files.json"
+          import json
+          from pathlib import Path
+          a, b = Path("cs-baseline-site"), Path("cs-candidate-site")
+          changed = sorted(str(p.relative_to(a)) for p in a.rglob("*") if p.is_file() and p.read_bytes() != (b / p.relative_to(a)).read_bytes())
+          print(json.dumps(changed, indent=2))
+          assert changed == ["learn/computer-science/index.html"], changed
+          PY
+      - name: Install isolated browser dependencies
+        if: always()
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cs-browser-env"
+          "$RUNNER_TEMP/cs-browser-env/bin/pip" install playwright==1.51.0
+          "$RUNNER_TEMP/cs-browser-env/bin/python" -m playwright install --with-deps chromium
+      - name: Desktop and mobile built-route browser verification
+        if: always()
+        run: |
+          set -o pipefail
+          baseline="$GITHUB_WORKSPACE/cs-baseline-site"
+          test -f "$baseline/learn/computer-science/index.html"
+          echo "$baseline" > "$RUNNER_TEMP/cs-evidence/browser-baseline.txt"
+          "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_browser_smoke.py \
+            --candidate-root candidate --baseline-root "$baseline" \
+            --candidate-site "$GITHUB_WORKSPACE/cs-candidate-site" \
+            --output "$RUNNER_TEMP/cs-evidence/browser" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/browser.log"
+      - name: Collect public teaching-document fragment evidence
+        if: always()
+        timeout-minutes: 9
+        run: |
+          set -o pipefail
+          catalog=candidate/learn/computer-science/studio/catalog.json
+          if [ "$(git hash-object "$catalog")" = "fd1277a535cd7a21308759e47e60dba6fb726ea2" ]; then
+            printf '%s\n' 'Identical catalog: V-048 independently accepted 25/25 fragments and replacement chapter in run 46494266675; no redundant external requests.' > "$RUNNER_TEMP/cs-evidence/external-fragments-prior.txt"
+          elif [ "$(git hash-object "$catalog")" = "2672b0e6a16b563e25b06a6f6526aba8c5a9ea2b" ]; then
+            printf '%s\n' 'Frozen catalog: 25/26 visible fragment checks in run 46461060950; recursion retry and audio evidence follow.' > "$RUNNER_TEMP/cs-evidence/external-fragments-prior.txt"
+          else
+            "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_external_fragments.py \
+              "$catalog" "$RUNNER_TEMP/cs-evidence/external-fragments.json" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/external-fragments.log"
+          fi
+      - name: Focused recursion and public audio eligibility evidence
+        if: always()
+        timeout-minutes: 4
+        run: |
+          set -o pipefail
+          catalog=candidate/learn/computer-science/studio/catalog.json
+          if [ "$(git hash-object "$catalog")" = "fd1277a535cd7a21308759e47e60dba6fb726ea2" ]; then
+            printf '%s\n' 'V-048: replacement chapter accepted from actual screenshot; automated heading false negative retained in run 46494266675. Audio not eligible; playback not verified.' > "$RUNNER_TEMP/cs-evidence/source-followup-prior.txt"
+          else
+            "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_release_followup.py \
+              "$catalog" "$RUNNER_TEMP/cs-evidence/source-followup" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/source-followup.log"
+          fi
+          # Reviewer checks the JSON per-source results; a green job is not external acceptance.
+      - name: Prepare isolated reviewed-state rehearsal (not approval)
+        run: |
+          mkdir reviewed-rehearsal
+          git -C candidate archive HEAD | tar -x -C reviewed-rehearsal
+          python3 candidate/tests/cs_reviewed_rehearsal.py prepare candidate reviewed-rehearsal
+          python3 reviewed-rehearsal/scripts/validate_cs_catalog.py reviewed-rehearsal/learn/computer-science/studio/catalog.json
+          node reviewed-rehearsal/tests/test_cs_studio_catalog.mjs --reviewed-rehearsal
+          git -C candidate diff --exit-code
+      - name: Build isolated reviewed-state rehearsal (no deploy)
+        uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697
+        with:
+          source: reviewed-rehearsal
+          destination: cs-reviewed-site
+          build_revision: ${{ github.sha }}
+      - name: Verify strict release checker and status-only artifact difference
+        run: |
+          set -o pipefail
+          node candidate/scripts/check_cs_pages_artifact.mjs cs-reviewed-site | tee "$RUNNER_TEMP/cs-evidence/rehearsal-strict-gate.json"
+          python3 candidate/tests/cs_reviewed_rehearsal.py verify cs-candidate-site cs-reviewed-site candidate | tee "$RUNNER_TEMP/cs-evidence/rehearsal-diff.json"
+      - name: Browser verification of actual reviewed-state build
+        run: |
+          set -o pipefail
+          "$RUNNER_TEMP/cs-browser-env/bin/python" reviewed-rehearsal/tests/cs_browser_smoke.py \
+            --candidate-root reviewed-rehearsal --baseline-root "$GITHUB_WORKSPACE/cs-baseline-site" \
+            --candidate-site "$GITHUB_WORKSPACE/cs-reviewed-site" \
+            --output "$RUNNER_TEMP/cs-evidence/rehearsal-browser" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/rehearsal-browser.log"
+      - name: Actual native browser zoom on reviewed rehearsal
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1600x1200x24" \
+            "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_native_zoom.py \
+            --site "$GITHUB_WORKSPACE/cs-reviewed-site" \
+            --output "$RUNNER_TEMP/cs-evidence/native-zoom" 2>&1 | tee "$RUNNER_TEMP/cs-evidence/native-zoom.log"
+      - name: Collect real Orca screen-reader speech evidence (not acceptance)
+        if: always()
+        continue-on-error: true
+        timeout-minutes: 12
+        run: |
+          set -o pipefail
+          out="$RUNNER_TEMP/cs-evidence/orca"
+          mkdir -p "$out"
+          printf '%s\n' 'BLOCKED until actual session evidence is available; no automatic PASS' > "$out/initial-status.txt"
+          {
+            test -f cs-reviewed-site/learn/computer-science/studio/catalog.json
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends orca speech-dispatcher speech-dispatcher-espeak-ng pulseaudio openbox dbus-x11 at-spi2-core
+            python3 -m py_compile candidate/tests/cs_orca_session.py
+            orca --version
+            dpkg-query -W orca speech-dispatcher speech-dispatcher-espeak-ng
+            git -C candidate rev-parse HEAD
+            git -C candidate hash-object learn/computer-science/studio/catalog.json
+            git -C candidate hash-object "$GITHUB_WORKSPACE/cs-reviewed-site/learn/computer-science/studio/catalog.json"
+            xvfb-run -a -s "-screen 0 1600x1200x24" dbus-run-session -- bash -e -c '
+              export NO_AT_BRIDGE=0
+              gsettings set org.gnome.desktop.interface toolkit-accessibility true
+              pulseaudio --start --exit-idle-time=-1
+              pactl load-module module-null-sink sink_name=cs_orca
+              pactl set-default-sink cs_orca
+              speech-dispatcher --spawn
+              openbox > "$1/openbox.log" 2>&1 &
+              wm=$!
+              trap "kill $wm 2>/dev/null || true; pulseaudio --kill || true" EXIT
+              rc=0
+              for scenario in save practice review; do
+                "$RUNNER_TEMP/cs-browser-env/bin/python" candidate/tests/cs_orca_session.py --site "$GITHUB_WORKSPACE/cs-reviewed-site" --output "$1/$scenario" --case "$scenario" || rc=1
+              done
+              exit "$rc"
+            ' bash "$out"
+          } 2>&1 | tee "$out/environment.log"
+      - name: Save test evidence (no site or deployment)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: cs-learning-evidence
+          path: ${{ runner.temp }}/cs-evidence
+          retention-days: 3
+          if-no-files-found: error
