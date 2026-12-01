@@ -1,0 +1,210 @@
+{
+  "source_comment": 7327188269,
+  "review_comment": 7328341120,
+  "payload": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-014 v0.4 / R-008 v0.70",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "database_candidate": "7d5b4d5326f4e46ef847e6a934cd9a802d369b90",
+      "compiler_candidate": "e8c1c1d639438cce4ead14dd0a994d64fe5146c6",
+      "software_candidate": "ca0395dcd342745ad9f717a5445f3b3478330270",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+    },
+    "depends_on": {
+      "comments": [
+        7325707766,
+        7326715045,
+        7327130278
+      ],
+      "condition": "v0.3已获教学分项通过；路线补丁按前序顺序应用。Git基础可独立学习。"
+    },
+    "node_appends": [
+      {
+        "id": "cs.software.git-snapshots",
+        "title": "Git 对象、暂存区与提交快照",
+        "objectives": [
+          "区分工作区、暂存区和HEAD快照",
+          "解释blob/tree/commit及父提交关系",
+          "用git diff和git diff --staged辨别两个差异边界",
+          "识别提交并不自动包含暂存后发生的工作区修改"
+        ],
+        "concepts": [
+          "working tree",
+          "index",
+          "HEAD",
+          "blob",
+          "tree",
+          "commit",
+          "content address"
+        ],
+        "required": [
+          "cs.programming.functions"
+        ],
+        "suggested": [
+          "cs.os.files"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.pro-git.2e",
+            "role": "primary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.software.git-snapshots.index",
+            "title": "在临时仓库检查三个不同文件版本",
+            "prompt": "仅在新建无远端临时仓库操作。先提交base，再修改为staged并git add，之后修改为working。用git show HEAD:a.txt、git show :a.txt、git status和diff观察；普通git commit后确认HEAD为staged、工作区仍为working。用cat-file检查blob/tree/commit类型，并对SHA-1格式仓库按Git blob头与原始字节计算哈希。",
+            "completion_criteria": [
+              "解释MM状态两列",
+              "正确预测普通commit保存暂存版",
+              "验证commit父提交与对象类型",
+              "明确SHA-1示例不代表所有Git仓库；对象哈希不是加密"
+            ],
+            "solution": "HEAD、index、工作区分别保存base/staged/working；普通commit从index生成提交快照。工作区后续修改不会进入本次提交。blob哈希包括对象类型、字节长度、NUL和内容；本实验限定SHA-1。",
+            "sources": [
+              "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository",
+              "https://git-scm.com/book/en/v2/Git-Internals-Git-Objects"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.software.git-snapshots.index",
+            "prompt": "git add后又修改同一文件且不重新add，普通git commit保存哪一版？",
+            "answer": "保存最后一次暂存的版本；工作区新修改仍未暂存。git diff比较工作区与index，git diff --staged比较index与HEAD。",
+            "sources": [
+              "https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository"
+            ]
+          }
+        ],
+        "next_refs": [
+          "cs.software.git-branching-merging"
+        ],
+        "next_notes": [
+          "可与现有 /learn/#git 的实际协作路线交叉学习。"
+        ]
+      },
+      {
+        "id": "cs.software.git-branching-merging",
+        "title": "Git 分支、三方合并与冲突解决",
+        "objectives": [
+          "区分分支引用移动与创建新提交",
+          "根据提交祖先关系识别快进合并",
+          "识别共同祖先、ours、theirs及冲突阶段",
+          "完成本地冲突解决并检查双亲提交"
+        ],
+        "concepts": [
+          "branch",
+          "commit DAG",
+          "merge base",
+          "fast-forward",
+          "three-way merge",
+          "merge commit",
+          "conflict",
+          "index stages"
+        ],
+        "required": [
+          "cs.software.git-snapshots"
+        ],
+        "suggested": [
+          "cs.software.systematic-testing"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.pro-git.2e",
+            "role": "primary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.software.git-branching-merging.three-way",
+            "title": "真实Git复现快进、非冲突合并与冲突",
+            "prompt": "仅在无远端临时仓库：先创建可快进feature；再从共同祖先创建修改不同文件的两分支，合并并检查两个父提交和两处修改；最后在两个分支不同修改同一单行文件，检查git merge失败且HEAD不变，查看:1:/:2:/:3:阶段，选择人工解决内容并git add、git commit。检查无未提交状态。不得在实际工程或生产分支执行本实验。",
+            "completion_criteria": [
+              "快进仅移动分支引用",
+              "分叉的无冲突合并保留双亲和双方文件",
+              "冲突期间HEAD不变且能读取三阶段",
+              "人工解决后验证双亲、内容和干净状态；运行测试仍是必要步骤"
+            ],
+            "solution": "简单分叉使用共同祖先与两个分支快照合并；修改不同文件可自动合并，重叠修改可能冲突。冲突发生时Git暂停，解决并暂存后再提交。自动合并成功也不意味着业务语义正确；真实PR流程在旧路线另有练习。",
+            "sources": [
+              "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.software.git-branching-merging.conflict",
+            "prompt": "三方合并无文本冲突，是否意味着两个分支的业务行为一定兼容？",
+            "answer": "不意味着。Git合并的是版本内容，并不知道全部业务不变量；仍需代码审查与测试。快进不新增合并提交，分叉普通合并通常生成双亲提交。",
+            "sources": [
+              "https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "后续远端协作、构建与CI；本轮不要求真实远端推送。"
+        ]
+      }
+    ],
+    "resource_appends": [
+      {
+        "id": "res.pro-git.2e",
+        "title": "Pro Git, Second Edition",
+        "authors": [
+          "Scott Chacon",
+          "Ben Straub"
+        ],
+        "institution": "Apress / Git project website",
+        "requested_url": "https://git-scm.com/book/en/v2",
+        "resolved_url": "https://git-scm.com/book/en/v2",
+        "observed_version": "2nd edition (2014), continuously corrected online; exact web revision unknown",
+        "checked_at": "2026-12-01",
+        "evidence": "官方书籍首页67–71行作者、第二版、在线免费及许可；https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository 254–282、349–395行：暂存快照及差异；https://git-scm.com/book/en/v2/Git-Internals-Git-Objects 309–361行：树、提交、父提交；https://git-scm.com/book/en/v2/Git-Branching-Basic-Branching-and-Merging 283–321行：三方合并、冲突及暂停。",
+        "type": "book",
+        "difficulty": "本科基础至中级",
+        "language": "英语",
+        "fee": "在线免费阅读；纸质版非必需",
+        "duration_minutes": null,
+        "recommendation": "按2.2、10.2、3.2节阅读，不重复建立章节资源；旧学习入口Git路线已有中文版书籍链接，可相互指引，中文翻译正文未在本轮核查。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      }
+    ],
+    "route_appends": [],
+    "research_support": {
+      "route_patch_proposal": {
+        "route_id": "route.software.core",
+        "expected_previous_node_refs": [
+          "cs.software.specifications",
+          "cs.software.systematic-testing",
+          "cs.software.abstract-data-types",
+          "cs.software.representation-invariants",
+          "cs.software.interfaces-modularity",
+          "cs.software.behavior-preserving-refactoring"
+        ],
+        "append_node_refs": [
+          "cs.software.git-snapshots",
+          "cs.software.git-branching-merging"
+        ]
+      },
+      "author_test": {
+        "environment": "Git 2.47.3 / Python 3.13.5, isolated disposable repository",
+        "checks": 92,
+        "scenarios": 4,
+        "remote_operations": 0
+      },
+      "notes": "真实本地Git执行而非模拟；92检查含命令退出码与内容断言。未执行实际PR、远端、正式CLI、浏览器；纯听U，时长及在线精确修订未知；整书唯一ID。"
+    }
+  }
+}

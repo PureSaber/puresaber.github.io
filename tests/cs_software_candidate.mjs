@@ -9,11 +9,16 @@ const signedZeroNote = {
   "expected_solution": "合法时若x低于lo返回lo，高于hi返回hi，否则返回x；也可使用min(hi,max(lo,x))。排序中位数作为对照。非法输入拒绝是本实验显式契约，不是所有带前置条件函数的通用义务。",
   "append_note": "契约比较的是数学整数值（JS ===），不承诺有符号零的所有可观察行为等价。clamp(-0,0,4)分支实现可返回-0、min/max实现返回+0；Object.is可区分。若要求更强等价，需在两个实现中规范化零。"
 };
-function compose(base, fixture, extension){
+function compose(base, fixture, extension, gitFixture){
  const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
  const ext=JSON.parse(JSON.stringify(extension));
  if(ext.review_comment!==7326715045||ext.source_v02_comment!==7323807935||ext.source_revision_comment!==7325707766||ext.source_v03_comment!==7325707766)throw Error("extension source binding");
  const {v02,revision,v03}=ext;
+ const g=JSON.parse(JSON.stringify(gitFixture));
+ const v04=g.payload;
+ if(g.source_comment!==7327188269||g.review_comment!==7328341120||v04.task!=="R-014 v0.4 / R-008 v0.70"||v04.baseline.software_candidate!=="ca0395dcd342745ad9f717a5445f3b3478330270")throw Error("Git source binding");
+ if(v04.status!=="candidate"||v04.schema_version!==base.schema_version||v04.baseline.catalog!=="fd1277a535cd7a21308759e47e60dba6fb726ea2"||v04.node_appends.length!==2||v04.resource_appends.length!==1||v04.route_appends.length!==0)throw Error("Git version or size");
+ if(!same(v04.node_appends.map(n=>n.id),["cs.software.git-snapshots","cs.software.git-branching-merging"]))throw Error("Git node scope");
  for(const [v,count] of [[v02,2],[v03,3]]){
   if(v.status!=="candidate"||v.schema_version!==base.schema_version||v.baseline.catalog!=="fd1277a535cd7a21308759e47e60dba6fb726ea2"||v.node_appends.length!==2||v.resource_appends.length!==count||v.route_appends.length!==0)throw Error("extension version or size");
  }
@@ -29,13 +34,13 @@ function compose(base, fixture, extension){
  need(p.node_appends.length===2&&p.resource_appends.length===2&&p.route_appends.length===1,"delta count");
  for(const [k,source] of [["nodes","node_appends"],["resources","resource_appends"],["routes","route_appends"]])out[k].push(...clone(p[source]));
  const index=(rows,prefix)=>{const m=new Map();for(const x of rows){need(x.id.startsWith(prefix)&&!m.has(x.id)&&/^[a-z][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)+$/.test(x.id),"ID "+x.id);m.set(x.id,x)}return m};
- for(const v of [v02,v03]){
+ for(const v of [v02,v03,v04]){
   const patch=v.research_support.route_patch_proposal,route=out.routes.find(r=>r.id===patch.route_id);
   if(patch.route_id!=="route.software.core"||!route||!same(route.node_refs,patch.expected_previous_node_refs)||!same(v.node_appends.map(n=>n.id),patch.append_node_refs))throw Error("route patch precondition");
   route.node_refs.push(...patch.append_node_refs);
   out.nodes.push(...v.node_appends);out.resources.push(...v.resource_appends);
  }
- const addedNodes=[...p.node_appends,...v02.node_appends,...v03.node_appends],addedResources=[...p.resource_appends,...v02.resource_appends,...v03.resource_appends];
+ const addedNodes=[...p.node_appends,...v02.node_appends,...v03.node_appends,...v04.node_appends],addedResources=[...p.resource_appends,...v02.resource_appends,...v03.resource_appends,...v04.resource_appends];
  const nodes=index(out.nodes,"cs."),resources=index(out.resources,"res."),routes=index(out.routes,"route.");
  // V-073 scoped teaching clarification; original research fixture remains intact.
  const target=nodes.get(signedZeroNote.target_node_id)?.practice.find(p=>p.id===signedZeroNote.target_practice_id);
@@ -43,32 +48,38 @@ function compose(base, fixture, extension){
  target.solution += "\n"+signedZeroNote.append_note;
  const refs=(a,m)=>need(uniq(a)&&a.every(x=>m.has(x)),"references");
  need(uniq(out.resources.map(r=>r.resolved_url||r.requested_url)),"duplicate URL");
- for(const r of addedResources)need((r.id.startsWith("res.mit.6102.sp25.")||r.id==="res.fowler.refactoring.overview")&&r.type==="article"&&r.audio_grade==="U"&&!r.scenes.includes("audio_only"),"resource scope");
+ for(const r of addedResources)need(((r.id.startsWith("res.mit.6102.sp25.")||r.id==="res.fowler.refactoring.overview")&&r.type==="article"||r.id==="res.pro-git.2e"&&r.type==="book"&&r.resolved_url==="https://git-scm.com/book/en/v2")&&r.audio_grade==="U"&&!r.scenes.includes("audio_only"),"resource scope");
  const items=new Set();for(const n of out.nodes){for(const k of ["required","suggested","next_refs"]){refs(n[k],nodes);need(!n[k].includes(n.id),"self ref")}refs(n.resource_refs.map(r=>r.resource_id),resources);need(n.resource_refs.every(r=>["primary","supplementary"].includes(r.role)),"role");for(const k of ["practice","review"])for(const x of n[k]){need(x.id.startsWith(k+".")&&!items.has(x.id),"item ID");items.add(x.id)}}
  const active=new Set(),done=new Set();function visit(id){need(!active.has(id),"cycle");if(done.has(id))return;active.add(id);for(const a of nodes.get(id).required)visit(a);active.delete(id);done.add(id)}for(const id of nodes.keys())visit(id);
  for(const r of routes.values())refs(r.node_refs,nodes);
- const route=routes.get("route.software.core");need(route&&route.node_refs.length===6&&addedNodes.every(n=>n.id.startsWith("cs.software.")&&route.node_refs.includes(n.id)),"route scope");
+ const route=routes.get("route.software.core");need(route&&route.node_refs.length===8&&addedNodes.every(n=>n.id.startsWith("cs.software.")&&route.node_refs.includes(n.id)),"route scope");
  const pos=new Map(route.node_refs.map((id,i)=>[id,i]));for(const id of route.node_refs)for(const a of nodes.get(id).required)if(pos.has(a))need(pos.get(a)<pos.get(id),"route order");
  const used=new Set(addedNodes.flatMap(n=>n.resource_refs.map(r=>r.resource_id)));need(addedResources.every(r=>used.has(r.id)),"unused resource");
  return out;
 }
-function verify(base,fixture,extension){
- let checks=0;const ok=(v,m)=>{if(!v)throw Error(m);checks++},before=JSON.stringify([base,fixture,extension]),out=compose(base,fixture,extension);
- ok(out.nodes.length===41&&out.resources.length===27&&out.routes.length===6,"counts");
- ok(out.nodes.reduce((s,n)=>s+n.practice.length,0)===68&&out.nodes.reduce((s,n)=>s+n.review.length,0)===67,"item counts");
+function verify(base,fixture,extension,gitFixture){
+ let checks=0;const ok=(v,m)=>{if(!v)throw Error(m);checks++},before=JSON.stringify([base,fixture,extension,gitFixture]),out=compose(base,fixture,extension,gitFixture);
+ ok(out.nodes.length===43&&out.resources.length===28&&out.routes.length===6,"counts");
+ ok(out.nodes.reduce((s,n)=>s+n.practice.length,0)===70&&out.nodes.reduce((s,n)=>s+n.review.length,0)===69,"item counts");
  for(const k of ["nodes","resources","routes"])ok(JSON.stringify(out[k].slice(0,base[k].length))===JSON.stringify(base[k]),"frozen prefix");
  ok(JSON.stringify(out.migrations)===JSON.stringify(base.migrations),"migrations");
- ok(JSON.stringify([base,fixture,extension])===before,"inputs untouched");
+ ok(JSON.stringify([base,fixture,extension,gitFixture])===before,"inputs untouched");
  const revised=out.nodes.find(n=>n.id===signedZeroNote.target_node_id).practice.find(p=>p.id===signedZeroNote.target_practice_id);
  ok(revised.solution===signedZeroNote.expected_solution+"\n"+signedZeroNote.append_note,"signed-zero note mapped exactly");
  for(const change of [f=>f.payload.node_appends[0].practice[0].solution+=" drift",f=>f.review_comment=0,f=>f.payload.status="reviewed",f=>f.payload.node_appends[0].required.push("cs.missing.node"),f=>f.payload.node_appends[0].required.push("cs.software.systematic-testing"),f=>f.payload.route_appends[0].node_refs.reverse(),f=>f.payload.resource_appends[0].scenes.push("audio_only"),f=>f.payload.resource_appends[1].resolved_url=f.payload.resource_appends[0].resolved_url,f=>f.payload.node_appends[1].practice[0].id=f.payload.node_appends[0].practice[0].id,f=>f.payload.node_appends[0].resource_refs[0].role="unknown",f=>f.payload.node_appends[1].id=f.payload.node_appends[0].id]){
- const bad=JSON.parse(JSON.stringify(fixture));change(bad);let rejected=false;try{compose(base,bad,extension)}catch{rejected=true}ok(rejected,"negative accepted");
+ const bad=JSON.parse(JSON.stringify(fixture));change(bad);let rejected=false;try{compose(base,bad,extension,gitFixture)}catch{rejected=true}ok(rejected,"negative accepted");
  }
  ok(!revised.solution.includes("V-072")&&!revised.solution.includes("此处仅澄清"),"learner note only");
  const adt=out.nodes.find(n=>n.id===extension.revision.target_node_id).practice.find(p=>p.id===extension.revision.target_practice_id);
  for(const p of extension.revision.field_replacements)ok(JSON.stringify(adt[p.field])===JSON.stringify(p.replacement),"exact revision");
  for(const change of [e=>e.review_comment=0,e=>e.v02.status="reviewed",e=>e.revision.field_replacements[0].expected+=" drift",e=>e.v03.research_support.route_patch_proposal.expected_previous_node_refs.reverse(),e=>e.v02.node_appends[0].required.push("cs.missing.node"),e=>e.v03.resource_appends[0].scenes.push("audio_only"),e=>e.v03.node_appends[0].id=e.v02.node_appends[0].id]){
-  const bad=JSON.parse(JSON.stringify(extension));change(bad);let rejected=false;try{compose(base,fixture,bad)}catch{rejected=true}ok(rejected,"extension negative accepted");
+  const bad=JSON.parse(JSON.stringify(extension));change(bad);let rejected=false;try{compose(base,fixture,bad,gitFixture)}catch{rejected=true}ok(rejected,"extension negative accepted");
+ }
+ const book=out.resources.find(r=>r.id==="res.pro-git.2e");
+ ok(JSON.stringify(book)===JSON.stringify(gitFixture.payload.resource_appends[0]),"exact Git book");
+ for(const n of gitFixture.payload.node_appends)ok(JSON.stringify(out.nodes.find(x=>x.id===n.id))===JSON.stringify(n),"exact Git node");
+ for(const change of [g=>g.review_comment=0,g=>g.payload.baseline.software_candidate="drift",g=>g.payload.node_appends[0].id="cs.software.fake",g=>g.payload.research_support.route_patch_proposal.expected_previous_node_refs.reverse(),g=>g.payload.resource_appends[0].type="article",g=>g.payload.resource_appends[0].scenes.push("audio_only"),g=>g.payload.node_appends[1].required.push("cs.missing.node")]){
+  const bad=JSON.parse(JSON.stringify(gitFixture));change(bad);let rejected=false;try{compose(base,fixture,extension,bad)}catch{rejected=true}ok(rejected,"Git negative accepted");
  }
  return {out,checks};
 }
@@ -76,6 +87,7 @@ const raw=readFileSync(new URL('../learn/computer-science/studio/catalog.json',i
 const fixture=JSON.parse(readFileSync(new URL('./fixtures/cs-software-research-v01.json',import.meta.url),'utf8'));
 if(createHash('sha1').update('blob '+raw.length+'\0').update(raw).digest('hex')!==fixture.payload.baseline.catalog)throw Error('frozen mismatch');
 const extension=JSON.parse(readFileSync(new URL('./fixtures/cs-software-research-v02-v03.json',import.meta.url),'utf8'));
-const {out,checks}=verify(JSON.parse(raw),fixture,extension);
+const gitFixture=JSON.parse(readFileSync(new URL('./fixtures/cs-software-research-v04.json',import.meta.url),'utf8'));
+const {out,checks}=verify(JSON.parse(raw),fixture,extension,gitFixture);
 console.error('software candidate assertions: '+checks+' passed');
 console.log(JSON.stringify(out,null,2));
