@@ -29,6 +29,9 @@ jobs:
         run: |
           set -euo pipefail
           node tests/fixtures/lab-compiler-front-end.mjs --clang
+          node tests/fixtures/lab-compiler-automata.mjs
+          node tests/fixtures/lab-compiler-semantics.mjs
+          node tests/fixtures/lab-compiler-ir.mjs
           mkdir compiler-preview-source
           git archive HEAD | tar -x -C compiler-preview-source
           python3 tests/cs_compiler_preview.py prepare compiler-preview-source "$RUNNER_TEMP/cs-compiler-candidate.json" tests/fixtures/lab-compiler-front-end.mjs

@@ -1,0 +1,35 @@
+{
+  "comment": 7313553681,
+  "payload": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "V-066-01 / R-013 v0.11-r1",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+    },
+    "source_comment": 7310687366,
+    "review_comment": 7313078734,
+    "resource_patch_proposal": [
+      {
+        "resource_id": "res.cornell.cs4120.2022sp.tiles",
+        "expected_recommendation": "主线：对照两种成本模型完成树覆盖；不把最大覆盖等同最小成本。",
+        "replacement_recommendation": "主线：对照两种成本模型完成树覆盖；不把最大覆盖等同最小成本。 本文只用作树覆盖教学；x86-64扩展整数寄存器为r8–r15，常见整数操作数位宽为8、16、32、64位。",
+        "evidence_urls": [
+          "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/tiles/",
+          "https://sourceware.org/binutils/docs/as/i386_002dRegs.html"
+        ]
+      },
+      {
+        "resource_id": "res.cornell.cs4120.2022sp.regalloc",
+        "expected_recommendation": "主线：学习活跃区间、寄存器压力和spill；图着色作为后续学习。",
+        "replacement_recommendation": "主线：学习活跃区间、寄存器压力和spill；图着色作为后续学习。 按活跃区间和原创实验理解，讲义示例的rcx/rdx映射与指令不一致，不照抄该映射。",
+        "evidence_urls": [
+          "https://www.cs.cornell.edu/courses/cs4120/2022sp/notes/regalloc/"
+        ]
+      }
+    ]
+  }
+}
