@@ -1,6 +1,14 @@
 // B-002/B-008: isolated software candidate; source fixture remains unmodified.
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+const signedZeroNote = {
+  "source_comment": 7323807935,
+  "review_comment": 7325026535,
+  "target_node_id": "cs.software.specifications",
+  "target_practice_id": "practice.software.specifications.clamp",
+  "expected_solution": "合法时若x低于lo返回lo，高于hi返回hi，否则返回x；也可使用min(hi,max(lo,x))。排序中位数作为对照。非法输入拒绝是本实验显式契约，不是所有带前置条件函数的通用义务。",
+  "append_note": "V-072 P3：契约比较的是数学整数值（JS ===），不承诺有符号零的所有可观察行为等价。clamp(-0,0,4)分支实现可返回-0、min/max实现返回+0；Object.is可区分。若要求更强等价，需在两个实现中规范化零。此处仅澄清，不改既有代码。"
+};
 function compose(base, fixture){
  const need=(ok,msg)=>{if(!ok)throw Error(msg)},clone=x=>JSON.parse(JSON.stringify(x)),uniq=a=>new Set(a).size===a.length;
  const p=fixture.payload;
@@ -10,6 +18,10 @@ function compose(base, fixture){
  for(const [k,source] of [["nodes","node_appends"],["resources","resource_appends"],["routes","route_appends"]])out[k].push(...clone(p[source]));
  const index=(rows,prefix)=>{const m=new Map();for(const x of rows){need(x.id.startsWith(prefix)&&!m.has(x.id)&&/^[a-z][a-z0-9-]*(?:\.[a-z0-9][a-z0-9-]*)+$/.test(x.id),"ID "+x.id);m.set(x.id,x)}return m};
  const nodes=index(out.nodes,"cs."),resources=index(out.resources,"res."),routes=index(out.routes,"route.");
+ // V-073 scoped teaching clarification; original research fixture remains intact.
+ const target=nodes.get(signedZeroNote.target_node_id)?.practice.find(p=>p.id===signedZeroNote.target_practice_id);
+ need(p.node_appends.some(n=>n.id===signedZeroNote.target_node_id)&&target?.solution===signedZeroNote.expected_solution,"signed-zero patch precondition");
+ target.solution += "\n"+signedZeroNote.append_note;
  const refs=(a,m)=>need(uniq(a)&&a.every(x=>m.has(x)),"references");
  need(uniq(out.resources.map(r=>r.resolved_url||r.requested_url)),"duplicate URL");
  for(const r of p.resource_appends)need(r.id.startsWith("res.mit.6102.sp25.")&&r.type==="article"&&r.audio_grade==="U"&&!r.scenes.includes("audio_only"),"resource scope");
@@ -28,7 +40,9 @@ function verify(base,fixture){
  for(const k of ["nodes","resources","routes"])ok(JSON.stringify(out[k].slice(0,base[k].length))===JSON.stringify(base[k]),"frozen prefix");
  ok(JSON.stringify(out.migrations)===JSON.stringify(base.migrations),"migrations");
  ok(JSON.stringify([base,fixture])===before,"inputs untouched");
- for(const change of [f=>f.review_comment=0,f=>f.payload.status="reviewed",f=>f.payload.node_appends[0].required.push("cs.missing.node"),f=>f.payload.node_appends[0].required.push("cs.software.systematic-testing"),f=>f.payload.route_appends[0].node_refs.reverse(),f=>f.payload.resource_appends[0].scenes.push("audio_only"),f=>f.payload.resource_appends[1].resolved_url=f.payload.resource_appends[0].resolved_url,f=>f.payload.node_appends[1].practice[0].id=f.payload.node_appends[0].practice[0].id,f=>f.payload.node_appends[0].resource_refs[0].role="unknown",f=>f.payload.node_appends[1].id=f.payload.node_appends[0].id]){
+ const revised=out.nodes.find(n=>n.id===signedZeroNote.target_node_id).practice.find(p=>p.id===signedZeroNote.target_practice_id);
+ ok(revised.solution===signedZeroNote.expected_solution+"\n"+signedZeroNote.append_note,"signed-zero note mapped exactly");
+ for(const change of [f=>f.payload.node_appends[0].practice[0].solution+=" drift",f=>f.review_comment=0,f=>f.payload.status="reviewed",f=>f.payload.node_appends[0].required.push("cs.missing.node"),f=>f.payload.node_appends[0].required.push("cs.software.systematic-testing"),f=>f.payload.route_appends[0].node_refs.reverse(),f=>f.payload.resource_appends[0].scenes.push("audio_only"),f=>f.payload.resource_appends[1].resolved_url=f.payload.resource_appends[0].resolved_url,f=>f.payload.node_appends[1].practice[0].id=f.payload.node_appends[0].practice[0].id,f=>f.payload.node_appends[0].resource_refs[0].role="unknown",f=>f.payload.node_appends[1].id=f.payload.node_appends[0].id]){
  const bad=JSON.parse(JSON.stringify(fixture));change(bad);let rejected=false;try{compose(base,bad)}catch{rejected=true}ok(rejected,"negative accepted");
  }
  return {out,checks};

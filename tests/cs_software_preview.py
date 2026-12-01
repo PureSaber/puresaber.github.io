@@ -142,6 +142,9 @@ def browser_test(site, output):
                 expect(card.locator(".answer")).not_to_be_visible()
                 card.locator("summary").click()
                 expect(card.locator(".answer")).to_be_visible()
+                if pid == "practice.software.specifications.clamp":
+                    expect(card.locator(".answer")).to_contain_text("契约比较的是数学整数值（JS ===）")
+                    expect(card.locator(".answer")).to_contain_text("Object.is可区分")
                 link = card.locator("a[download]")
                 expect(link).to_have_count(1)
                 expect(link).to_have_accessible_name("下载原创 JavaScript 验证脚本")
