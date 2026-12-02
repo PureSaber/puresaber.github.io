@@ -48,6 +48,39 @@ def prepare(source, candidate, lab):
     old_language = 'labFiles[p.id].endsWith(".js")'
     assert code.count(old_language) == 1
     code = code.replace(old_language, r'/\.m?js$/.test(labFiles[p.id])')
+    # V-083-01: prototype only; use exact existing per-node source URLs, not arbitrary prose links.
+    note_renderer = r'''export function chapterNoteParts(note,sources){
+  const approved=new Set(sources), parts=[];
+  let offset=0;
+  // Exact complete tokens only: never turn an approved prefix of another URL into a link.
+  const pattern=/(?<![A-Za-z0-9_:/@])https:\/\/[^\s，。；：！？、（）【】《》()<>"'\\]+/gu;
+  for(const match of note.matchAll(pattern)){
+    const url=match[0];
+    if(!approved.has(url))continue;
+    if(match.index>offset)parts.push({text:note.slice(offset,match.index)});
+    parts.push({text:url,url});
+    offset=match.index+url.length;
+  }
+  if(offset<note.length)parts.push({text:note.slice(offset)});
+  return parts;
+}
+export function renderChapterNote(note,sources){
+  const p=el("p",undefined,"muted chapter-note");
+  for(const part of chapterNoteParts(note,sources)){
+    if(part.url){
+      let href;
+      try{href=safeURL(part.url);}catch{}
+      if(href){p.append(link(part.text,href));continue;}
+    }
+    p.append(document.createTextNode(part.text));
+  }
+  return p;
+}'''
+    note_marker = 'const nodeHref=id=>"#node-"+id;'
+    old_note = 'for(const note of node.next_notes)x.append(el("p",note,"muted"));'
+    assert code.count(note_marker) == code.count(old_note) == 1
+    code = code.replace(note_marker, note_renderer+"\n"+note_marker)
+    code = code.replace(old_note, 'for(const note of node.next_notes)x.append(renderChapterNote(note,[...node.practice,...node.review].flatMap(item=>item.sources)));')
     (studio / "studio.mjs").write_text(code.replace(marker, marker+mapping+","), encoding="utf-8")
     intro = studio / "index.html"
     html = intro.read_text(encoding="utf-8")
@@ -105,6 +138,62 @@ def browser_test(site, output):
             assert legacy.goto(url+"/learn/#git").ok
             expect(legacy.locator("#git")).to_be_visible()
             legacy.close()
+            # Candidate-only chapter notes: expected exact destinations from the frozen catalog.
+            expected_notes = {
+                "cs.net.http": [
+                    "https://www.rfc-editor.org/rfc/rfc9112.html",
+                    "https://www.rfc-editor.org/rfc/rfc9112.html#section-9.3",
+                ],
+                "cs.os.paging": [
+                    "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys.pdf",
+                    "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf",
+                    "https://pages.cs.wisc.edu/~remzi/OSTEP/vm-beyondphys-policy.pdf",
+                ],
+                "cs.os.files": [
+                    "https://pages.cs.wisc.edu/~remzi/OSTEP/file-intro.pdf",
+                    "https://pages.cs.wisc.edu/~remzi/OSTEP/file-implementation.pdf",
+                ],
+                "cs.os.process": [
+                    "https://docs.python.org/3.13/library/os.html#os.execve",
+                    "https://pdos.csail.mit.edu/6.1810/2024/labs/cow.html",
+                ],
+                "cs.os.concurrency": [
+                    "https://docs.python.org/3.13/library/threading.html#condition-objects",
+                ],
+            }
+            for node_id, data_node in nodes.items():
+                card = page.locator(f'[id="node-{node_id}"]')
+                notes = card.locator(".chapter-note")
+                assert notes.all_text_contents() == data_node["next_notes"]
+                anchors = notes.locator("a")
+                expected = expected_notes.get(node_id, [])
+                expect(anchors).to_have_count(len(expected))
+                for idx, href in enumerate(expected):
+                    anchor = anchors.nth(idx)
+                    expect(anchor).to_have_attribute("href", href)
+                    expect(anchor).to_have_accessible_name(href)
+                    anchor.focus()
+                    page.keyboard.press("Shift+Tab")
+                    page.keyboard.press("Tab")
+                    expect(anchor).to_be_focused()
+            # Exercise the actual DOM renderer with synthetic data, without network navigation.
+            fixture = page.evaluate("""async () => {
+                const {renderChapterNote}=await import('./studio.mjs');
+                const good='https://example.org/a#b', bad='https://user:pass@example.org/a';
+                const note='<img src=x onerror=alert(1)>（'+good+'）；'+good+
+                    'evil；not'+good+'；http://example.org/a#b；https://example.org/unknown；'+bad;
+                const p=renderChapterNote(note,[good,bad]);
+                return {text:p.textContent, note, links:[...p.querySelectorAll('a')].map(a=>a.href),
+                    markup:p.querySelectorAll('img,script').length};
+            }""")
+            assert fixture["text"] == fixture["note"] and fixture["markup"] == 0
+            assert fixture["links"] == ["https://example.org/a#b"]
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
+            page.screenshot(path=output/f"{label}-chapter-note.png")
+            # Reset focus before the original skip-link keyboard sequence.
+            page.reload()
+            expect(page.locator("#nodes article")).to_have_count(45)
+            print(f"{label}: 10 exact chapter-note destinations, unchanged prose, keyboard focus and unsafe fixture PASS")
             # Keyboard focus and browser-computed accessible names, not speech output.
             page.keyboard.press("Tab")
             expect(page.get_by_role("link", name="跳到正文")).to_be_focused()
