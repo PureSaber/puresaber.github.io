@@ -8,6 +8,7 @@ import argparse
 import json
 import time
 from html.parser import HTMLParser
+from http.client import HTTPException
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -85,6 +86,42 @@ def retry_delay(row):
     return int(value) if value.isascii() and value.isdecimal() and len(value) <= 2 and int(value) <= 5 else None
 
 
+def read_static_anchors(res, row, fragments):
+    # Headers and a complete representation are distinct evidence. In particular,
+    # bounded HTTPResponse.read(n) may return a short Content-Length body silently.
+    if res.status == 206 or res.headers.get("Content-Range") is not None:
+        row["anchor_note"] = "partial_html_response"
+        return
+    try:
+        raw = res.read(MAX_HTML_BYTES + 1)
+    except (HTTPException, OSError, ValueError) as exc:
+        row.update(anchor_note="html_body_read_unverified",
+                   anchor_reason=type(exc).__name__)
+        return
+    if len(raw) > MAX_HTML_BYTES:
+        row["anchor_note"] = "html_size_limit"
+        return
+    # HTTPResponse.length tracks unread Content-Length bytes (None for
+    # chunked/close-delimited responses). Never parse a known short body.
+    remaining = res.length
+    if remaining is not None and remaining > 0:
+        row.update(anchor_note="html_body_incomplete",
+                   anchor_reason="ContentLengthShortRead")
+        return
+    try:
+        parser = AnchorParser()
+        parser.feed(raw.decode(res.headers.get_content_charset() or "utf-8", errors="strict"))
+        parser.close()
+        redirected = urlsplit(res.geturl()).fragment
+        row["static_fragments"] = {
+            f: ("static_redirect_fragment_unverified"
+                if redirected and redirected != f
+                else static_fragment(f, parser.targets))
+            for f in fragments}
+    except (UnicodeError, LookupError, ValueError):
+        row["anchor_note"] = "html_parse_or_encoding_unverified"
+
+
 def probe_once(url, hosts, fragments=()):
     row = {"url": url, "status": "unverified"}
     if not permitted(url, hosts):
@@ -104,29 +141,14 @@ def probe_once(url, hosts, fragments=()):
                 elif res.headers.get("Content-Encoding", "identity").lower() != "identity":
                     row["anchor_note"] = "unsupported_content_encoding"
                 else:
-                    raw = res.read(MAX_HTML_BYTES + 1)
-                    if len(raw) > MAX_HTML_BYTES:
-                        row["anchor_note"] = "html_size_limit"
-                    else:
-                        try:
-                            parser = AnchorParser()
-                            parser.feed(raw.decode(res.headers.get_content_charset() or "utf-8", errors="strict"))
-                            parser.close()
-                            redirected = urlsplit(res.geturl()).fragment
-                            row["static_fragments"] = {
-                                f: ("static_redirect_fragment_unverified"
-                                    if redirected and redirected != f
-                                    else static_fragment(f, parser.targets))
-                                for f in fragments}
-                        except (UnicodeError, LookupError, ValueError):
-                            row["anchor_note"] = "html_parse_or_encoding_unverified"
+                    read_static_anchors(res, row, fragments)
     except HTTPError as exc:
         row.update(http_status=exc.code, reason=str(exc.reason)[:160],
                    status="redirect_unverified" if 300 <= exc.code < 400 else "http_error")
         if exc.headers and exc.headers.get("Retry-After") is not None:
             row["retry_after"] = exc.headers.get("Retry-After")
         exc.close()
-    except (URLError, TimeoutError, OSError, ValueError) as exc:
+    except (URLError, TimeoutError, OSError, ValueError, HTTPException) as exc:
         row.update(status="network_unverified", reason=type(exc).__name__)
     return row
 
@@ -176,16 +198,11 @@ def self_test():
     row = probe("https://example.org/a", hosts, ("b",), request=fake, sleep=delays.append)
     assert len(calls) == 2 and delays == [1] and row["attempts"] == 2
     assert row["status"] == "http_2xx" and row["first_attempt"]["http_status"] == 503
-    print("Inventory, deduplication, URL policy, static anchor and bounded retry self-tests PASS")
+    self_test_http_bodies()
+    print("Inventory, deduplication, URL policy, static anchor, bounded retry and HTTP body self-tests PASS")
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("catalog", type=Path)
-    parser.add_argument("output", type=Path)
-    args = parser.parse_args()
-    self_test()
-    refs = inventory(json.loads(args.catalog.read_text(encoding="utf-8")))
+def audit_report(refs):
     urls = sorted({urldefrag(u).url for u in refs})
     assert urls
     # Scope is the already reviewed, pinned catalog's exact HTTPS hosts.
@@ -208,9 +225,85 @@ def main():
               "static_anchor_counts": dict(Counter(row["static_anchor"] for row in links)),
               "unique_urls": len(refs), "unique_documents": len(urls),
               "fragment_count": sum(bool(urlsplit(u).fragment) for u in refs)}
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
-    for row in results:
+    return report
+
+
+def write_report(report, output):
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, ensure_ascii=False, indent=2)+"\n", encoding="utf-8")
+
+
+def self_test_http_bodies():
+    # Real stdlib HTTPResponse parsing, no external network or fake read result.
+    from http.client import HTTPResponse
+    from io import BytesIO
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+
+    class Socket:
+        def __init__(self, wire):
+            self.wire = wire
+
+        def makefile(self, *args, **kwargs):
+            return BytesIO(self.wire)
+
+    class Opener:
+        def open(self, req, timeout):
+            url = req.full_url
+            response = HTTPResponse(Socket(wires[url]))
+            response.url = url
+            response.begin()
+            return response
+
+    root = "https://example.org/"
+    prefix = b"HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n"
+    html = b'<h1 id="a">A</h1>'
+    chunk = f"{len(html):x}".encode() + b"\r\n" + html + b"\r\n"
+    length = f"Content-Length: {len(html)}\r\n\r\n".encode()
+    wires = {
+        root + "chunk-complete": prefix + b"Transfer-Encoding: chunked\r\n\r\n" + chunk + b"0\r\n\r\n",
+        root + "chunk-truncated": prefix + b"Transfer-Encoding: chunked\r\n\r\n" + chunk,
+        root + "length-complete": prefix + length + html,
+        root + "length-truncated": prefix + f"Content-Length: {len(html)+10}\r\n\r\n".encode() + html,
+        root + "partial": b"HTTP/1.1 206 Partial Content\r\nContent-Type: text/html\r\nContent-Range: bytes 0-15/50\r\n" + length + html,
+        root + "close-delimited": prefix + b"Connection: close\r\n\r\n" + html,
+        root + "bad-status": b"not HTTP\r\n",
+    }
+    refs = {url + "#" + fragment: ["test"] for url in wires for fragment in ("a", "A")}
+    with patch(__name__ + ".build_opener", return_value=Opener()):
+        report = audit_report(refs)
+    rows = {row["url"]: row for row in report["transport"]}
+    assert report["unique_documents"] == len(wires)
+    assert report["counts"] == {"http_2xx": 6, "network_unverified": 1}
+    for name in ("chunk-complete", "length-complete", "close-delimited"):
+        assert rows[root+name]["static_fragments"] == {"A": "static_id_not_found", "a": "static_id_found"}
+    for name, note in (("chunk-truncated", "html_body_read_unverified"),
+                       ("length-truncated", "html_body_incomplete"),
+                       ("partial", "partial_html_response")):
+        row = rows[root+name]
+        assert row["status"] == "http_2xx" and row["anchor_note"] == note
+        assert row["static_fragments"] == {"A": "static_unverified", "a": "static_unverified"}
+    assert rows[root+"chunk-truncated"]["anchor_reason"] == "IncompleteRead"
+    assert rows[root+"length-truncated"]["anchor_reason"] == "ContentLengthShortRead"
+    assert rows[root+"bad-status"]["reason"] == "BadStatusLine"
+    assert all(row["fragment"] == "unverified" for row in report["links"])
+    assert report["static_anchor_counts"] == {
+        "static_id_found": 3, "static_id_not_found": 3, "static_unverified": 8}
+    with TemporaryDirectory() as tmp:
+        output = Path(tmp) / "nested" / "report.json"
+        write_report(report, output)
+        assert json.loads(output.read_text(encoding="utf-8")) == report
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("catalog", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    self_test()
+    report = audit_report(inventory(json.loads(args.catalog.read_text(encoding="utf-8"))))
+    write_report(report, args.output)
+    for row in report["transport"]:
         print(json.dumps(row, ensure_ascii=False), flush=True)
     print(json.dumps({k:v for k,v in report.items() if k not in ("links","transport")}, ensure_ascii=False))
     # External failures are evidence requiring review; never imply all links pass.
