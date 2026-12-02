@@ -1,13 +1,17 @@
 """B-008: enumerate all resource and exercise URLs, record bounded HTTP evidence.
 A 2xx response is transport evidence only, not a content/fragment/teaching PASS.
 No credentials, cookies, media downloads, or non-catalog redirect hosts.
+Only fragment-bearing HTML documents are read, with a strict byte limit;
+static source IDs are evidence, not rendered DOM or teaching acceptance.
 """
 import argparse
 import json
+import time
+from html.parser import HTMLParser
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from urllib.parse import urlsplit, urldefrag
+from urllib.parse import urlsplit, urldefrag, unquote
 from urllib.request import Request, build_opener, HTTPRedirectHandler, ProxyHandler
 from urllib.error import HTTPError, URLError
 
@@ -47,25 +51,94 @@ class Redirects(HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def probe(url, hosts):
+MAX_HTML_BYTES = 2 * 1024 * 1024
+RETRYABLE = {502, 503, 504}
+
+
+class AnchorParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.targets = set()
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if values.get("id"):
+            self.targets.add(values["id"])
+        if tag == "a" and values.get("name"):
+            self.targets.add(values["name"])
+
+
+def static_fragment(fragment, targets):
+    # Text fragments require a browser; percent escapes are case-sensitive.
+    if ":~:" in fragment or not fragment:
+        return "static_unsupported"
+    return "static_id_found" if unquote(fragment) in targets else "static_id_not_found"
+
+
+def retry_delay(row):
+    if row.get("http_status") not in RETRYABLE:
+        return None
+    value = row.get("retry_after")
+    if value is None:
+        return 1
+    # Do not ignore a server's longer or date-form Retry-After.
+    return int(value) if value.isascii() and value.isdecimal() and len(value) <= 2 and int(value) <= 5 else None
+
+
+def probe_once(url, hosts, fragments=()):
     row = {"url": url, "status": "unverified"}
     if not permitted(url, hosts):
         return dict(row, status="outside_allowlist")
     opener = build_opener(ProxyHandler({}), Redirects(hosts))
     try:
-        # GET rather than HEAD (often rejected); do not read/save response bodies.
+        # GET rather than HEAD; read only bounded HTML for fragment evidence.
         req = Request(url, headers={"User-Agent": "CS-Learning-Link-Audit/1.0"})
         with opener.open(req, timeout=8) as res:
             row.update(http_status=res.status, final_url=res.geturl(),
                        content_type=res.headers.get("Content-Type", "").split(";")[0])
             row["status"] = "http_2xx" if 200 <= res.status < 300 else "http_error"
+            if fragments and row["status"] == "http_2xx":
+                row["static_fragments"] = {f: "static_unverified" for f in fragments}
+                if row["content_type"].lower() not in ("text/html", "application/xhtml+xml"):
+                    row["anchor_note"] = "non_html"
+                elif res.headers.get("Content-Encoding", "identity").lower() != "identity":
+                    row["anchor_note"] = "unsupported_content_encoding"
+                else:
+                    raw = res.read(MAX_HTML_BYTES + 1)
+                    if len(raw) > MAX_HTML_BYTES:
+                        row["anchor_note"] = "html_size_limit"
+                    else:
+                        try:
+                            parser = AnchorParser()
+                            parser.feed(raw.decode(res.headers.get_content_charset() or "utf-8", errors="strict"))
+                            parser.close()
+                            redirected = urlsplit(res.geturl()).fragment
+                            row["static_fragments"] = {
+                                f: ("static_redirect_fragment_unverified"
+                                    if redirected and redirected != f
+                                    else static_fragment(f, parser.targets))
+                                for f in fragments}
+                        except (UnicodeError, LookupError, ValueError):
+                            row["anchor_note"] = "html_parse_or_encoding_unverified"
     except HTTPError as exc:
         row.update(http_status=exc.code, reason=str(exc.reason)[:160],
                    status="redirect_unverified" if 300 <= exc.code < 400 else "http_error")
+        if exc.headers and exc.headers.get("Retry-After") is not None:
+            row["retry_after"] = exc.headers.get("Retry-After")
         exc.close()
     except (URLError, TimeoutError, OSError, ValueError) as exc:
         row.update(status="network_unverified", reason=type(exc).__name__)
     return row
+
+
+def probe(url, hosts, fragments=(), *, request=probe_once, sleep=time.sleep):
+    first = request(url, hosts, fragments)
+    delay = retry_delay(first)
+    if delay is None:
+        return dict(first, attempts=1)
+    sleep(delay)
+    second = request(url, hosts, fragments)
+    return dict(second, attempts=2, first_attempt=first)
 
 
 def self_test():
@@ -83,7 +156,27 @@ def self_test():
               "https://127.0.0.1/a"):
         assert not permitted(u, hosts)
     assert probe("http://example.org/a", hosts)["status"] == "outside_allowlist"
-    print("Inventory, deduplication and URL policy self-tests PASS")
+    parser = AnchorParser()
+    parser.feed('<h2 id="a&amp;b">Heading</h2><a name="legacy"></a><p id="é">x</p>')
+    parser.close()
+    assert static_fragment("a%26b", parser.targets) == "static_id_found"
+    assert static_fragment("legacy", parser.targets) == "static_id_found"
+    assert static_fragment("%C3%A9", parser.targets) == "static_id_found"
+    assert static_fragment("Legacy", parser.targets) == "static_id_not_found"
+    assert static_fragment(":~:text=x", parser.targets) == "static_unsupported"
+    assert retry_delay({"http_status": 503, "retry_after": "10"}) is None
+    assert retry_delay({"http_status": 503, "retry_after": "2"}) == 2
+    assert retry_delay({"http_status": 404}) is None
+    assert retry_delay({"http_status": 429}) is None
+    calls, delays = [], []
+    def fake(url, hosts, fragments):
+        calls.append((url, fragments))
+        return {"url": url, "http_status": 503 if len(calls) == 1 else 200,
+                "status": "http_error" if len(calls) == 1 else "http_2xx"}
+    row = probe("https://example.org/a", hosts, ("b",), request=fake, sleep=delays.append)
+    assert len(calls) == 2 and delays == [1] and row["attempts"] == 2
+    assert row["status"] == "http_2xx" and row["first_attempt"]["http_status"] == 503
+    print("Inventory, deduplication, URL policy, static anchor and bounded retry self-tests PASS")
 
 
 def main():
@@ -97,14 +190,22 @@ def main():
     assert urls
     # Scope is the already reviewed, pinned catalog's exact HTTPS hosts.
     hosts = {urlsplit(u).hostname for u in urls if urlsplit(u).scheme == "https"}
+    fragments = defaultdict(set)
+    for u in refs:
+        if urlsplit(u).fragment:
+            fragments[urldefrag(u).url].add(urlsplit(u).fragment)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(lambda u: probe(u, hosts), urls))
+        results = list(pool.map(lambda u: probe(u, hosts, tuple(sorted(fragments[u]))), urls))
     by_url = {row["url"]: row for row in results}
     links = [{"url": u, "refs": ids, "transport": by_url[urldefrag(u).url]["status"],
-              "fragment": "unverified" if urlsplit(u).fragment else "not_applicable"}
+              "fragment": "unverified" if urlsplit(u).fragment else "not_applicable",
+              "static_anchor": (by_url[urldefrag(u).url].get("static_fragments", {}).get(
+                  urlsplit(u).fragment, "static_unverified") if urlsplit(u).fragment else "not_applicable")}
              for u, ids in refs.items()]
     report = {"links": links, "transport": results,
               "counts": dict(Counter(row["status"] for row in results)),
+              "retry_documents": sum(row["attempts"] == 2 for row in results),
+              "static_anchor_counts": dict(Counter(row["static_anchor"] for row in links)),
               "unique_urls": len(refs), "unique_documents": len(urls),
               "fragment_count": sum(bool(urlsplit(u).fragment) for u in refs)}
     args.output.parent.mkdir(parents=True, exist_ok=True)
