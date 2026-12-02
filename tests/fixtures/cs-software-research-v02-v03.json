@@ -1,0 +1,590 @@
+{
+  "review_comment": 7326715045,
+  "source_v02_comment": 7323807935,
+  "source_revision_comment": 7325707766,
+  "source_v03_comment": 7325707766,
+  "v02": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-014 v0.2 / R-008 v0.68",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "database_candidate": "7d5b4d5326f4e46ef847e6a934cd9a802d369b90",
+      "compiler_candidate": "086f46f01b538bc3a31c177ce66a68b508f182c9",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+    },
+    "depends_on": {
+      "comments": [
+        7321926465,
+        7323298768,
+        7323741850
+      ],
+      "condition": "R-014 v0.1已获教学分项通过；独立候选，Builder保持冻结边界。"
+    },
+    "node_appends": [
+      {
+        "id": "cs.software.abstract-data-types",
+        "title": "抽象数据类型与表示独立性",
+        "objectives": [
+          "从操作及契约定义ADT而不是从存储结构定义",
+          "区分创建者、观察者、修改者与产生者",
+          "用相同客户代码比较两种内部表示",
+          "明确可观察行为边界，不将时间复杂度或内部顺序默认视为契约"
+        ],
+        "concepts": [
+          "abstract data type",
+          "representation independence",
+          "information hiding",
+          "creator",
+          "observer",
+          "mutator",
+          "producer"
+        ],
+        "required": [
+          "cs.software.specifications",
+          "cs.programming.collections"
+        ],
+        "suggested": [
+          "cs.software.systematic-testing"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.mit.6102.sp25.abstract-data-types",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.mit.6102.sp25.specifications",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.software.abstract-data-types.small-set",
+            "title": "用有序数组和位掩码实现相同集合接口",
+            "prompt": "实现可变SmallSet，成员为0到7的整数，-0按0解释；构造器接受普通稠密数组并去重，has返回成员是否存在，add/delete返回成员是否改变，values返回新的升序数组。非法成员抛RangeError，非数组或稀疏数组抛TypeError。用有序数组与8位掩码各实现一遍，不改变客户代码；用布尔向量作参考，逐状态遍历成员操作。仅限普通数组和标准内建对象，不是恶意代理/原型篡改防护。",
+            "completion_criteria": [
+              "两个实现满足同一操作规格",
+              "遍历256种抽象集合并检查每个成员的添加与删除",
+              "验证幂等、空集合、满集合和非法成员",
+              "解释为何不承诺两种实现运行时间、对象身份或内部表示相同"
+            ],
+            "solution": "数组按升序保存唯一成员，位掩码以第i位表示i是否存在；values统一返回升序副本。add/delete返回操作前后成员资格是否改变。用独立布尔向量参考而非单独比较两实现。附原创源码。",
+            "sources": [
+              "https://web.mit.edu/6.102/www/sp25/classes/06-abstract-data-types/"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.software.abstract-data-types.independence",
+            "prompt": "如果原有集合实现内部是升序数组，换成位掩码是否必然破坏客户端？",
+            "answer": "不必然。客户端应只依赖公开规格；只要位掩码实现仍满足同一操作和明确承诺的输出顺序，客户端无需变更。未承诺的内部布局不属于契约。",
+            "sources": [
+              "https://web.mit.edu/6.102/www/sp25/classes/06-abstract-data-types/"
+            ]
+          }
+        ],
+        "next_refs": [
+          "cs.software.representation-invariants"
+        ],
+        "next_notes": [
+          "进一步记录合法内部状态以及其抽象意义。"
+        ]
+      },
+      {
+        "id": "cs.software.representation-invariants",
+        "title": "抽象函数、表示不变量与表示泄露",
+        "objectives": [
+          "为两种表示分别写出AF和RI",
+          "区分不变量的建立与保持",
+          "识别构造输入和返回值产生的可变别名",
+          "使用反例验证私有字段并不自动保证无表示泄露"
+        ],
+        "concepts": [
+          "abstraction function",
+          "representation invariant",
+          "representation exposure",
+          "aliasing",
+          "defensive copy",
+          "checkRep"
+        ],
+        "required": [
+          "cs.software.abstract-data-types"
+        ],
+        "suggested": [
+          "cs.software.systematic-testing"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.mit.6102.sp25.abstraction-functions-rep-invariants",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.mit.6102.sp25.abstract-data-types",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.software.representation-invariants.aliasing",
+            "title": "复现并修复集合表示泄露",
+            "prompt": "先构造故意泄露数组的教学对象，再从外部修改原始输入和返回数组，观察重复成员及非法成员。为SmallSet两种表示写出AF/RI，构造时复制输入，输出返回副本；数组元素为原始数值，因此浅复制足够。逐个合法集合测试别名修改后观察结果不变。说明嵌套可变对象需要独立的所有权/复制策略。",
+            "completion_criteria": [
+              "分别写出数组与位掩码的RI及AF",
+              "说明构造器建立、修改操作保持RI的理由",
+              "复现输入与输出别名两种泄露",
+              "证明测试范围内复制后外部修改不影响内部状态",
+              "说明运行时检查与有限测试不是完整形式证明"
+            ],
+            "solution": "数组RI是稠密且严格递增的0..7规范整数，AF为元素集合；掩码RI为0..255整数，AF为置位位置集合。输入逐索引验证再构造新表示，输出返回新数组。刻意泄露对象让外部数组成为表示本身，外部push破坏合法性。测试检查两个版本的外部修改隔离。",
+            "sources": [
+              "https://web.mit.edu/6.102/www/sp25/classes/07-abstraction-functions-rep-invariants/",
+              "https://web.mit.edu/6.102/www/sp25/classes/06-abstract-data-types/"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.software.representation-invariants.exposure",
+            "prompt": "字段是private，但getter直接返回可变内部数组，是否足以保证RI一直成立？",
+            "answer": "不足。外部调用者取得同一数组引用后可以绕过ADT方法改变表示。对于原始数值数组可返回浅副本；嵌套可变对象还需考虑别名、不可变性与所有权。",
+            "sources": [
+              "https://web.mit.edu/6.102/www/sp25/classes/07-abstraction-functions-rep-invariants/"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "后续接口设计、模块边界与依赖管理。"
+        ]
+      }
+    ],
+    "resource_appends": [
+      {
+        "id": "res.mit.6102.sp25.abstract-data-types",
+        "title": "Reading 6: Abstract Data Types",
+        "authors": [
+          "Rob Miller",
+          "Max Goldman"
+        ],
+        "institution": "MIT 6.102 Software Construction",
+        "requested_url": "https://web.mit.edu/6.102/www/sp25/classes/06-abstract-data-types/",
+        "resolved_url": "https://web.mit.edu/6.102/www/sp25/classes/06-abstract-data-types/",
+        "observed_version": "Spring 2025",
+        "checked_at": "2026-12-01",
+        "evidence": "官方HTML Spring 2025，实际读第31–49、795–809行：ADT、操作分类、表示独立性、测试及作者署名。",
+        "type": "article",
+        "difficulty": "本科基础至中级",
+        "language": "英语",
+        "fee": "公开免费阅读；课程交互工具访问未核实",
+        "duration_minutes": null,
+        "recommendation": "先写操作契约再实现两种表示；讲义的TypeScript例子与本项目原创JavaScript实验独立。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      },
+      {
+        "id": "res.mit.6102.sp25.abstraction-functions-rep-invariants",
+        "title": "Reading 7: Abstraction Functions & Rep Invariants",
+        "authors": [
+          "Rob Miller",
+          "Max Goldman"
+        ],
+        "institution": "MIT 6.102 Software Construction",
+        "requested_url": "https://web.mit.edu/6.102/www/sp25/classes/07-abstraction-functions-rep-invariants/",
+        "resolved_url": "https://web.mit.edu/6.102/www/sp25/classes/07-abstraction-functions-rep-invariants/",
+        "observed_version": "Spring 2025",
+        "checked_at": "2026-12-01",
+        "evidence": "官方HTML Spring 2025，实际读第79–135、350–423、1154–1176、1298–1312行：可变引用泄露、AF/RI定义、建立保持及作者署名。",
+        "type": "article",
+        "difficulty": "本科基础至中级",
+        "language": "英语",
+        "fee": "公开免费阅读；课程交互工具访问未核实",
+        "duration_minutes": null,
+        "recommendation": "结合原创集合实验记录AF、RI并演示输入与输出别名；不要把private等同于无泄露。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      }
+    ],
+    "route_appends": [],
+    "research_support": {
+      "route_patch_proposal": {
+        "route_id": "route.software.core",
+        "expected_previous_node_refs": [
+          "cs.software.specifications",
+          "cs.software.systematic-testing"
+        ],
+        "append_node_refs": [
+          "cs.software.abstract-data-types",
+          "cs.software.representation-invariants"
+        ]
+      },
+      "teaching_refinement_proposal": {
+        "source_comment": 7321926465,
+        "target_node_id": "cs.software.specifications",
+        "target_practice_id": "practice.software.specifications.clamp",
+        "append_note": "V-072 P3：契约比较的是数学整数值（JS ===），不承诺有符号零的所有可观察行为等价。clamp(-0,0,4)分支实现可返回-0、min/max实现返回+0；Object.is可区分。若要求更强等价，需在两个实现中规范化零。此处仅澄清，不改既有代码。"
+      },
+      "notes": "候选数据遵循现有0.2.0字段，路线补丁与旧实践说明为research_support中的提议，不冒充正式工程schema。2条资料的主要共同作者已核实，其他贡献者见原文；阅读时长未知，纯听U。原创模型非完整容器实现；独立测试有待Reviewer复核。",
+      "author_test": {
+        "states": 512,
+        "transitions": 8192,
+        "assertions": 177762,
+        "aliasChecks": 1024,
+        "rejections": 70,
+        "leakWitnesses": 2
+      }
+    }
+  },
+  "revision": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-014 v0.2.1 / R-008 v0.68.1",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "database_candidate": "7d5b4d5326f4e46ef847e6a934cd9a802d369b90",
+      "compiler_candidate": "e8c1c1d639438cce4ead14dd0a994d64fe5146c6",
+      "software_candidate": "a9d5ed942db4a19a2cbceff2d23b6edd68fd9074",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+    },
+    "revises_comment": 7323807935,
+    "reviewer_finding": "V-073-01",
+    "target_node_id": "cs.software.abstract-data-types",
+    "target_practice_id": "practice.software.abstract-data-types.small-set",
+    "field_replacements": [
+      {
+        "field": "prompt",
+        "expected": "实现可变SmallSet，成员为0到7的整数，-0按0解释；构造器接受普通稠密数组并去重，has返回成员是否存在，add/delete返回成员是否改变，values返回新的升序数组。非法成员抛RangeError，非数组或稀疏数组抛TypeError。用有序数组与8位掩码各实现一遍，不改变客户代码；用布尔向量作参考，逐状态遍历成员操作。仅限普通数组和标准内建对象，不是恶意代理/原型篡改防护。",
+        "replacement": "实现可变SmallSet，成员为0到7的整数，-0按0解释；构造器省略参数或显式传undefined时创建空集合；否则接受普通稠密数组并去重，has返回成员是否存在，add/delete返回成员是否改变，values返回新的升序数组。非法成员抛RangeError，除上述undefined默认值之外，非数组或稀疏数组抛TypeError。用有序数组与8位掩码各实现一遍，不改变客户代码；用布尔向量作参考，逐状态遍历成员操作。仅限普通数组和标准内建对象，不是恶意代理/原型篡改防护。"
+      },
+      {
+        "field": "completion_criteria",
+        "expected": [
+          "两个实现满足同一操作规格",
+          "遍历256种抽象集合并检查每个成员的添加与删除",
+          "验证幂等、空集合、满集合和非法成员",
+          "解释为何不承诺两种实现运行时间、对象身份或内部表示相同"
+        ],
+        "replacement": [
+          "两个实现满足同一操作规格",
+          "遍历256种抽象集合并检查每个成员的添加与删除",
+          "验证幂等、空集合、满集合和非法成员",
+          "解释为何不承诺两种实现运行时间、对象身份或内部表示相同",
+          "分别验证省略参数、显式undefined、null和稀疏数组；前两种创建空集合，后两种抛TypeError"
+        ]
+      },
+      {
+        "field": "solution",
+        "expected": "数组按升序保存唯一成员，位掩码以第i位表示i是否存在；values统一返回升序副本。add/delete返回操作前后成员资格是否改变。用独立布尔向量参考而非单独比较两实现。附原创源码。",
+        "replacement": "数组按升序保存唯一成员，位掩码以第i位表示i是否存在；values统一返回升序副本。add/delete返回操作前后成员资格是否改变。用独立布尔向量参考而非单独比较两实现。附原创源码。 省略参数和显式undefined都使用默认空数组；null及其他非数组、稀疏数组拒绝。数组内的undefined仍是非法成员。"
+      }
+    ],
+    "lab_patch": {
+      "filename": "lab-software-adt.mjs",
+      "source_comment": 7323807935,
+      "replacements": [
+        {
+          "expected": "const s=new C([-0,0]);",
+          "replacement": "const s=new C([-0,0]);\n    ok(equal(new C().values(),[])); ok(equal(new C(undefined).values(),[]));"
+        },
+        {
+          "expected": "for(const bad of [null,{},Array(1)])",
+          "replacement": "for(const bad of [null,{},Array(1),0,false,\"\",new Uint8Array(0)])"
+        }
+      ],
+      "author_test": {
+        "states": 512,
+        "transitions": 8192,
+        "assertions": 177774,
+        "aliasChecks": 1024,
+        "rejections": 78,
+        "leakWitnesses": 2
+      }
+    },
+    "notes": "原构造器默认参数语义不变；仅修改契约及测试。待Reviewer独立复审；Builder不得将本修订标为已验收。"
+  },
+  "v03": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-014 v0.3 / R-008 v0.69",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "database_candidate": "7d5b4d5326f4e46ef847e6a934cd9a802d369b90",
+      "compiler_candidate": "e8c1c1d639438cce4ead14dd0a994d64fe5146c6",
+      "software_candidate": "a9d5ed942db4a19a2cbceff2d23b6edd68fd9074",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+    },
+    "depends_on": {
+      "comments": [
+        7321926465,
+        7323807935,
+        7325026535,
+        7325647526
+      ],
+      "condition": "硬性先修仅冻结编程节点和v0.1已获教学分项通过节点；v0.2仅建议先修。工程路线补丁仍以版本顺序应用。"
+    },
+    "node_appends": [
+      {
+        "id": "cs.software.interfaces-modularity",
+        "title": "接口设计、模块边界与依赖注入",
+        "objectives": [
+          "区分方法签名和行为契约",
+          "识别客户端对实现细节的耦合",
+          "通过构造或函数参数注入依赖并独立测试",
+          "解释模块内聚与模块间耦合的取舍"
+        ],
+        "concepts": [
+          "interface",
+          "behavioral contract",
+          "information hiding",
+          "cohesion",
+          "coupling",
+          "dependency injection",
+          "test double"
+        ],
+        "required": [
+          "cs.software.specifications",
+          "cs.programming.functions"
+        ],
+        "suggested": [
+          "cs.software.abstract-data-types",
+          "cs.software.representation-invariants",
+          "cs.software.systematic-testing"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.mit.6102.sp25.interfaces-subtyping",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.mit.6102.sp25.debugging",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.software.interfaces-modularity.task-repository",
+            "title": "用相同任务查询服务替换两种存储实现",
+            "prompt": "限定输入为稠密任务数组，每条记录id为唯一的小写ASCII字母，due为0..2整数，done为布尔值；day为0..3整数，非法输入不在契约内。设计list()接口，返回任务新快照、顺序不限、不改变抽象状态。实现数组仓库与Map仓库（反向返回），注入同一个dueIds(repo,day)服务，输出未完成且due≤day的升序ID。使用手写fake独立测试服务；比较不同内部表示与返回顺序，不访问私有实现。",
+            "completion_criteria": [
+              "两种仓库和fake通过相同输出契约",
+              "修改返回记录和数组不改变仓库抽象状态",
+              "以独立编码状态作为参考检查边界",
+              "说明接口签名不能证明实现满足行为契约，依赖注入不要求框架"
+            ],
+            "solution": "存储适配器负责保存和返回快照，查询服务负责业务筛选与排序。两者通过list()行为契约相连；fake只提供list()即可。源码是单文件教学模拟，不是实际跨模块构建或数据库。",
+            "sources": [
+              "https://web.mit.edu/6.102/www/sp25/classes/08-interfaces-subtyping/",
+              "https://web.mit.edu/6.102/www/sp25/classes/13-debugging/"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.software.interfaces-modularity.contract",
+            "prompt": "两个对象都有list()，其中一个直接返回内部可变数组，是否必然可替换？",
+            "answer": "不必然；签名一致不足以保证行为契约一致。如果契约要求返回独立快照，泄露可变状态的实现不满足契约。",
+            "sources": [
+              "https://web.mit.edu/6.102/www/sp25/classes/08-interfaces-subtyping/"
+            ]
+          }
+        ],
+        "next_refs": [
+          "cs.software.behavior-preserving-refactoring"
+        ],
+        "next_notes": [
+          "用回归测试支持结构修改。"
+        ]
+      },
+      {
+        "id": "cs.software.behavior-preserving-refactoring",
+        "title": "行为保持重构与回归保护",
+        "objectives": [
+          "区分重构、修复缺陷和增加功能",
+          "在可观察行为边界内提取函数与分离职责",
+          "以回归测试和独立预期值核对每个小步骤",
+          "识别不能算作重构的边界行为改变"
+        ],
+        "concepts": [
+          "refactoring",
+          "extract function",
+          "separation of concerns",
+          "regression test",
+          "behavior preservation",
+          "characterization test"
+        ],
+        "required": [
+          "cs.software.specifications",
+          "cs.software.systematic-testing"
+        ],
+        "suggested": [
+          "cs.software.interfaces-modularity"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.fowler.refactoring.overview",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.mit.6102.sp25.debugging",
+            "role": "supplementary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.software.behavior-preserving-refactoring.task-report",
+            "title": "重构任务汇总函数并保持公开行为",
+            "prompt": "在上一个实验的合法输入域内，legacyReport返回{done,open,due}，其中done/open是已完成/未完成数量，due是未完成且到期日≤day的升序ID；不修改调用者输入。先冻结规格与回归用例，再将统计与筛选拆分到refactoredReport和dueIds。以独立状态枚举验证前后输出，检查输入不变；将≤故意改为<，观察到期日等于day的失败。",
+            "completion_criteria": [
+              "先记录输出和副作用契约",
+              "分离职责后所有有限域预期仍成立",
+              "边界行为改变被回归用例捕获",
+              "说明有限测试不证明全部输入等价；性能、对象身份不在本契约"
+            ],
+            "solution": "将计数与到期筛选分别表达；保持字段和ID顺序及不修改输入。≤改成<是可观察行为变化，应单独作为功能或缺陷修复处理，不能称为行为保持重构。",
+            "sources": [
+              "https://refactoring.com/",
+              "https://web.mit.edu/6.102/www/sp25/classes/13-debugging/"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.software.behavior-preserving-refactoring.boundary",
+            "prompt": "将到期条件从due≤day改成due<day，且代码更短，属于重构吗？",
+            "answer": "不是行为保持重构：当天到期的任务将从结果消失。若业务规格需要该变化，应单独修改规格、功能和测试。",
+            "sources": [
+              "https://refactoring.com/"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "后续版本控制、构建与CI；可独立继续。"
+        ]
+      }
+    ],
+    "resource_appends": [
+      {
+        "id": "res.mit.6102.sp25.interfaces-subtyping",
+        "title": "Reading 8: Defining ADTs with Interfaces, Generics, Enums, and Functions",
+        "authors": [
+          "Rob Miller",
+          "Max Goldman"
+        ],
+        "institution": "MIT 6.102 Software Construction",
+        "requested_url": "https://web.mit.edu/6.102/www/sp25/classes/08-interfaces-subtyping/",
+        "resolved_url": "https://web.mit.edu/6.102/www/sp25/classes/08-interfaces-subtyping/",
+        "observed_version": "Spring 2025",
+        "checked_at": "2026-12-01",
+        "evidence": "官方HTML第33–58、974–998、1213–1223行：接口/实现分离、方法签名局限、隐藏实现类及署名。",
+        "type": "article",
+        "difficulty": "本科基础至中级",
+        "language": "英语",
+        "fee": "公开免费阅读；关联付费书籍或课程交互工具不在本条范围",
+        "duration_minutes": null,
+        "recommendation": "重点接口与实现类、行为规格；依赖注入实验为原创应用，非讲义直接讲授全部术语。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      },
+      {
+        "id": "res.mit.6102.sp25.debugging",
+        "title": "Reading 13: (Avoiding) Debugging",
+        "authors": [
+          "Rob Miller",
+          "Max Goldman"
+        ],
+        "institution": "MIT 6.102 Software Construction",
+        "requested_url": "https://web.mit.edu/6.102/www/sp25/classes/13-debugging/",
+        "resolved_url": "https://web.mit.edu/6.102/www/sp25/classes/13-debugging/",
+        "observed_version": "Spring 2025",
+        "checked_at": "2026-12-01",
+        "evidence": "官方HTML第371–398、1189–1210行：增量开发、单元/回归测试、模块化封装、作用域及署名。",
+        "type": "article",
+        "difficulty": "本科基础至中级",
+        "language": "英语",
+        "fee": "公开免费阅读；关联付费书籍或课程交互工具不在本条范围",
+        "duration_minutes": null,
+        "recommendation": "读模块边界及增量测试段落；用于定位依赖问题和重构反馈。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      },
+      {
+        "id": "res.fowler.refactoring.overview",
+        "title": "Refactoring",
+        "authors": [
+          "Martin Fowler"
+        ],
+        "institution": "Martin Fowler author website",
+        "requested_url": "https://refactoring.com/",
+        "resolved_url": "https://refactoring.com/",
+        "observed_version": null,
+        "checked_at": "2026-12-01",
+        "evidence": "官方作者站第64–93行：小步变换、频繁测试、可观察行为定义；页面未标固定版本。",
+        "type": "article",
+        "difficulty": "本科基础至中级",
+        "language": "英语",
+        "fee": "公开免费阅读；关联付费书籍或课程交互工具不在本条范围",
+        "duration_minutes": null,
+        "recommendation": "阅读定义及小步验证；站点概览免费，书籍购买不作为必需。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      }
+    ],
+    "route_appends": [],
+    "research_support": {
+      "route_patch_proposal": {
+        "route_id": "route.software.core",
+        "expected_previous_node_refs": [
+          "cs.software.specifications",
+          "cs.software.systematic-testing",
+          "cs.software.abstract-data-types",
+          "cs.software.representation-invariants"
+        ],
+        "append_node_refs": [
+          "cs.software.interfaces-modularity",
+          "cs.software.behavior-preserving-refactoring"
+        ]
+      },
+      "author_test": {
+        "cases": 9604,
+        "assertions": 86437,
+        "adapterComparisons": 19208,
+        "refactorComparisons": 19208,
+        "fakeCalls": 9604,
+        "mutantDetected": 1
+      },
+      "notes": "接口、模块化与重构为原创单文件模拟，未实际TypeScript类型检查或跨模块构建；仅普通记录及限定输入域。三个新资源官方正文已读取；纯听U；Fowler页面固定版本及所有阅读时长未知。正式Schema CLI与浏览器未运行。路线补丁待前序映射；不阻塞独立教学复核。"
+    }
+  }
+}

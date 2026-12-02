@@ -1,0 +1,257 @@
+{
+  "source_comment": 7330018317,
+  "review_comment": 7330945593,
+  "payload": {
+    "schema_version": "0.2.0",
+    "status": "candidate",
+    "task": "R-014 v0.5 / R-008 v0.71",
+    "baseline": {
+      "main": "ba3bc376b7d1cfd47c69d1ee7fa66817ec702a26",
+      "head": "75979fccbb83eddef691ffa9e6a7f42cac931ce2",
+      "schema": "cca6283fa92da1cdf70992ebcc7376a0f9203c78",
+      "database_candidate": "7d5b4d5326f4e46ef847e6a934cd9a802d369b90",
+      "compiler_candidate": "e8c1c1d639438cce4ead14dd0a994d64fe5146c6",
+      "software_candidate": "9e7f0bc7ccd64a9abcb79846fe44089611a2ad60",
+      "catalog": "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+    },
+    "depends_on": {
+      "comments": [
+        7327188269,
+        7328569723,
+        7329708832
+      ],
+      "condition": "续交上一轮认领；v0.4已获独立教学和工程分项通过，路线补丁顺序应用。"
+    },
+    "node_appends": [
+      {
+        "id": "cs.software.build-systems",
+        "title": "构建系统与增量构建",
+        "objectives": [
+          "从目标与依赖推导构建顺序",
+          "解释时间戳驱动的增量构建",
+          "识别遗漏依赖导致的过期产物",
+          "比较相同输入的全量与增量构建"
+        ],
+        "concepts": [
+          "target",
+          "prerequisite",
+          "recipe",
+          "dependency DAG",
+          "mtime",
+          "incremental build"
+        ],
+        "required": [
+          "cs.programming.functions"
+        ],
+        "suggested": [
+          "cs.os.files"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.mit.missing-semester.2020.metaprogramming",
+            "role": "primary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.software.build-systems.make",
+            "title": "用真实Make验证依赖失效",
+            "prompt": "临时目录内创建两个源文件、中间产物及组合目标。首次构建、无变化重建、修改A、删除B产物、强制全量构建；比较相同输入的SHA-256。再故意遗漏B依赖，修改B并观察旧产物，恢复依赖后验证更新。",
+            "completion_criteria": [
+              "预测七种情形执行的规则",
+              "验证产物内容",
+              "解释遗漏依赖导致成功退出但产物过期",
+              "不将一次相同摘要推广到任意环境"
+            ],
+            "solution": "首次a/b/app；无修改不执行规则；修改A执行a/app；B产物丢失执行b/app。完整依赖图才能可靠失效。本例全量与增量产物摘要相同。",
+            "sources": [
+              "https://missing.csail.mit.edu/2020/metaprogramming/"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.software.build-systems.missing-edge",
+            "prompt": "修改源文件后make成功退出但未执行规则，产物一定最新吗？",
+            "answer": "不一定。遗漏依赖边会导致Make认为目标无需更新；需修复依赖并核对产物。",
+            "sources": [
+              "https://missing.csail.mit.edu/2020/metaprogramming/"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "后续构建缓存和CI；不要求先掌握包管理。"
+        ]
+      },
+      {
+        "id": "cs.software.package-management",
+        "title": "包管理与依赖锁定",
+        "objectives": [
+          "区分依赖声明与解析树",
+          "理解直接与传递依赖及版本约束",
+          "使用npm ci检查一致性",
+          "区分固定解析结果与跨环境复现"
+        ],
+        "concepts": [
+          "manifest",
+          "direct dependency",
+          "transitive dependency",
+          "version constraint",
+          "lockfile",
+          "clean install"
+        ],
+        "required": [
+          "cs.programming.functions"
+        ],
+        "suggested": [
+          "cs.software.git-snapshots"
+        ],
+        "resource_refs": [
+          {
+            "resource_id": "res.npm.v10.ci",
+            "role": "primary"
+          },
+          {
+            "resource_id": "res.npm.v10.package-lock",
+            "role": "primary"
+          }
+        ],
+        "practice": [
+          {
+            "id": "practice.software.package-management.npm-ci",
+            "title": "使用本地软件包验证锁文件",
+            "prompt": "临时目录创建原创本地包和应用，npm install --package-lock-only生成锁文件；离线npm ci并验证导出值；在node_modules放置旧文件，再ci验证清除行为与锁文件字节不变；新增本地依赖但不更新锁文件，确认ci失败。",
+            "completion_criteria": [
+              "解释声明和锁文件的职责",
+              "验证干净安装清理旧文件",
+              "验证锁文件未改变",
+              "验证声明不匹配时失败",
+              "明确本地file:链接目标仍可变"
+            ],
+            "solution": "npm ci要求已存在且匹配的锁文件，重建安装目录而不改写锁文件。锁文件记录解析树，但本地链接内容、平台及工具链仍会影响构建。本实验未验证远端或传递依赖解析。",
+            "sources": [
+              "https://docs.npmjs.com/cli/v10/commands/npm-ci/",
+              "https://docs.npmjs.com/cli/v10/configuring-npm/package-lock-json/"
+            ]
+          }
+        ],
+        "review": [
+          {
+            "id": "review.software.package-management.lockfile",
+            "prompt": "提交package-lock.json是否足以保证跨操作系统构建产物逐字节一致？",
+            "answer": "不够。锁文件约束解析；平台、运行时、系统库、构建选项、本地链接目标仍可能影响结果。影响依赖树的安装参数也需保持一致。",
+            "sources": [
+              "https://docs.npmjs.com/cli/v10/commands/npm-ci/",
+              "https://docs.npmjs.com/cli/v10/configuring-npm/package-lock-json/"
+            ]
+          }
+        ],
+        "next_refs": [],
+        "next_notes": [
+          "后续CI的干净安装与构建环境约束。"
+        ]
+      }
+    ],
+    "resource_appends": [
+      {
+        "id": "res.mit.missing-semester.2020.metaprogramming",
+        "title": "The Missing Semester of Your CS Education — Metaprogramming",
+        "authors": [],
+        "institution": "MIT CSAIL",
+        "requested_url": "https://missing.csail.mit.edu/2020/metaprogramming/",
+        "resolved_url": "https://missing.csail.mit.edu/2020/metaprogramming/",
+        "observed_version": "2020 lecture notes",
+        "checked_at": "2026-12-01",
+        "evidence": "正文8–86行讨论目标、依赖和增量Make；87行起讨论依赖管理。章节作者、音轨未核查。",
+        "type": "article",
+        "difficulty": "本科基础至中级",
+        "language": "英语",
+        "fee": "在线免费阅读",
+        "duration_minutes": null,
+        "recommendation": "阅读Build systems及Dependency management。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      },
+      {
+        "id": "res.npm.v10.ci",
+        "title": "npm Docs — npm ci",
+        "authors": [],
+        "institution": "npm",
+        "requested_url": "https://docs.npmjs.com/cli/v10/commands/npm-ci/",
+        "resolved_url": "https://docs.npmjs.com/cli/v10/commands/npm-ci/",
+        "observed_version": "CLI v10; page 10.9.11; lab 10.9.2",
+        "checked_at": "2026-12-01",
+        "evidence": "264–274行：锁文件要求、冲突退出、清理node_modules、不修改锁文件和安装参数一致。",
+        "type": "article",
+        "difficulty": "本科基础至中级",
+        "language": "英语",
+        "fee": "在线免费阅读",
+        "duration_minutes": null,
+        "recommendation": "干净安装与CI速查。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      },
+      {
+        "id": "res.npm.v10.package-lock",
+        "title": "npm Docs — package-lock.json",
+        "authors": [],
+        "institution": "npm",
+        "requested_url": "https://docs.npmjs.com/cli/v10/configuring-npm/package-lock-json/",
+        "resolved_url": "https://docs.npmjs.com/cli/v10/configuring-npm/package-lock-json/",
+        "observed_version": "CLI v10; page 10.9.11; lab 10.9.2",
+        "checked_at": "2026-12-01",
+        "evidence": "247–259及284–294行：解析树、版本控制及lockfileVersion。",
+        "type": "article",
+        "difficulty": "本科基础至中级",
+        "language": "英语",
+        "fee": "在线免费阅读",
+        "duration_minutes": null,
+        "recommendation": "理解锁文件，区分解析与构建可复现。",
+        "scenes": [
+          "focused_reading",
+          "systematic"
+        ],
+        "audio_grade": "U",
+        "audio_evidence": null,
+        "parent_id": null
+      }
+    ],
+    "route_appends": [],
+    "research_support": {
+      "route_patch_proposal": {
+        "route_id": "route.software.core",
+        "expected_previous_node_refs": [
+          "cs.software.specifications",
+          "cs.software.systematic-testing",
+          "cs.software.abstract-data-types",
+          "cs.software.representation-invariants",
+          "cs.software.interfaces-modularity",
+          "cs.software.behavior-preserving-refactoring",
+          "cs.software.git-snapshots",
+          "cs.software.git-branching-merging"
+        ],
+        "append_node_refs": [
+          "cs.software.build-systems",
+          "cs.software.package-management"
+        ]
+      },
+      "author_test": {
+        "environment": "GNU Make 4.4.1 / npm 10.9.2 / Node 22.16.0 / Python 3.13.5",
+        "checks": 31,
+        "scope": "真实临时目录、离线本地链接，未执行正式Schema CLI或浏览器"
+      },
+      "notes": "上轮未提交实验源码未恢复；本轮重新编写并实际运行精简实验，31检查以本轮为准。Git diff已经Builder和V-076实证，不重复。作者、时长未知；纯听U。"
+    }
+  }
+}
