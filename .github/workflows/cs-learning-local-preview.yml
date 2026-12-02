@@ -30,3 +30,5 @@ jobs:
           python3 tools/scripts/cs_local_preview.py --repo frozen --site cs-preview-site --port 0 --check
       - name: Local Docker build path (no credentials or network during build)
         run: python3 tools/scripts/cs_local_preview.py --repo frozen --port 0 --check
+      - name: Cached image repeat (no registry pull)
+        run: python3 tools/scripts/cs_local_preview.py --repo frozen --offline --port 0 --check

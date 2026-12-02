@@ -17,7 +17,22 @@ import zipfile
 FROZEN = "75979fccbb83eddef691ffa9e6a7f42cac931ce2"
 CATALOG = "fd1277a535cd7a21308759e47e60dba6fb726ea2"
 STUDIO = "learn/computer-science/studio"
-IMAGE = "ghcr.io/actions/jekyll-build-pages:v1.0.13"
+# Digest observed in the successful V-079 Linux CI, not a mutable tag.
+IMAGE = "ghcr.io/actions/jekyll-build-pages@sha256:6791ebfd912185ed59bfb5fb102664fa872496b79f87ff8b9cfba292a7345041"
+
+
+def resolve_image(offline=False):
+    if not offline:
+        subprocess.run(["docker", "pull", IMAGE], check=True)
+    try:
+        digests = json.loads(subprocess.check_output(
+            ["docker", "image", "inspect", "--format", "{{json .RepoDigests}}", IMAGE]))
+    except subprocess.CalledProcessError as exc:
+        raise RuntimeError("Pinned Pages image is unavailable; run once without --offline") from exc
+    if not isinstance(digests, list) or IMAGE not in digests:
+        raise RuntimeError("Local image does not match the reviewed Pages digest")
+    print("Local Pages image:", IMAGE, flush=True)
+    return IMAGE
 
 
 def git(repo, *args):
@@ -172,7 +187,7 @@ def smoke(server):
         thread.join()
 
 
-def build(repo, workspace):
+def build(repo, workspace, offline=False):
     if not shutil.which("docker"):
         raise RuntimeError("Docker is required for the local Pages build")
     source, out = workspace / "source", workspace / "site"
@@ -197,18 +212,12 @@ def build(repo, workspace):
         raise ValueError("Unexpected frozen Jekyll config")
     config.write_text(original + '\nurl: "http://127.0.0.1"\nbaseurl: ""\ntitle: "Kurage"\ndescription: ""\n',
                       encoding="utf-8")
-    subprocess.run(["docker", "pull", IMAGE], check=True)
-    digests = json.loads(subprocess.check_output(
-        ["docker", "image", "inspect", "--format", "{{json .RepoDigests}}", IMAGE]))
-    image = next((d for d in digests if d.startswith("ghcr.io/actions/jekyll-build-pages@sha256:")), None)
-    if not image:
-        raise RuntimeError("Cannot resolve Pages image digest")
-    print("Local Pages image:", image, flush=True)
+    image = resolve_image(offline)
     env = {"GITHUB_WORKSPACE": "/preview", "INPUT_SOURCE": "source", "INPUT_DESTINATION": "site",
            "INPUT_BUILD_REVISION": FROZEN, "INPUT_VERBOSE": "false", "INPUT_FUTURE": "false",
            "INPUT_TOKEN": "", "GITHUB_REPOSITORY": "PureSaber/puresaber.github.io",
            "GITHUB_API_URL": "https://api.github.com"}
-    command = ["docker", "run", "--rm", "--network", "none", "--cap-drop", "ALL",
+    command = ["docker", "run", "--rm", "--pull=never", "--network", "none", "--cap-drop", "ALL",
                "--security-opt", "no-new-privileges", "--mount",
                f"type=bind,source={source},target=/preview/source,readonly", "--mount",
                f"type=bind,source={out},target=/preview/site"]
@@ -229,11 +238,14 @@ def main():
     parser.add_argument("--site", type=Path, help="Existing exact frozen Pages build instead of Docker")
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--check", action="store_true", help="Run HTTP smoke test then exit")
+    parser.add_argument("--offline", action="store_true", help="Use only the cached, pinned Pages image")
     args = parser.parse_args()
+    if args.offline and args.site is not None:
+        parser.error("--offline is only for the Docker build path")
     if not 0 <= args.port <= 65535:
         parser.error("Invalid port")
     with tempfile.TemporaryDirectory(prefix="cs-preview-") as directory:
-        site = args.site if args.site is not None else build(args.repo, Path(directory))
+        site = args.site if args.site is not None else build(args.repo, Path(directory), args.offline)
         verify(site, args.repo)
         with server_for(site, args.port) as server:
             if args.check:
