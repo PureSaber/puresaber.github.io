@@ -17,6 +17,8 @@ LABS = {
     "practice.software.behavior-preserving-refactoring.task-report": "lab-software-modularity.mjs",
     "practice.software.git-snapshots.index": "lab-software-git.py",
     "practice.software.git-branching-merging.three-way": "lab-software-git.py",
+    "practice.software.build-systems.make": "lab-software-build.py",
+    "practice.software.package-management.npm-ci": "lab-software-build.py",
 }
 PRACTICES = tuple(LABS)
 
@@ -35,7 +37,7 @@ def prepare(source, candidate, lab):
     assert blob(original) == FROZEN
     data = load(candidate)
     assert data["status"] == "candidate"
-    assert (len(data["nodes"]),len(data["resources"]),len(data["routes"])) == (43,28,6)
+    assert (len(data["nodes"]),len(data["resources"]),len(data["routes"])) == (45,31,6)
     ids = {p["id"] for n in data["nodes"] for p in n["practice"]}
     assert set(PRACTICES) <= ids
     code = (studio / "studio.mjs").read_text(encoding="utf-8")
@@ -77,7 +79,7 @@ def browser_test(site, output):
     resources = {r["id"]: r for r in data["resources"]}
     route_ids = set(route["node_refs"])
     related = {ref["resource_id"] for n in route_ids for ref in nodes[n]["resource_refs"]}
-    assert len(route_ids) == 8 and len(related) == 8
+    assert len(route_ids) == 10 and len(related) == 11
     output.mkdir(parents=True, exist_ok=True)
     with server(site) as url, sync_playwright() as p:
         browser = p.chromium.launch()
@@ -91,7 +93,7 @@ def browser_test(site, output):
             page.on("response", lambda res: errors.append(f"{res.status} {res.url}")
                     if res.url.startswith(url+"/") and res.status >= 400 and not res.url.endswith("/favicon.ico") else None)
             assert page.goto(url+"/learn/computer-science/studio/").ok
-            for section,count in [("routes",6),("nodes",43),("resources",28),("labs",70),("cards",initial_review_count)]:
+            for section,count in [("routes",6),("nodes",45),("resources",31),("labs",72),("cards",initial_review_count)]:
                 expect(page.locator(f"#{section} article")).to_have_count(count)
             expect(page.locator(".preview")).to_contain_text("软件工程")
             expect(page.locator("#notice")).to_have_text("")
@@ -122,7 +124,7 @@ def browser_test(site, output):
             page.keyboard.press("Tab")
             expect(page.get_by_role("button",name="清除筛选")).to_be_focused()
             page.keyboard.press("Enter")
-            expect(page.locator("#resource-count")).to_have_text("28 份资料")
+            expect(page.locator("#resource-count")).to_have_text("31 份资料")
             print(f"{label}: skip link, landmark, accessible filter names and keyboard reset PASS")
             node = nodes[route["node_refs"][0]]
             href = "#node-"+node["id"]
@@ -145,7 +147,7 @@ def browser_test(site, output):
             page.locator("#topic").select_option(node["id"])
             expect(page.locator("#resources article")).to_have_count(len(node["resource_refs"]))
             page.get_by_role("button", name="清除筛选").click()
-            expect(page.locator("#resources article")).to_have_count(28)
+            expect(page.locator("#resources article")).to_have_count(31)
 
             # Exercise repeated downloads on the original page first. If an event
             # times out, retain that failure and isolate the remaining links;
@@ -220,7 +222,7 @@ def browser_test(site, output):
             status = page.locator(f'[id="status-{node["id"]}"]')
             status.select_option("completed")
             page.locator(f'[id="save-{node["id"]}"]').click()
-            expect(page.locator("#summary h3")).to_have_text("1 / 43 知识点已完成")
+            expect(page.locator("#summary h3")).to_have_text("1 / 45 知识点已完成")
             expect(page.locator("#notice")).to_have_text(f'进度已保存：{node["title"]} · 已完成。')
             review = node["review"][0]
             card = page.locator("#cards article").filter(has_text=review["prompt"])
@@ -243,7 +245,7 @@ def browser_test(site, output):
             assert exported["practice"][PRACTICES[0]]["completed"] is True
             assert exported["review"][review["id"]]["attempts"] == 1
             assert not errors, errors
-            print(f"{label}: counts, route, search, facets, 8 lab downloads, progress, review and export PASS")
+            print(f"{label}: counts, route, search, facets, 10 lab downloads, progress, review and export PASS")
             ctx.close()
         browser.close()
         assert not shared_failures, f'Unresolved shared-page download failures: {shared_failures}'

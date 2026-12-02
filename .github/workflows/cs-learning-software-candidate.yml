@@ -33,6 +33,9 @@ jobs:
           node tests/fixtures/lab-software-modularity.mjs
           git --version
           python3 tests/fixtures/lab-software-git.py
+          make --version
+          npm --version
+          python3 tests/fixtures/lab-software-build.py
           mkdir software-preview-source
           git archive HEAD | tar -x -C software-preview-source
           python3 tests/cs_software_preview.py prepare software-preview-source "$RUNNER_TEMP/cs-software-candidate.json" tests/fixtures/lab-software-clamp.mjs

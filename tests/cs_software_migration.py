@@ -36,7 +36,7 @@ def run(site, frozen):
     assert expanded["nodes"][:35] == old["nodes"]
     state = old_state(old)
     added = expanded["nodes"][35:]
-    assert len(added) == 8
+    assert len(added) == 10
     new = added[0]
     nid, pid, qid = new["id"], new["practice"][0]["id"], new["review"][0]["id"]
     with server(site) as url, sync_playwright() as p:
@@ -84,9 +84,9 @@ def run(site, frozen):
                 # script or storage mutation on the transition.
                 ctx.unroute(path + "catalog.json", old_response)
                 assert page.reload().ok
-                expect(page.locator("#nodes article")).to_have_count(43)
-                expect(page.locator("#summary h3")).to_have_text("35 / 43 知识点已完成")
-                expect(page.locator("#cards article")).to_have_count(8)
+                expect(page.locator("#nodes article")).to_have_count(45)
+                expect(page.locator("#summary h3")).to_have_text("35 / 45 知识点已完成")
+                expect(page.locator("#cards article")).to_have_count(10)
                 expect(page.locator("#notice")).to_have_text("")
                 assert stored() == before, "catalog expansion wrote old storage on boot"
                 for old_id in state["nodes"]:
@@ -95,24 +95,24 @@ def run(site, frozen):
                     expect(page.locator(f'[id="done-{old_id}"]')).to_have_text("取消完成")
                 for node in added:
                     expect(page.locator(f'[id="status-{node["id"]}"]')).to_have_value("")
-                print(f"{label}: same-origin upgrade retained all 158 records; 8 new nodes unstarted", flush=True)
+                print(f"{label}: same-origin upgrade retained all 158 records; 10 new nodes unstarted", flush=True)
 
                 status = page.locator(f'[id="status-{nid}"]')
                 done = page.locator(f'[id="done-{pid}"]')
                 status.select_option("completed")
                 page.locator(f'[id="save-{nid}"]').click()
-                expect(page.locator("#summary h3")).to_have_text("36 / 43 知识点已完成")
+                expect(page.locator("#summary h3")).to_have_text("36 / 45 知识点已完成")
                 done.click()
                 expect(done).to_have_text("取消完成")
                 card = page.locator("#cards article").filter(has_text=new["review"][0]["prompt"])
                 expect(card).to_have_count(1)
                 card.locator("summary").click()
                 card.get_by_role("button", name="独立答对").click()
-                expect(page.locator("#cards article")).to_have_count(7)
+                expect(page.locator("#cards article")).to_have_count(9)
                 page.reload()
                 expect(status).to_have_value("completed")
                 expect(done).to_have_text("取消完成")
-                expect(page.locator("#cards article")).to_have_count(7)
+                expect(page.locator("#cards article")).to_have_count(9)
                 new_export = exported()
                 for kind in KINDS:
                     assert all(new_export[kind][k] == v for k, v in state[kind].items())
@@ -133,12 +133,12 @@ def run(site, frozen):
                 # Existing import is explicit replacement, not a merge.
                 upload(old_export)
                 expect(page.locator("#notice")).to_have_text("进度已导入。")
-                expect(page.locator("#summary h3")).to_have_text("35 / 43 知识点已完成")
+                expect(page.locator("#summary h3")).to_have_text("35 / 45 知识点已完成")
                 expect(status).to_have_value("")
-                expect(page.locator("#cards article")).to_have_count(8)
+                expect(page.locator("#cards article")).to_have_count(10)
                 assert json.loads(stored()) == old_export
                 page.reload()
-                expect(page.locator("#summary h3")).to_have_text("35 / 43 知识点已完成")
+                expect(page.locator("#summary h3")).to_have_text("35 / 45 知识点已完成")
                 assert json.loads(stored()) == old_export
                 assert not errors, errors
                 print(f"{label}: new record save/reload/export, invalid import atomicity, old export replacement PASS", flush=True)
