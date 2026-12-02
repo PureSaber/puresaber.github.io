@@ -71,11 +71,11 @@ jobs:
           set -euo pipefail
           "$RUNNER_TEMP/cs-software-browser/bin/python" tests/cs_software_migration.py software-preview-site learn/computer-science/studio/catalog.json
           git diff --exit-code
-      - name: Record candidate external HTTP evidence (not content acceptance)
+      - name: Record candidate external HTTP and isolated browser fragment evidence
         shell: bash
         run: |
           set -euo pipefail
-          python3 tests/cs_candidate_http_audit.py "$RUNNER_TEMP/cs-software-candidate.json" "$RUNNER_TEMP/cs-software-evidence/external-http.json"
+          "$RUNNER_TEMP/cs-software-browser/bin/python" tests/cs_candidate_fragment_replay.py "$RUNNER_TEMP/cs-software-candidate.json" "$RUNNER_TEMP/cs-software-evidence/external-http.json" "$RUNNER_TEMP/cs-software-evidence/external-fragment-replay.json"
           git diff --exit-code
       - name: Save screenshots and link evidence (no site or deployment)
         if: always()
@@ -85,5 +85,6 @@ jobs:
           path: |
             ${{ runner.temp }}/cs-software-evidence/*.png
             ${{ runner.temp }}/cs-software-evidence/external-http.json
+            ${{ runner.temp }}/cs-software-evidence/external-fragment-replay.json
           retention-days: 3
           if-no-files-found: ignore

@@ -86,7 +86,7 @@ def retry_delay(row):
     return int(value) if value.isascii() and value.isdecimal() and len(value) <= 2 and int(value) <= 5 else None
 
 
-def read_static_anchors(res, row, fragments):
+def read_static_anchors(res, row, fragments, capture=None):
     # Headers and a complete representation are distinct evidence. In particular,
     # bounded HTTPResponse.read(n) may return a short Content-Length body silently.
     if res.status == 206 or res.headers.get("Content-Range") is not None:
@@ -110,7 +110,8 @@ def read_static_anchors(res, row, fragments):
         return
     try:
         parser = AnchorParser()
-        parser.feed(raw.decode(res.headers.get_content_charset() or "utf-8", errors="strict"))
+        decoded = raw.decode(res.headers.get_content_charset() or "utf-8", errors="strict")
+        parser.feed(decoded)
         parser.close()
         redirected = urlsplit(res.geturl()).fragment
         row["static_fragments"] = {
@@ -118,11 +119,13 @@ def read_static_anchors(res, row, fragments):
                 if redirected and redirected != f
                 else static_fragment(f, parser.targets))
             for f in fragments}
+        if capture is not None and row["content_type"].lower() == "text/html":
+            capture(row["url"], raw, decoded)
     except (UnicodeError, LookupError, ValueError):
         row["anchor_note"] = "html_parse_or_encoding_unverified"
 
 
-def probe_once(url, hosts, fragments=()):
+def probe_once(url, hosts, fragments=(), *, capture=None):
     row = {"url": url, "status": "unverified"}
     if not permitted(url, hosts):
         return dict(row, status="outside_allowlist")
@@ -141,7 +144,7 @@ def probe_once(url, hosts, fragments=()):
                 elif res.headers.get("Content-Encoding", "identity").lower() != "identity":
                     row["anchor_note"] = "unsupported_content_encoding"
                 else:
-                    read_static_anchors(res, row, fragments)
+                    read_static_anchors(res, row, fragments, capture)
     except HTTPError as exc:
         row.update(http_status=exc.code, reason=str(exc.reason)[:160],
                    status="redirect_unverified" if 300 <= exc.code < 400 else "http_error")
@@ -202,7 +205,7 @@ def self_test():
     print("Inventory, deduplication, URL policy, static anchor, bounded retry and HTTP body self-tests PASS")
 
 
-def audit_report(refs):
+def audit_report(refs, *, capture=None):
     urls = sorted({urldefrag(u).url for u in refs})
     assert urls
     # Scope is the already reviewed, pinned catalog's exact HTTPS hosts.
@@ -211,8 +214,11 @@ def audit_report(refs):
     for u in refs:
         if urlsplit(u).fragment:
             fragments[urldefrag(u).url].add(urlsplit(u).fragment)
+    def request(url, allowed, parts):
+        return probe_once(url, allowed, parts, capture=capture)
     with ThreadPoolExecutor(max_workers=4) as pool:
-        results = list(pool.map(lambda u: probe(u, hosts, tuple(sorted(fragments[u]))), urls))
+        results = list(pool.map(lambda u: probe(u, hosts, tuple(sorted(fragments[u])),
+                                              request=request), urls))
     by_url = {row["url"]: row for row in results}
     links = [{"url": u, "refs": ids, "transport": by_url[urldefrag(u).url]["status"],
               "fragment": "unverified" if urlsplit(u).fragment else "not_applicable",
