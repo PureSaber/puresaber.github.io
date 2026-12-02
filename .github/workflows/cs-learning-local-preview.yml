@@ -1,0 +1,32 @@
+name: CS Learning private preview verification
+on:
+  push:
+    branches:
+      - cs-learning/b003-local-preview
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          path: tools
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 75979fccbb83eddef691ffa9e6a7f42cac931ce2
+          path: frozen
+          persist-credentials: false
+      - uses: actions/jekyll-build-pages@44a6e6beabd48582f863aeeb6cb2151cc1716697
+        with:
+          source: frozen
+          destination: cs-preview-site
+          build_revision: 75979fccbb83eddef691ffa9e6a7f42cac931ce2
+      - name: Exact frozen build and local HTTP checks
+        run: |
+          test "$(git -C frozen rev-parse HEAD)" = 75979fccbb83eddef691ffa9e6a7f42cac931ce2
+          python3 tools/scripts/cs_local_preview.py --repo frozen --site cs-preview-site --port 0 --check
+      - name: Local Docker build path (no credentials or network during build)
+        run: python3 tools/scripts/cs_local_preview.py --repo frozen --port 0 --check
