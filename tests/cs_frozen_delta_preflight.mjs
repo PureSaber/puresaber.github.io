@@ -1,7 +1,22 @@
 // B-002/B-008: tests-only dry run. No catalog output or source mutation.
-// R-007 v0.16 manifest awaits independent review; original reviewed ledger patches are reproduced below.
+// R-007 v0.16 manifest and exact fixture independently matched by V-089 (#7345862183).
+// Fixed reviewed-fixture regression only: digests bind exact copied payloads, not live
+// GitHub comment authenticity or future authorization. The CLI separately verifies
+// raw frozen catalog Git blob bytes; preflight alone does not authenticate base data.
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+// SHA-256 of JSON.stringify(record), derived from the eight original ledger records,
+// not from the embedded fixture. Re-pin only after independent review of new inputs.
+const reviewedPayloadDigests=Object.freeze({
+  "7333512319": "b93149b16297bf7dd974de1059d845b1b9bc68aec64781fe70872848382f399e",
+  "7334482668": "1905e10abc69b55aefd5a8a865e568dc649e381b61c052b9cacbb7b012d7cbd8",
+  "7335447728": "894236197294757aad2c3e5ddf48136becfd41e5b0d1614d2c8c9e868c40171f",
+  "7336517211": "84d02af43ed1ecae687e1310955a5dd372cb5cf184ccd499b6be4a7fecd4c0a7",
+  "7337864425": "4ef20904d7a7ae4a3b7869e173fbd41b26d0db4cf87656cb223c4e9dee868625",
+  "7338919542": "84d7aaacb165e169edc9ef1ac85cb12f23f4e7aee0c2ef9bc3a06db0da6068bb",
+  "7340311588": "eb347e11aed7285e915c75dcd4dd310f76bf7da2576e5970e0d15c948c486976",
+  "7343443792": "5824613d480542148b5491c3da91ac1beed2ae8a277bdde089353e738e5dc556"
+});
 function preflight(base, fixture) {
  const need=(v,m)=>{if(!v)throw Error(m)},same=(a,b)=>JSON.stringify(a)===JSON.stringify(b),clone=x=>JSON.parse(JSON.stringify(x));
  const order=[[7333512319,7336187830,["node_patches"]],[7334482668,7336187830,["node_patches","resource_patches"]],[7335447728,7336187830,["node_patches","resource_patches"]],[7336517211,7337318548,["node_patches"]],[7337864425,7338528908,["node_patches"]],[7338919542,7341349280,["node_patches","conditional_followup_patches"]],[7340311588,7341349280,["node_patches"]],[7343443792,7344195280,["node_patches"]]];
@@ -11,6 +26,7 @@ function preflight(base, fixture) {
  const out=clone(base),changed=new Map(),applied=new Set(),overlap=[];let writes=0;
  for(const r of fixture.records){
   need(r.status==="candidate"&&r.schema_version===base.schema_version&&same(r.baseline,baseline),"record baseline "+r.source);
+  need(createHash("sha256").update(JSON.stringify(r),"utf8").digest("hex")===reviewedPayloadDigests[r.source],"reviewed payload mismatch "+r.source);
   for(const {key,patches} of r.groups){
    need(Array.isArray(patches)&&patches.length>0,"empty patch group");
    const isResource=key==="resource_patches", collection=isResource?"resources":"nodes",idField=isResource?"resource_id":"node_id",allowed=isResource?["recommendation"]:["next_notes","resource_refs"];
@@ -76,7 +92,9 @@ function verify(base,fixture){
   f=>f.records[5].groups[1].patches[0].depends_on="missing",
   f=>f.records[5].groups[1].patches[0].replacement.next_notes=[],
   f=>f.records[6].groups[0].patches[0].replacement.next_notes=f.records[6].groups[0].patches[0].expected.next_notes,
-  f=>f.unmatched.pop()
+  f=>f.unmatched.pop(),
+  f=>f.records[0].groups[0].patches[0].replacement.next_notes[0]="unreviewed incorrect prose",
+  f=>f.records[0].groups[0].patches[0].unexpected=true
  ];
  let rejected=0;for(const change of mutations){const f=JSON.parse(JSON.stringify(fixture));change(f);try{preflight(base,f)}catch{rejected++;continue}throw Error("negative mutation accepted "+rejected)}
  if(JSON.stringify([base,fixture])!==before)throw Error("input mutation");
