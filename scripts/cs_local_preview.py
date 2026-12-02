@@ -141,6 +141,32 @@ def smoke(server):
             request(path, 404)
         request("/", 403, host="example.invalid")
         print("15 HTTP checks passed (loopback, routes, MIME, HEAD, redirect, traversal, Host)", flush=True)
+        # Exercise the Liquid relative_url path that previously failed offline.
+        from html.parser import HTMLParser
+
+        class Links(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.links = set()
+
+            def handle_starttag(self, tag, attrs):
+                for key, value in attrs:
+                    if key in ("href", "src") and value:
+                        self.links.add(value)
+
+        for route, targets in (
+            ("/tools/archive/", ("/", "/tools/", "/assets/catalog.css", "/assets/site-toolbox-icon.png")),
+            ("/learn/", ("../tools/", "../assets/sections.css", "../assets/learning-subject.css")),
+        ):
+            html, _ = request(route, 200)
+            links = Links()
+            links.feed(html.decode("utf-8"))
+            for target in targets:
+                assert target in links.links, (route, target)
+                from urllib.parse import urljoin
+                data, _ = request(urljoin(route, target), 200)
+                assert data
+        print("9 additional original-site route/link HTTP checks passed", flush=True)
     finally:
         server.shutdown()
         thread.join()
@@ -161,6 +187,16 @@ def build(repo, workspace):
             if not target.is_relative_to(source) or (entry.external_attr >> 16) & 0o170000 == 0o120000:
                 raise ValueError("Unsafe archive entry")
         z.extractall(source)
+    # github-metadata 2.16.1 resolves missing site settings via the API.
+    # Only modify the disposable archived config, never the frozen checkout.
+    config = source / "_config.yml"
+    original = config.read_text(encoding="utf-8")
+    # Bind to the known frozen config to avoid silently overriding future settings.
+    expected = "# CS Learning: exclude development-only material from the Pages source root.\nexclude:\n  - tests\n  - scripts\n  - docs/cs-learning\n"
+    if original != expected:
+        raise ValueError("Unexpected frozen Jekyll config")
+    config.write_text(original + '\nurl: "http://127.0.0.1"\nbaseurl: ""\ntitle: "Kurage"\ndescription: ""\n',
+                      encoding="utf-8")
     subprocess.run(["docker", "pull", IMAGE], check=True)
     digests = json.loads(subprocess.check_output(
         ["docker", "image", "inspect", "--format", "{{json .RepoDigests}}", IMAGE]))
