@@ -26,7 +26,6 @@ function preflight(base, fixture) {
  const out=clone(base),changed=new Map(),applied=new Set(),overlap=[];let writes=0;
  for(const r of fixture.records){
   need(r.status==="candidate"&&r.schema_version===base.schema_version&&same(r.baseline,baseline),"record baseline "+r.source);
-  need(createHash("sha256").update(JSON.stringify(r),"utf8").digest("hex")===reviewedPayloadDigests[r.source],"reviewed payload mismatch "+r.source);
   for(const {key,patches} of r.groups){
    need(Array.isArray(patches)&&patches.length>0,"empty patch group");
    const isResource=key==="resource_patches", collection=isResource?"resources":"nodes",idField=isResource?"resource_id":"node_id",allowed=isResource?["recommendation"]:["next_notes","resource_refs"];
@@ -73,6 +72,10 @@ function preflight(base, fixture) {
  }
  const sorted=x=>x.map(v=>JSON.stringify(v)).sort();
  need(matching===41&&unmatched.length===13&&same(sorted(unmatched),sorted(fixture.unmatched)),"chapter link scope "+matching+"/"+unmatched.length);
+ // Preserve structural regression coverage before exact reviewed-content binding.
+ for(const r of fixture.records){
+  need(createHash("sha256").update(JSON.stringify(r),"utf8").digest("hex")===reviewedPayloadDigests[r.source],"reviewed payload mismatch "+r.source);
+ }
  return {writes,uniqueFields:changed.size,nodes:nodes.size,resources:resources.size,counts,matching,unmatched:unmatched.length};
 }
 function verify(base,fixture){
@@ -96,7 +99,7 @@ function verify(base,fixture){
   f=>f.records[0].groups[0].patches[0].replacement.next_notes[0]="unreviewed incorrect prose",
   f=>f.records[0].groups[0].patches[0].unexpected=true
  ];
- let rejected=0;for(const change of mutations){const f=JSON.parse(JSON.stringify(fixture));change(f);try{preflight(base,f)}catch{rejected++;continue}throw Error("negative mutation accepted "+rejected)}
+ let rejected=0;for(const change of mutations){const f=JSON.parse(JSON.stringify(fixture));change(f);try{preflight(base,f)}catch(error){if((rejected<15)===String(error.message).startsWith("reviewed payload mismatch"))throw Error("unexpected negative rejection path "+rejected+": "+error.message);rejected++;continue}throw Error("negative mutation accepted "+rejected)}
  if(JSON.stringify([base,fixture])!==before)throw Error("input mutation");
  return {...result,negativeRejected:rejected,inputUnchanged:true};
 }
