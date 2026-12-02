@@ -212,6 +212,11 @@ def build(repo, workspace):
                "--security-opt", "no-new-privileges", "--mount",
                f"type=bind,source={source},target=/preview/source,readonly", "--mount",
                f"type=bind,source={out},target=/preview/site"]
+    # On POSIX, write as the owner of the temporary bind mount rather than
+    # relying on root's DAC override (intentionally dropped above).
+    if hasattr(os, "getuid") and hasattr(os, "getgid"):
+        command += ["--user", f"{os.getuid()}:{os.getgid()}"]
+    env["HOME"] = "/tmp"
     for key, value in env.items():
         command += ["-e", key + "=" + value]
     subprocess.run(command + [image], check=True)
