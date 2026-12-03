@@ -1,0 +1,28 @@
+name: CS Learning frozen delta native CLI evidence
+on:
+  push:
+    branches:
+      - cs-learning/b008-delta-native-ci
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 6382e638d7245aaf43eddf14e46b0aa49b7d4516
+          persist-credentials: false
+      - name: Execute exact independently reviewed CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "6382e638d7245aaf43eddf14e46b0aa49b7d4516"
+          test "$(git hash-object tests/cs_frozen_delta_preflight.mjs)" = "fa8cc13b15b68ab4bcc184719cabbc7ac8b63273"
+          test "$(git hash-object learn/computer-science/studio/catalog.json)" = "fd1277a535cd7a21308759e47e60dba6fb726ea2"
+          git rev-parse HEAD
+          node --version
+          node tests/cs_frozen_delta_preflight.mjs
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
