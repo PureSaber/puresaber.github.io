@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="围绕数字逻辑、FPGA 与体系结构，打通低延迟量化交易与 AI 异构计算加速的底层硬件路径。">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>计算机工程与硬件加速 · 学习路线 · Kurage</title>
+  <link rel="icon" type="image/png" sizes="96x96" href="../../assets/site-toolbox-icon.png">
+  <link rel="stylesheet" href="../../assets/sections.css">
+  <link rel="stylesheet" href="../../assets/learning-subject.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap">
+      <p class="subject-back"><a href="../">← 学习</a></p>
+      <p class="subject-eyebrow">LEARNING PATH</p>
+      <h1>计算机工程与硬件加速</h1>
+      <p class="intro" lang="en">Computer Engineering &amp; Hardware Acceleration</p>
+      <p class="subject-lead">围绕数字逻辑、FPGA 与体系结构，打通低延迟量化交易与 AI 异构计算加速的底层硬件路径。</p>
+      <nav class="site-nav" aria-label="站点导航">
+        <ul>
+          <li><a href="../../">首页</a></li>
+          <li><a href="../../tools/">工具</a></li>
+          <li><a href="../../resources/">资源</a></li>
+          <li><a href="../" aria-current="page">学习</a></li>
+          <li><a href="../../projects/">项目与服务</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <nav class="section-links" aria-label="本页目录">
+      <a href="#topics">知识模块</a>
+      <a href="#sequence">学习顺序</a>
+      <a href="#resources">学习资源</a>
+      <a href="#related">相关学科</a>
+    </nav>
+    <section id="topics" class="section" aria-labelledby="topics-title">
+      <h2 id="topics-title">知识模块</h2>
+      <p class="subject-lead">从数字逻辑与硬件思维起步，逐步过渡到时序收敛、高速接口与低延迟量化/AI 异构加速。</p>
+      <div class="project-grid subject-grid">
+        <article class="project subject-topic">
+          <h3><span class="topic-number">01</span>数字逻辑与硬件思维</h3>
+          <p class="english" lang="en">Digital Logic &amp; Hardware Thinking</p>
+          <p class="description">组合与时序逻辑、有限状态机（FSM）、流水线（Pipeline）以及空间换时间的并行硬件直觉。</p>
+          <p class="goal"><strong>目标：</strong>从顺序指令编程切换到时钟周期驱动的并行电路思维。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">02</span>硬件描述语言与验证</h3>
+          <p class="english" lang="en">Verilog / SystemVerilog &amp; Verification</p>
+          <p class="description">可综合子集、阻塞与非阻塞赋值、模块化接口、Testbench 编写与开源仿真（Verilator / Icarus Verilog）。</p>
+          <p class="goal"><strong>目标：</strong>能写出规范可综合的 RTL 代码，并通过波形和断言定位功能缺陷。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">03</span>FPGA 架构与工具链</h3>
+          <p class="english" lang="en">FPGA Architecture &amp; Toolchain</p>
+          <p class="description">LUT、触发器（FF）、BRAM、DSP Slice、时钟树，以及综合、布局布线（Vivado / 开源 Yosys 生态）与片上调试。</p>
+          <p class="goal"><strong>目标：</strong>理解代码如何映射为底层硬件资源，跑通仿真到比特流的完整链路。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">04</span>时序收敛与定点数设计</h3>
+          <p class="english" lang="en">Timing Closure &amp; Fixed-Point Design</p>
+          <p class="description">建立/保持时间、关键路径切分、跨时钟域（CDC 与异步 FIFO）、定点数（Fixed-Point）精度与面积/主频权衡。</p>
+          <p class="goal"><strong>目标：</strong>能读懂时序报告并排查违例，在精度、延迟与片上资源之间做量化取舍。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">05</span>体系结构与性能模型</h3>
+          <p class="english" lang="en">Computer Architecture &amp; Performance Modeling</p>
+          <p class="description">CPU 流水线、Cache 层次与一致性、NUMA、SIMD 向量化以及 Roofline 性能分析模型。</p>
+          <p class="goal"><strong>目标：</strong>能判断算子或交易链路究竟受限于算力还是内存带宽，避免盲目上硬件。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">06</span>高速总线与主机交互</h3>
+          <p class="english" lang="en">High-Speed Interconnects &amp; Host I/O</p>
+          <p class="description">AXI4 / AXI-Stream 片上流式总线、PCIe 与 DMA 零拷贝传输、主机与加速卡之间的软硬协同接口。</p>
+          <p class="goal"><strong>目标：</strong>打通主机内存与 FPGA/加速卡的数据通路，控制端到端传输开销。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">07</span>低延迟网络与量化实战</h3>
+          <p class="english" lang="en">Low-Latency Networking &amp; Quant Hardware</p>
+          <p class="description">以太网 MAC/PHY 帧解析、硬件解包（UDP / ITCH / FIX）、内核旁路（DPDK）对比，以及硬件订单簿与纳秒级风控（Tick-to-Trade）。</p>
+          <p class="goal"><strong>目标：</strong>理解高频交易系统的确定性低延迟链路，评估软硬件切分边界。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">08</span>AI 硬件加速与异构计算</h3>
+          <p class="english" lang="en">AI Accelerators &amp; Heterogeneous Computing</p>
+          <p class="description">GPU 架构（SIMT、Tensor Core、访存合并）与 FPGA/ASIC 路线对比、脉动阵列（Systolic Array）、INT8/FP8 量化与稀疏计算映射。</p>
+          <p class="goal"><strong>目标：</strong>理解深度学习核心算子在 GPU 与专用加速器上的数据流与吞吐优化。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">09</span>高层次综合与性能验收</h3>
+          <p class="english" lang="en">High-Level Synthesis (HLS) &amp; Benchmarking</p>
+          <p class="description">用 C/C++ 生成可综合硬件（Vitis HLS）、流水线与数据流指令、周期精确仿真及延迟分位数/吞吐基准测试。</p>
+          <p class="goal"><strong>目标：</strong>能用 HLS 快速迭代硬件原型，并用可复现基准检验真实加速收益。</p>
+        </article>
+      </div>
+    </section>
+    <section id="sequence" class="section route" aria-labelledby="sequence-title">
+      <h2 id="sequence-title">建议学习顺序</h2>
+      <ol class="steps">
+        <li><strong>数字逻辑与 Verilog 入门：</strong>先在 HDLBits 上刷完组合逻辑、时序逻辑与状态机题，建立时钟周期和并行电路直觉。</li>
+        <li><strong>FPGA 架构与时序收敛：</strong>结合开源仿真与工具链跑通“写 RTL → 仿真 → 综合 → 看时序报告”闭环，重点吃透流水线切分与跨时钟域。</li>
+        <li><strong>体系结构与高速总线：</strong>借助 Roofline 模型看清 CPU、Cache、PCIe 与 DMA 的真实瓶颈，明确何时适合用硬件加速。</li>
+        <li><strong>按主线深挖应用场景：</strong>偏低延迟量化就重点攻克网络解包、内核旁路与硬件订单簿；偏 AI 算力就深入 GPU CUDA、脉动阵列与低比特量化。</li>
+        <li><strong>HLS 原型与端到端压测：</strong>学习用 Vitis HLS 将 C++ 算法映射为流式硬件，并建立延迟分位数与吞吐回归测试。</li>
+      </ol>
+    </section>
+    <section id="resources" class="section route" aria-labelledby="resources-title">
+      <h2 id="resources-title">学习资源</h2>
+      <ul class="subject-resource-list">
+        <li><span class="resource-type">练习·在线</span><a href="https://hdlbits.01xz.net/wiki/Main_Page" rel="noopener noreferrer" target="_blank">HDLBits</a><small>01–02 数字逻辑与 Verilog：浏览器在线刷题与即时仿真反馈</small></li>
+        <li><span class="resource-type">课程·项目</span><a href="https://www.nand2tetris.org/" rel="noopener noreferrer" target="_blank">Nand2Tetris</a><small>01 硬件直觉：从与非门一路搭出 ALU、内存与完整计算机</small></li>
+        <li><span class="resource-type">课程·视频</span><a href="https://ocw.mit.edu/courses/6-004-computation-structures-spring-2017/" rel="noopener noreferrer" target="_blank">MIT 6.004 Computation Structures</a><small>01–05 数字系统与体系结构：公开视频、讲义与实验</small></li>
+        <li><span class="resource-type">教程·实战</span><a href="https://zipcpu.com/tutorial/" rel="noopener noreferrer" target="_blank">ZipCPU Verilog &amp; Formal Verification Tutorial</a><small>02–04 FPGA 实战：开源工具链、调试、形式验证与总线设计</small></li>
+        <li><span class="resource-type">文档·工具</span><a href="https://verilator.org/guide/latest/" rel="noopener noreferrer" target="_blank">Verilator 官方文档</a><small>02/09 高速仿真：将 Verilog/SystemVerilog 编译为 C++ 周期精确模型</small></li>
+        <li><span class="resource-type">课程·视频</span><a href="https://people.inf.ethz.ch/omutlu/lecture-videos.html" rel="noopener noreferrer" target="_blank">ETH Zurich DDCA &amp; Computer Architecture (Onur Mutlu)</a><small>05 体系结构与内存系统：全套公开课视频与讲义</small></li>
+        <li><span class="resource-type">文档·指南</span><a href="https://doc.dpdk.org/guides/" rel="noopener noreferrer" target="_blank">DPDK 官方编程指南</a><small>06–07 低延迟网络：用户态驱动、零拷贝与内核旁路参考</small></li>
+        <li><span class="resource-type">文档·指南</span><a href="https://docs.nvidia.com/cuda/cuda-programming-guide/index.html" rel="noopener noreferrer" target="_blank">NVIDIA CUDA Programming Guide</a><small>08 AI 异构计算：GPU 线程模型、内存层次与 Tensor Core 优化</small></li>
+        <li><span class="resource-type">书籍·开源</span><a href="https://kastner.ucsd.edu/hlsbook/" rel="noopener noreferrer" target="_blank">Parallel Programming for FPGAs (UCSD)</a><small>08–09 高层次综合：开源 HLS 教材，涵盖流水线、数据流与矩阵加速</small></li>
+        <li><span class="resource-type">文档·手册</span><a href="https://docs.amd.com/r/en-US/ug1399-vitis-hls" rel="noopener noreferrer" target="_blank">AMD Vitis HLS User Guide (UG1399)</a><small>04/09 工具参考：定点数、AXI 接口综合与延迟/吞吐优化指令</small></li>
+      </ul>
+    </section>
+    <section id="related" class="section route" aria-labelledby="related-title">
+      <h2 id="related-title">相关学科</h2>
+      <nav class="subject-related" aria-label="相关学习路线">
+        <a href="../computer-science/">计算机科学</a>
+        <a href="../machine-learning/">机器学习与人工智能</a>
+        <a href="../quantitative-research/">量化研究与交易</a>
+        <a href="../mathematics-statistics/">数学与统计</a>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>
