@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="建立从经典机器学习、表格集成模型、深度学习到 Transformer、大模型微调与 Agent 工程的独立学习体系。">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>机器学习与人工智能 · 学习路线 · Kurage</title>
+  <link rel="icon" type="image/png" sizes="96x96" href="../../assets/site-toolbox-icon.png">
+  <link rel="stylesheet" href="../../assets/sections.css">
+  <link rel="stylesheet" href="../../assets/learning-subject.css">
+</head>
+<body>
+  <a class="skip" href="#main">跳到正文</a>
+  <header class="masthead">
+    <div class="wrap">
+      <p class="subject-back"><a href="../">← 学习</a></p>
+      <p class="subject-eyebrow">LEARNING PATH</p>
+      <h1>机器学习与人工智能</h1>
+      <p class="intro" lang="en">Machine Learning &amp; Artificial Intelligence</p>
+      <p class="subject-lead">建立从经典机器学习、表格集成模型、深度学习到 Transformer、大模型微调与 Agent 工程的独立学习体系。</p>
+      <nav class="site-nav" aria-label="站点导航">
+        <ul>
+          <li><a href="../../">首页</a></li>
+          <li><a href="../../tools/">工具</a></li>
+          <li><a href="../../resources/">资源</a></li>
+          <li><a href="../" aria-current="page">学习</a></li>
+          <li><a href="../../projects/">项目与服务</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <nav class="section-links" aria-label="本页目录">
+      <a href="#topics">知识模块</a>
+      <a href="#sequence">学习顺序</a>
+      <a href="#resources">学习资源</a>
+      <a href="#related">相关学科</a>
+    </nav>
+    <section id="topics" class="section" aria-labelledby="topics-title">
+      <h2 id="topics-title">知识模块</h2>
+      <p class="subject-lead">从数据建模与泛化直觉出发，贯通经典模型、神经网络与现代 AI 工程落地。</p>
+      <div class="project-grid subject-grid">
+        <article class="project subject-topic">
+          <h3><span class="topic-number">01</span>机器学习范式与泛化</h3>
+          <p class="english" lang="en">ML Paradigms &amp; Generalization</p>
+          <p class="description">监督、无监督与自监督学习、经验风险最小化、偏差与方差权衡、数据切分与特征泄漏防控。</p>
+          <p class="goal"><strong>目标：</strong>建立清晰的建模边界，用规范的验证集切分控制过拟合与数据泄漏。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">02</span>表格模型与集成学习</h3>
+          <p class="english" lang="en">Tabular Models &amp; Ensembles</p>
+          <p class="description">决策树、Bagging 与随机森林、GBDT（XGBoost / LightGBM / CatBoost）、特征工程、类别编码与类别不平衡处理。</p>
+          <p class="goal"><strong>目标：</strong>在结构化与表格数据上快速搭建强基准，理解树模型的分裂与正则机制。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">03</span>无监督学习与表征</h3>
+          <p class="english" lang="en">Unsupervised Learning &amp; Representations</p>
+          <p class="description">聚类（K-Means / DBSCAN）、降维与流形可视化（PCA 实践 / UMAP）、异常检测与稠密向量表征。</p>
+          <p class="goal"><strong>目标：</strong>在无标签场景下发现数据结构、压缩高维特征并构建可复用的语义向量。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">04</span>深度学习基础与 PyTorch</h3>
+          <p class="english" lang="en">Deep Learning &amp; PyTorch</p>
+          <p class="description">计算图与自动微分、反向传播、归一化（BatchNorm / LayerNorm）、Dropout / Weight Decay 与训练诊断。</p>
+          <p class="goal"><strong>目标：</strong>能独立编写清晰的 PyTorch 训练循环，并定位梯度异常与收敛故障。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">05</span>序列建模与注意力机制</h3>
+          <p class="english" lang="en">Sequence Modeling &amp; Attention</p>
+          <p class="description">RNN/LSTM 局限、Self-Attention、Multi-Head Attention、Transformer 架构、位置编码与时序结构适配。</p>
+          <p class="goal"><strong>目标：</strong>吃透 Transformer 前向与注意力计算，判断序列模型在文本与时序任务上的适用边界。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">06</span>大语言模型与微调对齐</h3>
+          <p class="english" lang="en">LLMs, Fine-Tuning &amp; Alignment</p>
+          <p class="description">预训练与 Scaling Laws、Tokenizer、上下文学习（ICL）、LoRA/PEFT 高效微调，以及后训练与对齐（SFT / DPO / 强化学习）。</p>
+          <p class="goal"><strong>目标：</strong>理解大模型能力来源，能在提示词、检索增强与参数微调之间做理性选型。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">07</span>检索增强与 Agent 工程</h3>
+          <p class="english" lang="en">RAG &amp; Agent Engineering</p>
+          <p class="description">Embedding 与混合检索、文档切分与重排（Rerank）、Tool Use / Function Calling、MCP 与多步工作流编排。</p>
+          <p class="goal"><strong>目标：</strong>把大模型接入外部知识库与工具链，构建可控、可观测的任务执行流程。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">08</span>评估、可解释性与误差分析</h3>
+          <p class="english" lang="en">Evaluation &amp; Error Analysis</p>
+          <p class="description">分类/排序/概率校准指标（PR-AUC、NDCG、Calibration）、SHAP 特征归因、切片误差分析与 LLM Eval。</p>
+          <p class="goal"><strong>目标：</strong>用与业务对齐的评测集驱动迭代，而不是只看单一离线精度数字。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">09</span>推理部署与实验复现</h3>
+          <p class="english" lang="en">Inference, Deployment &amp; MLOps</p>
+          <p class="description">混合精度训练、模型量化（INT8/INT4）、KV Cache 与推理吞吐优化、实验追踪及数据/模型版本管理。</p>
+          <p class="goal"><strong>目标：</strong>确保实验结果可稳定复现，并理解模型从离线训练走向线上服务的延迟与显存约束。</p>
+        </article>
+      </div>
+    </section>
+    <section id="sequence" class="section route" aria-labelledby="sequence-title">
+      <h2 id="sequence-title">建议学习顺序</h2>
+      <ol class="steps">
+        <li><strong>泛化直觉与表格模型：</strong>先用 scikit-learn 和 LightGBM 跑通从特征构建、防泄漏切分到交叉验证的完整基线。</li>
+        <li><strong>评估与误差分析：</strong>尽早建立与目标匹配的评估指标、特征归因和错误切片习惯，再决定要不要换更复杂的模型。</li>
+        <li><strong>深度学习与 PyTorch：</strong>从手写反向传播与训练循环入手，掌握归一化、学习率调度和常见训练故障排查。</li>
+        <li><strong>注意力机制与大模型原理：</strong>拆解 Transformer 与自注意力实现，再理解预训练、LoRA 微调与后训练对齐思路。</li>
+        <li><strong>RAG、Agent 与复现部署：</strong>落地混合检索、工具调用与自动化 Eval，并用实验记录和版本管理守住复现底线。</li>
+      </ol>
+    </section>
+    <section id="resources" class="section route" aria-labelledby="resources-title">
+      <h2 id="resources-title">学习资源</h2>
+      <ul class="subject-resource-list">
+        <li><span class="resource-type">课程·讲义</span><a href="https://cs229.stanford.edu/" rel="noopener noreferrer" target="_blank">Stanford CS229 机器学习</a><small>01–03 理论基础：斯坦福官方课程讲义与习题</small></li>
+        <li><span class="resource-type">文档·指南</span><a href="https://scikit-learn.org/stable/user_guide.html" rel="noopener noreferrer" target="_blank">scikit-learn 用户指南</a><small>01–03 / 08 经典模型与评估：数据切分、流水线与指标口径</small></li>
+        <li><span class="resource-type">文档·指南</span><a href="https://lightgbm.readthedocs.io/en/stable/" rel="noopener noreferrer" target="_blank">LightGBM 官方文档</a><small>02 表格模型与集成：直方图 GBDT 原理、特征与调参指南</small></li>
+        <li><span class="resource-type">文档·实践</span><a href="https://docs.pytorch.org/tutorials/" rel="noopener noreferrer" target="_blank">PyTorch 官方教程</a><small>04 深度学习框架：官方张量、自动微分与模型训练实战指南</small></li>
+        <li><span class="resource-type">书籍·在线</span><a href="https://d2l.ai/" rel="noopener noreferrer" target="_blank">Dive into Deep Learning (D2L)</a><small>04–05 深度学习：免费开源在线教材，附 PyTorch 可运行代码</small></li>
+        <li><span class="resource-type">课程·视频</span><a href="https://karpathy.ai/zero-to-hero.html" rel="noopener noreferrer" target="_blank">Neural Networks: Zero to Hero</a><small>04–05 底层实现：Andrej Karpathy 从反向传播手写到 GPT</small></li>
+        <li><span class="resource-type">课程·实践</span><a href="https://huggingface.co/learn/llm-course/chapter1/1" rel="noopener noreferrer" target="_blank">Hugging Face LLM Course</a><small>05–06 Transformer 与大模型：Tokenizer、微调与生态实操</small></li>
+        <li><span class="resource-type">课程·实践</span><a href="https://huggingface.co/learn/agents-course/unit0/introduction" rel="noopener noreferrer" target="_blank">Hugging Face AI Agents Course</a><small>07 Agent 工程：工具调用、RAG 与多步工作流入门</small></li>
+        <li><span class="resource-type">课程·工程</span><a href="https://madewithml.com/" rel="noopener noreferrer" target="_blank">Made With ML</a><small>08–09 评估与工程化：实验追踪、测试、部署与生产复现</small></li>
+      </ul>
+    </section>
+    <section id="related" class="section route" aria-labelledby="related-title">
+      <h2 id="related-title">相关学科</h2>
+      <nav class="subject-related" aria-label="相关学习路线">
+        <a href="../mathematics-statistics/">数学与统计</a>
+        <a href="../computer-science/">计算机科学</a>
+        <a href="../quantitative-research/">量化研究与交易</a>
+      </nav>
+    </section>
+  </main>
+</body>
+</html>
