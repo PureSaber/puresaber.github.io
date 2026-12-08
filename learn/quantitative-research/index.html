@@ -34,7 +34,6 @@
     <nav class="section-links" aria-label="本页目录">
       <a href="#topics">知识模块</a>
       <a href="#sequence">学习顺序</a>
-      <a href="#practice">实践任务</a>
       <a href="#resources">学习资源</a>
       <a href="#related">相关学科</a>
     </nav>
@@ -45,87 +44,80 @@
         <article class="project subject-topic">
           <h3><span class="topic-number">01</span>研究方法与假设</h3>
           <p class="english" lang="en">Research Design</p>
-          <p class="description">研究问题、基准假设、实验设计、样本内外划分与预注册思路。</p>
-          <p class="goal"><strong>目标：</strong>让每个策略结论都能被验证和反驳。</p>
+          <p class="description">研究问题、基准假设、实验设计、样本内外划分、预注册与多重检验边界。</p>
+          <p class="goal"><strong>目标：</strong>让每个策略结论都能被验证、复现和反驳。</p>
         </article>
         <article class="project subject-topic">
           <h3><span class="topic-number">02</span>行情数据与数据质量</h3>
-          <p class="english" lang="en">Market Data</p>
-          <p class="description">复权、合约换月、交易日历、时区、缺失值、幸存者偏差与未来函数。</p>
-          <p class="goal"><strong>目标：</strong>形成无未来信息泄漏的数据链路。</p>
+          <p class="english" lang="en">Market Data &amp; Point-in-Time</p>
+          <p class="description">复权、合约换月、交易日历、点时数据（Point-in-Time）、幸存者偏差与未来函数。</p>
+          <p class="goal"><strong>目标：</strong>形成无未来信息泄漏、口径可追溯的数据链路。</p>
         </article>
         <article class="project subject-topic">
-          <h3><span class="topic-number">03</span>统计分析与信号</h3>
-          <p class="english" lang="en">Signals &amp; Factors</p>
-          <p class="description">动量、反转、波动率、价量因子、标准化与信号稳定性。</p>
-          <p class="goal"><strong>目标：</strong>能区分信号有效性与偶然拟合。</p>
+          <h3><span class="topic-number">03</span>横截面因子与信号</h3>
+          <p class="english" lang="en">Cross-Sectional Factors &amp; Signals</p>
+          <p class="description">动量、反转、价值质量与价量因子、去极值、行业市值中性化、IC/IR 与分层回测。</p>
+          <p class="goal"><strong>目标：</strong>区分真实截面预测力与风格暴露或偶然拟合。</p>
         </article>
         <article class="project subject-topic">
-          <h3><span class="topic-number">04</span>CTA 与中低频择时</h3>
-          <p class="english" lang="en">CTA &amp; Timing</p>
-          <p class="description">趋势跟踪、突破、时间序列动量、股指期货与商品期货择时。</p>
-          <p class="goal"><strong>目标：</strong>构建具备明确持仓与风控规则的策略。</p>
+          <h3><span class="topic-number">04</span>CTA、择时与统计套利</h3>
+          <p class="english" lang="en">CTA, Timing &amp; Stat Arb</p>
+          <p class="description">趋势跟踪、突破、时间序列动量、股指与商品期货择时、协整配对与跨品种价差。</p>
+          <p class="goal"><strong>目标：</strong>构建具备明确信号、持仓与止损规则的时序与相对价值策略。</p>
         </article>
         <article class="project subject-topic">
-          <h3><span class="topic-number">05</span>金融计量与时间序列</h3>
-          <p class="english" lang="en">Financial Econometrics</p>
-          <p class="description">平稳性、异方差、波动率模型、结构变化与滚动估计。</p>
-          <p class="goal"><strong>目标：</strong>选择与检验时间序列模型。</p>
+          <h3><span class="topic-number">05</span>实证计量与量化机器学习</h3>
+          <p class="english" lang="en">Empirical Methods &amp; Quant ML</p>
+          <p class="description">厚尾与波动率聚集、Fama-MacBeth 截面回归、特征工程、时序交叉验证（Purged K-Fold）与防泄漏。</p>
+          <p class="goal"><strong>目标：</strong>在低信噪比金融数据上正确做实证检验与机器学习建模。</p>
         </article>
         <article class="project subject-topic">
           <h3><span class="topic-number">06</span>回测与验证</h3>
           <p class="english" lang="en">Backtesting &amp; Validation</p>
-          <p class="description">事件驱动回测、样本外检验、Walk-forward、交易成本与参数敏感性。</p>
-          <p class="goal"><strong>目标：</strong>区分回测收益与可信的研究结果。</p>
+          <p class="description">事件驱动回测、Walk-forward、交易成本、换手衰减、参数敏感性与过拟合校正（Deflated Sharpe）。</p>
+          <p class="goal"><strong>目标：</strong>区分纸面回测收益与经得起样本外检验的研究结果。</p>
         </article>
         <article class="project subject-topic">
           <h3><span class="topic-number">07</span>组合构建与风险</h3>
           <p class="english" lang="en">Portfolio &amp; Risk</p>
-          <p class="description">波动率目标、风险预算、相关性、杠杆、回撤、压力测试与归因。</p>
-          <p class="goal"><strong>目标：</strong>解释组合风险并设定约束。</p>
+          <p class="description">波动率目标、风险预算、风格暴露控制、换手惩罚、杠杆、回撤、压力测试与归因。</p>
+          <p class="goal"><strong>目标：</strong>把单一信号落成风险受控、成本合理的投资组合。</p>
         </article>
         <article class="project subject-topic">
           <h3><span class="topic-number">08</span>交易执行与市场机制</h3>
           <p class="english" lang="en">Execution &amp; Microstructure</p>
-          <p class="description">订单类型、滑点、手续费、成交限制、合约规则与容量。</p>
-          <p class="goal"><strong>目标：</strong>估计策略从信号到成交的损耗。</p>
+          <p class="description">订单类型、滑点、手续费、TWAP/VWAP 执行基准、成交限制、合约规则与容量估计。</p>
+          <p class="goal"><strong>目标：</strong>量化策略从信号生成到真实成交之间的损耗与容量上限。</p>
         </article>
         <article class="project subject-topic">
           <h3><span class="topic-number">09</span>论文复现与研究报告</h3>
           <p class="english" lang="en">Replication &amp; Reporting</p>
-          <p class="description">论文拆解、数据口径、指标定义、实验日志、代码仓库与可复现报告。</p>
-          <p class="goal"><strong>目标：</strong>让第三方可以核对数据、代码与结论。</p>
+          <p class="description">论文拆解、数据口径、指标定义、实验日志、代码仓库与可复现研究报告。</p>
+          <p class="goal"><strong>目标：</strong>让第三方可以独立核对数据、代码、指标与结论差异。</p>
         </article>
       </div>
     </section>
     <section id="sequence" class="section route" aria-labelledby="sequence-title">
       <h2 id="sequence-title">建议学习顺序</h2>
       <ol class="steps">
-        <li><strong>研究基础：</strong>补概率统计、时间序列、Python、金融产品及交易机制基础。</li>
-        <li><strong>数据管道：</strong>处理行情、合约换月、手续费和时钟口径，先构建基准数据集。</li>
-        <li><strong>单策略验证：</strong>从一个简单趋势或均值回归假设开始，明确规则和基准。</li>
-        <li><strong>稳健性与风险：</strong>检验样本外结果、成本、分市场表现、回撤与参数敏感性。</li>
-        <li><strong>研究复现与汇报：</strong>用可运行代码、数据说明、实验表格和复核清单完成研究档案。</li>
-      </ol>
-    </section>
-    <section id="practice" class="section route" aria-labelledby="practice-title">
-      <h2 id="practice-title">实践与验收</h2>
-      <p>保存数据处理、策略代码和实验结果，便于复核研究过程。</p>
-      <ol class="steps">
-        <li><strong>CTA 基准策略：</strong>实现一个股指或商品期货时间序列动量基准，写清换月、信号时间、成交时间及单边费用。</li>
-        <li><strong>策略稳健性检验：</strong>对同一策略做滚动样本外检验与参数扰动，分析策略失效情境与回测偏差。</li>
-        <li><strong>论文复现包：</strong>交付实验 README、数据字典、运行脚本、指标对照表和结论差异归因。</li>
+        <li><strong>数据防泄漏管道：</strong>先搞定复权、换月、交易日历与点时数据口径，搭出无未来函数的基准数据集。</li>
+        <li><strong>单因子与单策略验证：</strong>分别用一个横截面因子（看 IC/IR 与分层）和一个简单 CTA 趋势规则走通从假设到信号的闭环。</li>
+        <li><strong>回测成本与过拟合检验：</strong>加入手续费、滑点、Walk-forward 与多重检验校正，区分真实信号与参数拟合。</li>
+        <li><strong>组合风控与执行损耗：</strong>加入风格中性化、波动率目标、换手惩罚与容量估计，评估实盘可落地性。</li>
+        <li><strong>实证 ML 与研究复现：</strong>在严格的时序切分下引入机器学习特征，并把完整代码、数据口径与实验日志沉淀为可复现档案。</li>
       </ol>
     </section>
     <section id="resources" class="section route" aria-labelledby="resources-title">
       <h2 id="resources-title">学习资源</h2>
       <ul class="subject-resource-list">
-        <li><span class="resource-type">文档·研究</span><a href="https://www.quantconnect.com/docs/v2/research-environment/key-concepts/research-engine" rel="noopener noreferrer" target="_blank">QuantConnect 研究环境</a><small>研究与实验平台文档</small></li>
-        <li><span class="resource-type">代码·引擎</span><a href="https://github.com/QuantConnect/Lean" rel="noopener noreferrer" target="_blank">QuantConnect LEAN</a><small>开源回测与交易引擎</small></li>
-        <li><span class="resource-type">论文·研究</span><a href="https://www.aqr.com/Insights/Research" rel="noopener noreferrer" target="_blank">AQR Research</a><small>系统投资与资产配置研究</small></li>
-        <li><span class="resource-type">论文·检索</span><a href="https://www.ssrn.com/" rel="noopener noreferrer" target="_blank">SSRN</a><small>金融与计量研究文献</small></li>
-        <li><span class="resource-type">数据·宏观</span><a href="https://fred.stlouisfed.org/" rel="noopener noreferrer" target="_blank">FRED</a><small>宏观经济时间序列</small></li>
-        <li><span class="resource-type">数据·官方</span><a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" rel="noopener noreferrer" target="_blank">CFTC Commitments of Traders</a><small>期货市场持仓报告</small></li>
+        <li><span class="resource-type">书籍·在线</span><a href="https://www.tidy-finance.org/" rel="noopener noreferrer" target="_blank">Tidy Finance with Python</a><small>03/05/07 实证资产定价：免费开源书，涵盖因子构建、组合排序与回测</small></li>
+        <li><span class="resource-type">课程·讲义</span><a href="https://python.quantecon.org/intro.html" rel="noopener noreferrer" target="_blank">QuantEcon Python Lectures</a><small>05 量化计算：开源量化经济与时间序列建模讲义及代码</small></li>
+        <li><span class="resource-type">代码·开源</span><a href="https://github.com/stefan-jansen/machine-learning-for-trading" rel="noopener noreferrer" target="_blank">ML for Algorithmic Trading</a><small>05/06 量化机器学习：特征工程、时序交叉验证与策略代码库</small></li>
+        <li><span class="resource-type">代码·引擎</span><a href="https://github.com/QuantConnect/Lean" rel="noopener noreferrer" target="_blank">QuantConnect LEAN</a><small>06/08 回测引擎：开源事件驱动回测与实盘交易框架</small></li>
+        <li><span class="resource-type">论文·研究</span><a href="https://www.aqr.com/Insights/Research" rel="noopener noreferrer" target="_blank">AQR Research</a><small>03/04/07 机构研究：系统性因子投资、趋势跟踪与资产配置论文</small></li>
+        <li><span class="resource-type">论文·检索</span><a href="https://www.ssrn.com/" rel="noopener noreferrer" target="_blank">SSRN</a><small>09 文献复现：金融实证与量化研究预印本检索</small></li>
+        <li><span class="resource-type">数据·宏观</span><a href="https://fred.stlouisfed.org/" rel="noopener noreferrer" target="_blank">FRED</a><small>02/04 宏观序列：美联储官方宏观经济与利率历史数据</small></li>
+        <li><span class="resource-type">数据·官方</span><a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" rel="noopener noreferrer" target="_blank">CFTC Commitments of Traders</a><small>02/04 期货持仓：美国商品与金融期货官方持仓报告</small></li>
       </ul>
     </section>
     <section id="related" class="section route" aria-labelledby="related-title">
