@@ -32,17 +32,27 @@ function followLegacyLink() {
   }
 }
 
-function toResult(entry, catalog, category, group, anchor, parentName = "", metadata = null) {
+function getMcpBadge(mcp) {
+  const roles = mcp?.roles ?? [];
+  if (!roles.length) return null;
+  if (roles.includes("client") && roles.includes("server")) return { cls: "both", label: "MCP 双向" };
+  if (roles.includes("client")) return { cls: "client", label: "MCP 客户端" };
+  return { cls: "server", label: "官方 MCP" };
+}
+
+function toResult(entry, catalog, category, group, anchor, parentName = "", metadata = null, mcp = null) {
   const target = new URL(catalog.url);
   target.hash = anchor;
   const label = catalog.title + " · " + group;
   const summary = plainText(entry.summary);
+  const mcpBadge = getMcpBadge(mcp);
   const keywords = normalize([
     label, category.title, parentName, plainText(entry.name), entry.alias, summary, entry.type, entry.url,
     entry.docs?.label, entry.usage?.example, ...(entry.integrations ?? []).map(integration => integration.host),
+    ...(mcp?.roles ?? []), mcpBadge ? `mcp model context protocol ${mcpBadge.label}` : "",
     ...(metadata?.ecosystems ?? []), ...(metadata?.functions ?? []), metadata?.kind,
   ].join(" "));
-  return { entry, label, target, summary, keywords };
+  return { entry, label, target, summary, keywords, mcp };
 }
 
 async function loadIndex() {
@@ -52,18 +62,19 @@ async function loadIndex() {
   const entries = [];
   const catalogData = data.catalog ?? data;
   const componentData = data.components ?? {};
+  const mcpData = data.mcp ?? {};
   for (const [catalogId, catalog] of catalogs) {
     for (const category of Object.values(catalog.categories)) {
       for (const [groupId, group] of Object.entries(category.groups)) {
         if (catalogId === "components") {
           for (const metadata of componentData[groupId] ?? []) {
             const entry = (catalogData[metadata.source_group] ?? []).find(item => item.component_id === metadata.id);
-            if (entry) entries.push(toResult(entry, catalog, category, group, "component-" + metadata.id, "", metadata));
+            if (entry) entries.push(toResult(entry, catalog, category, group, "component-" + metadata.id, "", metadata, mcpData[entry.name] ?? null));
           }
           continue;
         }
         for (const entry of catalogData[groupId] ?? []) {
-          entries.push(toResult(entry, catalog, category, group, entry.anchor ? `tool-${entry.anchor}` : groupId));
+          entries.push(toResult(entry, catalog, category, group, entry.anchor ? `tool-${entry.anchor}` : groupId, "", null, mcpData[entry.name] ?? null));
           for (const extension of entry.extensions ?? []) {
             entries.push(toResult(extension, catalog, category, group, "extensions", entry.name));
           }
@@ -74,7 +85,7 @@ async function loadIndex() {
   return entries;
 }
 
-function resultCard({ entry, label, target, summary }) {
+function resultCard({ entry, label, target, summary, mcp }) {
   const card = document.createElement("li");
   const title = document.createElement("h3");
   title.className = "card-title-with-icon";
@@ -102,6 +113,14 @@ function resultCard({ entry, label, target, summary }) {
   categoryLink.href = target;
   categoryLink.textContent = label;
   details.append(categoryLink);
+  const mcpBadge = getMcpBadge(mcp);
+  if (mcpBadge && mcp?.url) {
+    const badge = document.createElement("a");
+    badge.className = `mcp-badge mcp-badge--${mcpBadge.cls}`;
+    badge.href = mcp.url;
+    badge.textContent = `${mcpBadge.label} ↗`;
+    details.append(badge);
+  }
   card.append(title, description, details);
   return card;
 }
