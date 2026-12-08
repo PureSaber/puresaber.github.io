@@ -1,0 +1,96 @@
+"OpenCode":
+  roles: [client]
+  url: https://opencode.ai/docs/mcp-servers/
+"Claude":
+  roles: [client]
+  url: https://modelcontextprotocol.io/quickstart/user
+"Claude Code":
+  roles: [client, server]
+  url: https://code.claude.com/docs/en/mcp
+"Codex":
+  roles: [client, server]
+  url: https://developers.openai.com/codex/mcp/
+"Google Antigravity（agy）":
+  roles: [client]
+  url: https://antigravity.google/docs/mcp
+"ChatGPT":
+  roles: [client]
+  url: https://platform.openai.com/docs/mcp
+"Visual Studio Code":
+  roles: [client]
+  url: https://code.visualstudio.com/docs/copilot/chat/mcp-servers
+"Cursor":
+  roles: [client]
+  url: https://docs.cursor.com/context/model-context-protocol
+"IntelliJ IDEA":
+  roles: [client, server]
+  url: https://www.jetbrains.com/help/idea/mcp-server.html
+"PyCharm":
+  roles: [client, server]
+  url: https://www.jetbrains.com/help/pycharm/mcp-server.html
+"DataGrip":
+  roles: [client, server]
+  url: https://www.jetbrains.com/help/datagrip/mcp-server.html
+"Visual Studio":
+  roles: [client]
+  url: https://learn.microsoft.com/en-us/visualstudio/ide/mcp-servers
+"TRAE":
+  roles: [client]
+  url: https://docs.trae.ai/ide/model-context-protocol
+"GitHub":
+  roles: [server]
+  url: https://github.com/github/github-mcp-server
+"GitLab":
+  roles: [server]
+  url: https://docs.gitlab.com/user/model_context_protocol/mcp_server/
+"Docker":
+  roles: [server]
+  url: https://docs.docker.com/ai/mcp-catalog-and-toolkit/
+"Docker Desktop":
+  roles: [server]
+  url: https://docs.docker.com/ai/mcp-catalog-and-toolkit/
+"Vercel CLI":
+  roles: [server]
+  url: https://vercel.com/docs/agent-resources/vercel-mcp
+"Supabase":
+  roles: [server]
+  url: https://github.com/supabase/mcp
+"Cloudflare":
+  roles: [server]
+  url: https://github.com/cloudflare/mcp-server-cloudflare
+"Netlify":
+  roles: [server]
+  url: https://github.com/netlify/netlify-mcp
+"Apifox":
+  roles: [server]
+  url: https://docs.apifox.com/apifox-mcp-server
+"redis-cli":
+  roles: [server]
+  url: https://redis.io/docs/latest/integrate/redis-mcp/
+"MLflow":
+  roles: [server]
+  url: https://mlflow.org/docs/latest/genai/mcp/
+"Hugging Face Hub":
+  roles: [server]
+  url: https://huggingface.co/docs/hub/agents-mcp
+"Notion":
+  roles: [server]
+  url: https://github.com/makenotion/notion-mcp-server
+"Todoist":
+  roles: [server]
+  url: https://www.todoist.com/ai-tools
+"飞书（Lark）":
+  roles: [server]
+  url: https://github.com/larksuite/lark-openapi-mcp
+"Slack":
+  roles: [server]
+  url: https://docs.slack.dev/ai/slack-mcp-server
+"Google Chrome":
+  roles: [server]
+  url: https://github.com/ChromeDevTools/chrome-devtools-mcp
+"Figma":
+  roles: [server]
+  url: https://developers.figma.com/docs/figma-mcp-server/
+"Canva":
+  roles: [server]
+  url: https://www.canva.dev/docs/apps/mcp/
