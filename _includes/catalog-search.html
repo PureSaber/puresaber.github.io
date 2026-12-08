@@ -12,6 +12,13 @@
       <option value="Linux">Linux 可用</option>
       <option value="Web">Web 可用</option>
     </select>
+    <select id="tool-mcp" aria-label="按 MCP 支持筛选" aria-controls="tools">
+      <option value="">MCP：全部</option>
+      <option value="any">支持 MCP</option>
+      <option value="client">MCP 客户端</option>
+      <option value="server">官方 MCP</option>
+      <option value="both">MCP 双向</option>
+    </select>
     {% elsif page.catalog == 'components' %}
     <select id="component-kind" aria-label="按组件类型筛选" aria-controls="components"><option value="">全部类型</option></select>
     <select id="component-ecosystem" aria-label="按技术生态筛选" aria-controls="components"><option value="">全部生态</option></select>

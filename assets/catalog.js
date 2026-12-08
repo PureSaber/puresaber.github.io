@@ -2,6 +2,7 @@ const search = document.querySelector("#catalog-search");
 const query = document.querySelector("#catalog-query");
 const clear = document.querySelector("#clear-search");
 const platformSelect = document.querySelector("#tool-platform");
+const mcpSelect = document.querySelector("#tool-mcp");
 const status = document.querySelector("#search-status");
 const componentKind = document.querySelector("#component-kind");
 const componentEcosystem = document.querySelector("#component-ecosystem");
@@ -113,10 +114,13 @@ function indexCard(card, labels, inheritedPlatforms = []) {
     .map((child) => (child.matches(".catalog-card-heading") ? child.firstElementChild : child).textContent)
     .join(" ");
   const link = card.querySelector("a");
+  const mcpRoles = card.dataset.mcp ? card.dataset.mcp.split(" ") : [];
+  const mcpKeywords = mcpRoles.length ? `mcp model context protocol ${mcpRoles.join(" ")}` : "";
   return {
     element: card,
     platforms: card.dataset.hosts?.split("|") ?? card.dataset.platforms?.split(" ") ?? inheritedPlatforms,
-    keywords: normalize([...labels, content, card.dataset.originalLabels ?? "", card.dataset.alias ?? "", link?.getAttribute("href")].join(" ")),
+    mcpRoles,
+    keywords: normalize([...labels, content, card.dataset.originalLabels ?? "", card.dataset.alias ?? "", mcpKeywords, link?.getAttribute("href")].join(" ")),
   };
 }
 
@@ -166,9 +170,17 @@ const sections = Array.from(document.querySelectorAll(".catalog-section"), (sect
   })),
 }));
 
+function matchesMcp(roles, filter) {
+  if (!filter) return true;
+  if (filter === "any") return roles.length > 0;
+  if (filter === "both") return roles.includes("client") && roles.includes("server");
+  return roles.includes(filter);
+}
+
 function matchesCard(card, terms, platform) {
   const element = card.element;
   return (!platform || card.platforms.includes(platform))
+    && matchesMcp(card.mcpRoles, mcpSelect?.value)
     && (!componentKind?.value || element.dataset.kind === componentKind.value)
     && (!componentEcosystem?.value || (element.dataset.ecosystems || "").split("|").includes(componentEcosystem.value))
     && (!componentFunction?.value || (element.dataset.functions || "").split("|").includes(componentFunction.value))
@@ -187,7 +199,7 @@ function filterCard(card, terms, platform, matched) {
   if (card.members) {
     for (const member of card.members) memberCount += filterCard(member, terms, platform, matched);
     card.family.hidden = memberCount === 0;
-    if ((terms.length || platform) && memberCount) card.family.open = true;
+    if ((terms.length || platform || mcpSelect?.value) && memberCount) card.family.open = true;
   }
 
   let extensionCount = 0;
@@ -247,7 +259,7 @@ function filterCatalog() {
   const total = matched.size;
   filtering = terms.length > 0;
   clear.hidden = query.value === "";
-  const componentFiltered = Boolean(componentKind?.value || componentEcosystem?.value || componentFunction?.value);
+  const componentFiltered = Boolean(mcpSelect?.value || componentKind?.value || componentEcosystem?.value || componentFunction?.value);
   if (!filtering && !platform && !componentFiltered) {
     status.textContent = "共 " + total + " 项";
   } else if (total === 0) {
@@ -265,6 +277,7 @@ function revealTarget(hash) {
   if (wasHidden) {
     query.value = "";
     if (platformSelect) platformSelect.value = "";
+    if (mcpSelect) mcpSelect.value = "";
     for (const control of [componentKind, componentEcosystem, componentFunction]) if (control) control.value = "";
     filterCatalog();
   }
@@ -444,6 +457,7 @@ function initializeSidebar() {
 
 query.addEventListener("input", filterCatalog);
 platformSelect?.addEventListener("change", filterCatalog);
+mcpSelect?.addEventListener("change", filterCatalog);
 for (const control of [componentKind, componentEcosystem, componentFunction]) control?.addEventListener("change", filterCatalog);
 clear.addEventListener("click", () => {
   query.value = "";

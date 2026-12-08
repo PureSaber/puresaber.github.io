@@ -146,7 +146,7 @@ code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .91em; 
 .search-row :focus-visible, summary:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
 .search-row:has(#tool-platform) { flex-wrap: wrap; align-items: center; }
 .search-row:has(#tool-platform) input { flex: 1 1 12rem; min-width: 0; }
-#tool-platform {
+#tool-platform, #tool-mcp {
   min-height: 2.75rem;
   padding: .35rem .5rem;
   color: var(--green);
@@ -450,3 +450,22 @@ code { font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: .91em; 
 @media (max-width: 35rem) {
   #components .search-row select { flex-basis: calc(50% - .5rem); }
 }
+
+.card-details a.mcp-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .2rem;
+  padding: .06rem .45rem;
+  border-radius: .35rem;
+  border: 1px solid transparent;
+  font-size: .74rem;
+  font-weight: 650;
+  line-height: 1.45;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.card-details a.mcp-badge:hover { filter: brightness(.95); text-decoration: none; }
+.card-details a.mcp-badge--client { background: #e4efe8; color: #1c4c39; border-color: #bdd4c5; }
+.card-details a.mcp-badge--server { background: #ebe7f4; color: #433262; border-color: #d2c8e6; }
+.card-details a.mcp-badge--both { background: #e2edf3; color: #1e4258; border-color: #bfd5e2; }
+.card-details a.mcp-badge > span { padding: 0; background: transparent; border-radius: 0; }
