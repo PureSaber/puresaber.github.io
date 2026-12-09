@@ -50,7 +50,7 @@
         <article class="project subject-topic">
           <h3><span class="topic-number">02</span>行情数据与数据质量</h3>
           <p class="english" lang="en">Market Data &amp; Point-in-Time</p>
-          <p class="description">复权、合约换月、交易日历、点时数据（Point-in-Time）、幸存者偏差与未来函数。</p>
+          <p class="description">复权、合约换月、交易日历、财报公告日点时对齐（Point-in-Time）、幸存者偏差与未来函数。</p>
           <p class="goal"><strong>目标：</strong>形成无未来信息泄漏、口径可追溯的数据链路。</p>
         </article>
         <article class="project subject-topic">
@@ -80,7 +80,7 @@
         <article class="project subject-topic">
           <h3><span class="topic-number">07</span>组合构建与风险</h3>
           <p class="english" lang="en">Portfolio &amp; Risk</p>
-          <p class="description">多因子风险模型（如 Barra 风格/行业暴露与特质风险分解）、波动率目标、风险预算、换手惩罚、杠杆与业绩归因。</p>
+          <p class="description">多因子风险模型（如 Barra 与 A 股 CH-3/CH-4 暴露及特质风险分解）、波动率目标、风险预算、换手惩罚、杠杆与业绩归因。</p>
           <p class="goal"><strong>目标：</strong>区分真实 Alpha 与风格暴露，把信号落成风险受控、成本合理的投资组合。</p>
         </article>
         <article class="project subject-topic">
@@ -90,7 +90,13 @@
           <p class="goal"><strong>目标：</strong>量化策略从信号生成到真实成交之间的损耗与容量上限。</p>
         </article>
         <article class="project subject-topic">
-          <h3><span class="topic-number">09</span>论文复现与研究报告</h3>
+          <h3><span class="topic-number">09</span>A 股微结构与跨市场定价</h3>
+          <p class="english" lang="en">A-Share Microstructure &amp; Cross-Market Pricing</p>
+          <p class="description">T+1 隔夜与日内分化、涨跌停磁吸效应与流动性断层、高散户换手下的短期反转与资金流、CH-3/CH-4 本土归因，以及 A/H 溢价与跨市场 Lead-Lag。</p>
+          <p class="goal"><strong>目标：</strong>理解制度差异与参与者结构如何制造可交易定价扭曲，并做跨市场信号迁移。</p>
+        </article>
+        <article class="project subject-topic">
+          <h3><span class="topic-number">10</span>论文复现与研究报告</h3>
           <p class="english" lang="en">Replication &amp; Reporting</p>
           <p class="description">论文拆解、数据口径、指标定义、实验日志、代码仓库与可复现研究报告。</p>
           <p class="goal"><strong>目标：</strong>让第三方可以独立核对数据、代码、指标与结论差异。</p>
@@ -103,7 +109,7 @@
         <li><strong>数据防泄漏管道：</strong>先搞定复权、换月、交易日历与点时数据口径，搭出无未来函数的基准数据集。</li>
         <li><strong>单因子与单策略验证：</strong>分别用一个横截面因子（看 IC/IR 与分层）和一个简单 CTA 趋势规则走通从假设到信号的闭环。</li>
         <li><strong>回测成本与过拟合检验：</strong>加入手续费、滑点、Walk-forward 与多重检验校正，区分真实信号与参数拟合。</li>
-        <li><strong>组合风控与执行损耗：</strong>加入风格中性化、波动率目标、换手惩罚与容量估计，评估实盘可落地性。</li>
+        <li><strong>组合风控与跨市场落地：</strong>加入风格中性化（Barra / CH-3）、波动率目标、换手惩罚与 A 股 T+1/涨跌停撮合约束，评估跨市场迁移与容量上限。</li>
         <li><strong>实证 ML 与研究复现：</strong>在严格的时序切分下引入机器学习特征，并把完整代码、数据口径与实验日志沉淀为可复现档案。</li>
       </ol>
     </section>
@@ -115,9 +121,11 @@
         <li><span class="resource-type">代码·开源</span><a href="https://github.com/stefan-jansen/machine-learning-for-trading" rel="noopener noreferrer" target="_blank">ML for Algorithmic Trading</a><small>05/06 量化机器学习：特征工程、时序交叉验证与策略代码库</small></li>
         <li><span class="resource-type">代码·引擎</span><a href="https://github.com/QuantConnect/Lean" rel="noopener noreferrer" target="_blank">QuantConnect LEAN</a><small>06/08 回测引擎：开源事件驱动回测与实盘交易框架</small></li>
         <li><span class="resource-type">论文·研究</span><a href="https://www.aqr.com/Insights/Research" rel="noopener noreferrer" target="_blank">AQR Research</a><small>03/04/07 机构研究：系统性因子投资、趋势跟踪与资产配置论文</small></li>
-        <li><span class="resource-type">论文·检索</span><a href="https://www.ssrn.com/" rel="noopener noreferrer" target="_blank">SSRN</a><small>09 文献复现：金融实证与量化研究预印本检索</small></li>
+        <li><span class="resource-type">论文·检索</span><a href="https://www.ssrn.com/" rel="noopener noreferrer" target="_blank">SSRN</a><small>10 文献复现：金融实证与量化研究预印本检索</small></li>
         <li><span class="resource-type">数据·宏观</span><a href="https://fred.stlouisfed.org/" rel="noopener noreferrer" target="_blank">FRED</a><small>02/04 宏观序列：美联储官方宏观经济与利率历史数据</small></li>
         <li><span class="resource-type">数据·官方</span><a href="https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm" rel="noopener noreferrer" target="_blank">CFTC Commitments of Traders</a><small>02/04 期货持仓：美国商品与金融期货官方持仓报告</small></li>
+        <li><span class="resource-type">论文·数据</span><a href="https://finance.wharton.upenn.edu/~stambaug/" rel="noopener noreferrer" target="_blank">China Factors (CH-3 / CH-4)</a><small>07/09 本土定价：Liu, Stambaugh &amp; Yuan (2019) A 股因子论文与公开数据</small></li>
+        <li><span class="resource-type">代码·开源</span><a href="https://github.com/microsoft/qlib" rel="noopener noreferrer" target="_blank">Microsoft Qlib</a><small>05/09 本土框架：微软开源量化平台，覆盖 A 股点时数据与树模型基线</small></li>
       </ul>
     </section>
     <section id="related" class="section route" aria-labelledby="related-title">
