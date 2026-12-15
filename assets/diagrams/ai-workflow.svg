@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1000" viewBox="0 0 900 1000" font-family="Arial,Microsoft YaHei,sans-serif"><title>个人 AI 工作体系 · 仓库分工与经验复用</title>
+<rect x="0" y="0" width="900" height="1000" rx="0" fill="#fbf9f3"/>
+<text x="44" y="48" font-size="16" fill="#a54224" font-weight="700" text-anchor="start" >PURESABER     /     FIELD GUIDE</text>
+<text x="856" y="48" font-size="17" fill="#506760" font-weight="400" text-anchor="end" >GitHub Pages   /   使用指南与仓库导航</text>
+<text x="42" y="119" font-size="51" fill="#172f2d" font-weight="700" text-anchor="start" >个人 AI 工作体系</text>
+<path d="M44 146H856" fill="none" stroke="#172f2d" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<text x="44" y="187" font-size="20" fill="#a54224" font-weight="700" text-anchor="start" >任务入口</text>
+<text x="212" y="187" font-size="22" fill="#172f2d" font-weight="700" text-anchor="start" >Codex   /   Cursor   /   Antigravity   /   Hermes Agent</text>
+<g id="methods" transform="translate(0 216)">
+<path d="M44 0H856" fill="none" stroke="#b2bdb3" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+<g id="symbol0" transform="translate(51 31)">
+<circle cx="49" cy="40" r="46" fill="#dcece1"/>
+<path d="M7 59l41 -20 41 20 -41 20Z" fill="#fbf9f3" stroke="#006654" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M7 43l41 -20 41 20 -41 20Z" fill="#fbf9f3" stroke="#006654" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M7 27l41 -20 41 20 -41 20Z" fill="#006654" stroke="#006654" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M33 27l15 -7 15 7 -15 7Z" fill="none" stroke="#fbf9f3" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<text x="176" y="55" font-size="21" fill="#006654" font-weight="700" text-anchor="start" font-family="Georgia">01</text>
+<text x="218" y="56" font-size="28" fill="#006654" font-weight="700" text-anchor="start" >方法</text>
+<text x="176" y="98" font-size="23" fill="#172f2d" font-weight="400" text-anchor="start" >这类任务怎么做？</text>
+<text x="451" y="42" font-size="26" fill="#172f2d" font-weight="700" text-anchor="start" >agent-toolkit</text>
+<text x="451" y="80" font-size="22" fill="#506760" font-weight="400" text-anchor="start" >工作规则与专项技能</text>
+<text x="451" y="114" font-size="22" fill="#506760" font-weight="400" text-anchor="start" >角色分工、模型选择与工具接入</text>
+</g>
+<g id="experience" transform="translate(0 358)">
+<path d="M44 0H856" fill="none" stroke="#b2bdb3" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+<g id="symbol1" transform="translate(51 31)">
+<circle cx="49" cy="40" r="46" fill="#f9dfcf"/>
+<path d="M12 21l49 0 0 55 -49 0Z" fill="#99402a" stroke="#99402a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M24 14l49 0 0 55 -49 0Z" fill="#99402a" stroke="#99402a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M36 7l49 0 0 55 -49 0Z" fill="#fbf9f3" stroke="#99402a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M45 22h30M45 31h22M45 40h12" fill="none" stroke="#99402a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<text x="176" y="55" font-size="21" fill="#99402a" font-weight="700" text-anchor="start" font-family="Georgia">02</text>
+<text x="218" y="56" font-size="28" fill="#99402a" font-weight="700" text-anchor="start" >经验</text>
+<text x="176" y="98" font-size="23" fill="#172f2d" font-weight="400" text-anchor="start" >上次怎么解决的？</text>
+<text x="451" y="42" font-size="26" fill="#172f2d" font-weight="700" text-anchor="start" >hermes-personal-hub</text>
+<text x="451" y="80" font-size="22" fill="#506760" font-weight="400" text-anchor="start" >Hermes 记忆与历史会话</text>
+<text x="451" y="114" font-size="22" fill="#506760" font-weight="400" text-anchor="start" >检索经验、跟踪任务、接续项目</text>
+</g>
+<g id="knowledge" transform="translate(0 500)">
+<path d="M44 0H856" fill="none" stroke="#b2bdb3" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" />
+<g id="symbol2" transform="translate(51 31)">
+<circle cx="49" cy="40" r="46" fill="#e1e5f4"/>
+<path d="M9 11Q29 7 48 21Q65 7 87 11V64Q66 60 48 75Q30 60 9 64Z" fill="#fbf9f3" stroke="#394c8b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M48 21V75Q30 60 9 64V11Q29 7 48 21Z" fill="#394c8b" stroke="#394c8b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M58 29l19 -6M58 41l19 -6M58 53l13 -5" fill="none" stroke="#394c8b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+</g>
+<text x="176" y="55" font-size="21" fill="#394c8b" font-weight="700" text-anchor="start" font-family="Georgia">03</text>
+<text x="218" y="56" font-size="28" fill="#394c8b" font-weight="700" text-anchor="start" >知识</text>
+<text x="176" y="98" font-size="23" fill="#172f2d" font-weight="400" text-anchor="start" >去哪里查原始资料？</text>
+<text x="451" y="42" font-size="26" fill="#172f2d" font-weight="700" text-anchor="start" >专业笔记库</text>
+<text x="451" y="80" font-size="22" fill="#506760" font-weight="400" text-anchor="start" >knowledge-vault  /  ops-notes</text>
+<text x="451" y="114" font-size="22" fill="#506760" font-weight="400" text-anchor="start" >quant-research-notes</text>
+</g>
+<path d="M44 642H856" fill="none" stroke="#172f2d" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<g id="support" transform="translate(0 685)">
+<text x="44" y="0" font-size="21" fill="#a54224" font-weight="700" text-anchor="start" >业务仓库</text>
+<text x="157" y="0" font-size="21" fill="#172f2d" font-weight="400" text-anchor="start" >项目约定、源码与测试</text>
+<text x="44" y="34" font-size="21" fill="#a54224" font-weight="700" text-anchor="start" >运行支持</text>
+<text x="157" y="34" font-size="21" fill="#172f2d" font-weight="400" text-anchor="start" >ai-control-plane 管理模型接入，React_TaskSolver 编排多轮任务</text>
+</g>
+<rect x="0" y="750" width="900" height="178" rx="0" fill="#ecefe6"/>
+<g id="example" transform="translate(0 798)">
+<text x="44" y="0" font-size="22" fill="#172f2d" font-weight="700" text-anchor="start" >修复一个 Bug 后，哪些内容值得留下？</text>
+<text x="855" y="0" font-size="17" fill="#506760" font-weight="400" text-anchor="end" >建议流程 · 人工筛选</text>
+<text x="44" y="45" font-size="22" fill="#172f2d" font-weight="700" text-anchor="start" >业务仓库</text>
+<text x="44" y="76" font-size="21" fill="#172f2d" font-weight="400" text-anchor="start" >提交修复和回归测试</text>
+<path d="M215 38h52m-8 -7l8 7 -8 7" fill="none" stroke="#506760" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="312" y="45" font-size="22" fill="#99402a" font-weight="700" text-anchor="start" >Hermes Hub</text>
+<text x="312" y="76" font-size="21" fill="#172f2d" font-weight="400" text-anchor="start" >记录触发条件、原因与反例</text>
+<path d="M534 38h52m-8 -7l8 7 -8 7" fill="none" stroke="#506760" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="624" y="45" font-size="22" fill="#006654" font-weight="700" text-anchor="start" >agent-toolkit</text>
+<text x="624" y="76" font-size="21" fill="#172f2d" font-weight="400" text-anchor="start" >多次验证后提炼成技能</text>
+</g>
+<text x="44" y="971" font-size="19" fill="#506760" font-weight="400" text-anchor="start" >图中按职责分组。不同客户端之间共享经验，需要单独配置。</text>
+</svg>

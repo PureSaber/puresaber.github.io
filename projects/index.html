@@ -31,6 +31,10 @@
     .section-count { color:var(--muted); font-size:.75em; font-weight:450; }
     .section[hidden], .project[hidden] { display:none !important; }
     .no-projects { margin-top:1.3rem; color:var(--muted); }
+    .ai-guide { margin:1.2rem 0; padding:1.3rem 1.5rem; background:#ecefe6; color:#172f2d; border-left:4px solid #006654; }
+    .ai-guide h2 { margin:0; font-size:1.4rem; }
+    .ai-guide p { margin:.6rem 0; }
+    .ai-guide a { color:#006654; font-weight:700; }
   </style>
   <script defer>
     document.addEventListener('DOMContentLoaded', () => {
@@ -84,6 +88,11 @@
     </div>
   </header>
   <main id="main" class="wrap">
+    <aside class="ai-guide" aria-label="个人 AI 工作指南">
+      <h2>个人 AI 工作指南</h2>
+      <p>第一次配置 Agent，或想找回上次解决问题的记录？从这里了解工作规则、历史经验和专业笔记分别放在哪里。</p>
+      <a href="../guides/ai-workflow/">查看架构图与使用场景 →</a>
+    </aside>
     <div class="portfolio-summary" aria-label="仓库总览"><span>全部 <strong>86</strong></span><span>公开 <strong>29</strong></span><span>私有 <strong>57</strong></span><span>已归档 <strong>2</strong></span></div>
     <div class="portfolio-controls" role="search" aria-label="筛选项目仓库">
       <label for="project-search">搜索项目</label>
@@ -397,7 +406,7 @@
         </article>
         <article class="project" data-repo="agent-toolkit" data-visibility="private" data-archived="false">
           <div class="project-head"><h3>agent-toolkit</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <p>个人 AI 技能、角色、规则和工具配置库。</p>
+          <p>为 Codex、Cursor 和 Antigravity 管理共享规则、可选技能和工具接入说明。</p>
           <div class="project-links"><a href="https://github.com/PureSaber/agent-toolkit">查看仓库</a></div>
         </article>
         <article class="project" data-repo="saberbot" data-visibility="private" data-archived="false">
@@ -427,7 +436,7 @@
         </article>
         <article class="project" data-repo="hermes-personal-hub" data-visibility="private" data-archived="false">
           <div class="project-head"><h3>hermes-personal-hub</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <p>个人 AI 助手管理服务，整合任务、检索和研究流程。</p>
+          <p>管理长期偏好、任务进度与个人资料，按需查阅以往的处理经验。</p>
           <div class="project-links"><a href="https://github.com/PureSaber/hermes-personal-hub">查看仓库</a></div>
         </article>
       </div>

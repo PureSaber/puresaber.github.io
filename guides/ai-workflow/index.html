@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>个人 AI 工作体系 · Kurage</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fbf9f3;color:#172f2d;font:17px/1.8 "Microsoft YaHei",sans-serif}
+main,nav{max-width:1120px;margin:28px auto;padding:0 32px}
+nav{display:flex;gap:18px;font-size:16px}
+h1,h2,h3{line-height:1.4;margin:0 0 16px}
+h1{font-size:34px}
+h2{font-size:24px;margin-top:30px}
+p{margin:8px 0 16px}
+a{color:#006654;text-underline-offset:4px}
+small,.k{color:#99402a;font-weight:bold;font-size:14px;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:1fr 1.08fr;gap:38px;align-items:start}
+img{width:100%;height:auto;display:block}
+.figure{display:block;border:1px solid #dadcd1}
+aside{padding:20px 24px;background:#ecf0e7;border-left:4px solid #006654;margin-top:24px}
+aside p:last-child{margin:0}
+summary{cursor:pointer;font-weight:700;padding:12px 0}
+details{border-top:1px solid #bec9c0}
+details p{color:#405954;font-size:16px}
+footer{color:#54665e;font-size:14px;border-top:1px solid #bdc8bf;margin-top:36px;padding:16px 0}
+@media(max-width:760px){main,nav{padding:0 18px;margin:24px auto}.grid{display:flex;flex-direction:column;gap:22px}h1{font-size:28px}body{font-size:16px}}
+</style>
+</head>
+<body>
+<nav aria-label="站点导航"><a href="../../">首页</a><a href="../../projects/">项目与服务</a></nav>
+<main>
+<section>
+<div class="grid">
+<div>
+<div class="k">PURESABER　 /　 使用指南</div>
+<h1>个人 AI 工作体系</h1>
+<p>遇到问题时，先看你想找什么。查做法，打开 Toolkit。找上次的处理记录，去 Hermes。核对原始依据，回到专业笔记或项目源码。</p>
+<h2>这次该打开哪个仓库？</h2>
+<details open>
+<summary>我想给多个客户端加一条工作规则</summary>
+<p>在 agent-toolkit 的共享规则里维护通用约定。只对某个项目生效的要求，写进该项目的 AGENTS.md。</p>
+</details>
+<details >
+<summary>我想知道上次为什么这么改</summary>
+<p>先在 Hermes 查历史会话或已保存的经验，再对照当时的提交和测试。若没有记录，就从项目的提交历史查起。</p>
+</details>
+<details >
+<summary>我想核对研报里的原始数据</summary>
+<p>从 quant-research-notes 找研究记录和出处，再回原文核对区间、口径和计算方法。学习笔记放在 knowledge-vault，部署记录放在 ops-notes。</p>
+</details>
+<details >
+<summary>我想让其他项目也能复用这套做法</summary>
+<p>先把适用条件和反例写清楚。多次验证后，如果能整理出可重复执行的步骤、模板或脚本，再考虑放进 agent-toolkit。</p>
+</details>
+</div>
+<div>
+<a class="figure" href="../../assets/diagrams/ai-workflow.svg">
+<img src="../../assets/diagrams/ai-workflow.svg" width="900" height="1000" alt="个人 AI 工作体系，Toolkit 管理方法，Hermes Hub 管理经验，专业笔记库保存知识">
+</a>
+<small>点击架构图查看大图</small>
+</div>
+</div>
+<aside>
+<h3>举个例子　修完一个日期筛选 Bug，接下来放哪里？</h3>
+<p>
+<b>业务仓库</b>　提交修复，补一条跨时区的回归测试。</p>
+<p>
+<b>Hermes Hub</b>　需要留作经验时，记录触发条件、时区差异和验证结果。</p>
+<p>
+<b>agent-toolkit</b>　多个项目反复遇到同类问题后，再把检查步骤整理成可复用的清单。</p>
+</aside>
+<footer>各客户端的安装和授权请查<a href="https://github.com/PureSaber/agent-toolkit">Toolkit</a> 和 <a href="https://github.com/PureSaber/hermes-personal-hub">Hermes Hub</a> 的 README。私有仓库仅对有访问权限的账号开放。</footer>
+</section>
+</main>
+</body>
+</html>
