@@ -20,7 +20,7 @@
           "area": "数学与统计",
           "topic": "概率论、统计推断、时间序列",
           "priority": "核心",
-          "url": "/learn/mathematics-statistics/#topics",
+          "url": "/learn/mathematics-statistics/#probability",
           "what": "能解释置信区间、回归假设、相关性和过拟合。"
         },
         {
@@ -48,7 +48,7 @@
           "area": "英语学习",
           "topic": "英文论文、研究答辩",
           "priority": "进阶",
-          "url": "/learn/english/#topics",
+          "url": "/learn/english/#academic-professional",
           "what": "阅读英文研究并清晰解释实验决策。"
         }
       ],
@@ -162,7 +162,7 @@
           "area": "数学与统计",
           "topic": "概率统计与性能测量",
           "priority": "进阶",
-          "url": "/learn/mathematics-statistics/#topics",
+          "url": "/learn/mathematics-statistics/#statistics",
           "what": "正确测量系统性能并解释实验误差。"
         }
       ],
@@ -249,7 +249,7 @@
           "area": "数学与统计",
           "topic": "随机过程、概率与优化",
           "priority": "核心",
-          "url": "/learn/mathematics-statistics/#topics",
+          "url": "/learn/mathematics-statistics/#stochastic-processes",
           "what": "理解定价假设、风险中性框架与约束优化。"
         },
         {
@@ -270,7 +270,7 @@
           "area": "英语学习",
           "topic": "产品说明和客户沟通",
           "priority": "进阶",
-          "url": "/learn/english/#topics",
+          "url": "/learn/english/#academic-professional",
           "what": "用英文解释策略规则、风险与产品限制。"
         }
       ],
