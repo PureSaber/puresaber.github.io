@@ -1,3 +1,20 @@
+---
+layout: null
+---
+{%- assign categories = site.data.projects.categories -%}
+{%- assign total_count = 0 -%}
+{%- assign public_count = 0 -%}
+{%- assign private_count = 0 -%}
+{%- for category in categories -%}
+  {%- for item in category.items -%}
+    {%- assign total_count = total_count | plus: 1 -%}
+    {%- if item.visibility == 'public' -%}
+      {%- assign public_count = public_count | plus: 1 -%}
+    {%- else -%}
+      {%- assign private_count = private_count | plus: 1 -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endfor -%}
 <!doctype html>
 <html lang="zh-CN">
 <head>
@@ -93,7 +110,7 @@
       <p>看看我怎么给 AI 助手设置工作规则，怎么整理笔记、找回以前的解决办法。</p>
       <a href="../guides/ai-workflow/">查看工作指南 →</a>
     </aside>
-    <div class="portfolio-summary" aria-label="仓库总览"><span>共 <strong>90</strong> 个项目</span><span>公开仓库 <strong>28</strong></span><span>私有仓库 <strong>62</strong></span></div>
+    <div class="portfolio-summary" aria-label="仓库总览"><span>共 <strong>{{ total_count }}</strong> 个项目</span><span>公开仓库 <strong>{{ public_count }}</strong></span><span>私有仓库 <strong>{{ private_count }}</strong></span></div>
     <div class="portfolio-controls" role="search" aria-label="筛选项目仓库">
       <label for="project-search">搜索项目</label>
       <input id="project-search" type="search" placeholder="搜索项目、仓库名或功能" autocomplete="off">
@@ -102,537 +119,31 @@
         <button type="button" data-portfolio-filter="public" aria-pressed="false">公开</button>
         <button type="button" data-portfolio-filter="private" aria-pressed="false">私有</button>
       </div>
-      <p id="project-count" class="portfolio-count" role="status" aria-live="polite">当前显示 90 / 90 个项目</p>
+      <p id="project-count" class="portfolio-count" role="status" aria-live="polite">当前显示 {{ total_count }} / {{ total_count }} 个项目</p>
     </div>
     <nav class="section-links" aria-label="本页分类">
-      <a href="#open-source">软件与实用工具</a>
-      <a href="#quant-research">量化研究与交易工程</a>
-      <a href="#ai">AI 与自动化</a>
-      <a href="#games">游戏与互动创作</a>
-      <a href="#learning">学习与竞赛</a>
-      <a href="#online">网站与在线服务</a>
-      <a href="#records">个人记录与项目维护</a>
+      {%- for category in categories %}
+      <a href="#{{ category.id | escape }}">{{ category.title | escape }}</a>
+      {%- endfor %}
     </nav>
     <p id="no-projects" class="no-projects" hidden>没有符合条件的项目，请调整搜索词或筛选条件。</p>
-    <section id="open-source" class="section" data-project-category="open-source" aria-labelledby="open-source-title">
-      <h2 id="open-source-title">软件与实用工具 <span class="section-count">(18)</span></h2>
+    {%- for category in categories %}
+    <section id="{{ category.id | escape }}" class="section" data-project-category="{{ category.id | escape }}" aria-labelledby="{{ category.id | escape }}-title">
+      <h2 id="{{ category.id | escape }}-title">{{ category.title | escape }} <span class="section-count">({{ category.items | size }})</span></h2>
       <div class="project-grid">
-        <article class="project" data-repo="vault-unified" data-visibility="public">
-          <div class="project-head"><h3>Vault Unified</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">vault-unified</span>
-          <p>把密码加密保存在 Windows 电脑上，自动备份，登录网站时还能帮你填好账号和密码。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/vault-unified">查看仓库</a><a href="https://github.com/PureSaber/vault-unified/releases">下载软件</a></div>
+        {%- for item in category.items %}
+        <article class="project" data-repo="{{ item.repo | escape }}" data-visibility="{{ item.visibility | escape }}">
+          <div class="project-head"><h3>{{ item.title | escape }}</h3><span class="repo-tags"><span class="repo-tag repo-tag-{{ item.visibility | escape }}">{% if item.visibility == 'public' %}公开{% else %}私有{% endif %}</span></span></div>
+          <span class="repo-name">{{ item.repo | escape }}</span>
+          <p>{{ item.description | escape }}</p>
+          {%- if item.links and item.links.size > 0 %}
+          <div class="project-links">{% for link in item.links %}<a href="{{ link.url | escape }}">{{ link.label | escape }}</a>{% endfor %}</div>
+          {%- endif %}
         </article>
-        <article class="project" data-repo="currency-converter" data-visibility="public">
-          <div class="project-head"><h3>货币换算</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">currency-converter</span>
-          <p>在命令行输入金额和币种，就能按在线汇率或自己的汇率表换算。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/currency-converter">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="blog-weekly-reporter" data-visibility="public">
-          <div class="project-head"><h3>博客周报</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">blog-weekly-reporter</span>
-          <p>从 Markdown 文章里统计每周发了几篇、写了多少字、用了哪些标签，自动生成周报。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/blog-weekly-reporter">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="cambridge_dic_crawler" data-visibility="public">
-          <div class="project-head"><h3>剑桥英汉词典采集工具</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">cambridge_dic_crawler</span>
-          <p>把单词的音标、词性、释义和例句整理成 CSV 或 JSON 文件，中途停下也能接着采集。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/cambridge_dic_crawler">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="flash_card_Ebbinghaus" data-visibility="private">
-          <div class="project-head"><h3>主动回忆背单词</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">flash_card_Ebbinghaus</span>
-          <p>根据单词的掌握程度，安排下次复习。可以练拼写、听写和例句填空，离线也能学。</p>
-          <div class="project-links"><a href="https://kurage.space/projects">看作品介绍</a></div>
-        </article>
-        <article class="project" data-repo="daylist" data-visibility="private">
-          <div class="project-head"><h3>Daylist</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">daylist</span>
-          <p>把 Daylist 添加到手机主屏幕，离线也能记任务、附图片或 PDF。开启个人同步和云端提醒后，关掉网页也能收到提醒。</p>
-          <div class="project-links"><a href="https://daylist-puresaber.vercel.app/">在线使用</a></div>
-        </article>
-        <article class="project" data-repo="Todo-Router" data-visibility="private">
-          <div class="project-head"><h3>待办汇总</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">Todo-Router</span>
-          <p>把邮件、Microsoft Planner 和表格里的任务汇总到 Microsoft To Do。</p>
-        </article>
-        <article class="project" data-repo="menu-manager" data-visibility="private">
-          <div class="project-head"><h3>厨房助手</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">menu-manager</span>
-          <p>安排每天吃什么，看看家里还缺哪些食材，列好采购清单，再跟着菜谱一步步做。</p>
-        </article>
-        <article class="project" data-repo="senyuki" data-visibility="private">
-          <div class="project-head"><h3>钱汤记</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">senyuki</span>
-          <p>在 Android 手机上记下每笔订阅和固定开销，账本就存在手机里。</p>
-        </article>
-        <article class="project" data-repo="benefit-ledger" data-visibility="private">
-          <div class="project-head"><h3>会员权益账本</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">benefit-ledger</span>
-          <p>查会员权益还剩几次、什么时候到期，也能保存每次使用的凭证。</p>
-        </article>
-        <article class="project" data-repo="travel-monitor" data-visibility="private">
-          <div class="project-head"><h3>机票与酒店比价</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">travel-monitor</span>
-          <p>比较机票和酒店报价，查看历史价格，给关注的航班和酒店设置价格提醒。</p>
-        </article>
-        <article class="project" data-repo="folio" data-visibility="private">
-          <div class="project-head"><h3>Folio 漫画阅读器</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">folio</span>
-          <p>把不同网站的漫画放在同一个书架上，在电脑上追更、阅读，接着上次的进度往下看。</p>
-        </article>
-        <article class="project" data-repo="tencent-multi-instance" data-visibility="private">
-          <div class="project-head"><h3>腾讯手游助手双开</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">tencent-multi-instance</span>
-          <p>在 Windows 上同时打开两个游戏账号，分别管理各自的窗口。</p>
-        </article>
-        <article class="project" data-repo="autoglm-checkins" data-visibility="private">
-          <div class="project-head"><h3>每日签到</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">autoglm-checkins</span>
-          <p>用 AutoGLM 在电脑上安排手机应用的每日签到，自动跳过已完成的任务并记录结果。</p>
-        </article>
-        <article class="project" data-repo="career-opportunity-radar" data-visibility="private">
-          <div class="project-head"><h3>求职雷达</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">career-opportunity-radar</span>
-          <p>粘贴招聘链接，记下投了哪版简历、面试到了哪一轮、什么时候要跟进。</p>
-          <div class="project-links"><a href="https://kurage.space/projects">看作品介绍</a></div>
-        </article>
-        <article class="project" data-repo="clash-verge-rev-migration" data-visibility="private">
-          <div class="project-head"><h3>Clash Verge Rev 配置迁移</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">clash-verge-rev-migration</span>
-          <p>换电脑时，把原来的 Clash Verge Rev 设置迁到新机器上。</p>
-        </article>
-        <article class="project" data-repo="Remote-Controller" data-visibility="private">
-          <div class="project-head"><h3>远控台</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">Remote-Controller</span>
-          <p>在 Windows 上查看同一个 Tailscale 网络里的设备，打开远程桌面或终端，也能传文件。</p>
-        </article>
-        <article class="project" data-repo="settlepay" data-visibility="private">
-          <div class="project-head"><h3>SettlePay</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">settlepay</span>
-          <p>演示商户如何用稳定币收款、核对订单和到账记录，再处理退款和结算。</p>
-        </article>
+        {%- endfor %}
       </div>
     </section>
-    <section id="quant-research" class="section" data-project-category="quant-research" aria-labelledby="quant-research-title">
-      <h2 id="quant-research-title">量化研究与交易工程 <span class="section-count">(32)</span></h2>
-      <div class="project-grid">
-        <article class="project" data-repo="quant-studio" data-visibility="public">
-          <div class="project-head"><h3>量化研究工作台</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-studio</span>
-          <p>在本地网页里选数据、保存方案、跑实验，把结果和研究笔记放在一起。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-studio">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-data-kit" data-visibility="public">
-          <div class="project-head"><h3>市场数据工具箱</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-data-kit</span>
-          <p>检查并保存每一版市场数据，方便以后用当时的数据重跑同一个实验。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-data-kit">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="a-share-multifactor" data-visibility="public">
-          <div class="project-head"><h3>A 股多因子选股</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">a-share-multifactor</span>
-          <p>用多个指标给股票打分，再按分数分组，看看高分股和低分股后来表现如何。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/a-share-multifactor">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-regime" data-visibility="public">
-          <div class="project-head"><h3>市场状态识别</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-regime</span>
-          <p>根据近期涨跌和波动，判断市场处于哪种状态，研究这时调整仓位会有什么效果。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-regime">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-timing" data-visibility="public">
-          <div class="project-head"><h3>指数与风格择时</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-timing</span>
-          <p>用历史行情比较几种加减仓规则，也能测试在大盘与小盘、价值与成长之间切换的效果。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-timing">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-futures-spread" data-visibility="public">
-          <div class="project-head"><h3>期货价差回测</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-futures-spread</span>
-          <p>模拟同时买卖不同期货合约，看看价差变化、换月、手续费和保证金怎样影响交易。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-futures-spread">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-portfolio" data-visibility="public">
-          <div class="project-head"><h3>多策略组合</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-portfolio</span>
-          <p>用模拟数据试算几种策略怎么分配资金、合起来持有哪些资产，以及调仓要花多少钱。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-portfolio">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-fund" data-visibility="public">
-          <div class="project-head"><h3>基金与基金组合</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-fund</span>
-          <p>跟踪单只基金和基金组合的表现，模拟申购和赎回，算清各项费用对收益的影响。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-fund">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-pipeline" data-visibility="public">
-          <div class="project-head"><h3>批量运行量化实验</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-pipeline</span>
-          <p>把数据检查、回测和模拟交易的先后顺序写进配置文件，一次运行就能看到哪一步出了问题。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-pipeline">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-execution" data-visibility="public">
-          <div class="project-head"><h3>模拟成交与记账</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-execution</span>
-          <p>按市场规则模拟订单成交，检查风险限制，分别记录每种货币的资金变化。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-execution">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-report-hub" data-visibility="public">
-          <div class="project-head"><h3>回测报告与看板</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-report-hub</span>
-          <p>把回测结果做成图表和日报，看看收益来自哪里、风险集中在哪些持仓、账户有没有异常。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-report-hub">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="sklearn-stock-trend" data-visibility="public">
-          <div class="project-head"><h3>用机器学习研究股票涨跌</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">sklearn-stock-trend</span>
-          <p>用历史行情计算技术指标，训练随机森林等模型，检验它们能否预测接下来几天的涨跌。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/sklearn-stock-trend">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-lab" data-visibility="public">
-          <div class="project-head"><h3>量化实验目录</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-lab</span>
-          <p>把各个项目的实验结果汇总到一处，方便搜索，也能检查结果文件有没有缺失或损坏。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-lab">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-research-notes" data-visibility="public">
-          <div class="project-head"><h3>量化研究笔记</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-research-notes</span>
-          <p>记录研究方法、每个阶段做过的验证，以及接下来想解决的问题。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-research-notes">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-risk-monitor" data-visibility="public">
-          <div class="project-head"><h3>组合风险检查</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-risk-monitor</span>
-          <p>看看不同策略有没有重复持有同一只股票，估算市场剧烈波动时可能缺多少资金。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-risk-monitor">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-agent" data-visibility="public">
-          <div class="project-head"><h3>AI 回测助手</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-agent</span>
-          <p>回测结束后，自动找出异常数据和指标，写成实验笔记。还可以让 AI 帮忙解释结果。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-agent">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-paper-sim" data-visibility="public">
-          <div class="project-head"><h3>模拟交易账户</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-paper-sim</span>
-          <p>在命令行创建模拟账户，逐笔模拟交易，回放交易记录并核对账户余额。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-paper-sim">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-workspace" data-visibility="public">
-          <div class="project-head"><h3>量化项目环境配置</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-workspace</span>
-          <p>把各个量化项目的路径和软件版本配好，检查它们能否一起运行。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-workspace">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-factors" data-visibility="public">
-          <div class="project-head"><h3>量化因子库</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-factors</span>
-          <p>让不同策略用同一套方法计算动量、波动等指标，方便比较结果。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-factors">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-infra-workspace" data-visibility="private">
-          <div class="project-head"><h3>量化项目维护</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">quant-infra-workspace</span>
-          <p>一次检查多个量化仓库，核对发布清单，记录哪些项目需要修复。</p>
-        </article>
-        <article class="project" data-repo="research-workspace" data-visibility="private">
-          <div class="project-head"><h3>跨品种期货套利</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">research-workspace</span>
-          <p>把不同品种的期货配成一组，自动运行套利实验，比较不同方案的结果。</p>
-        </article>
-        <article class="project" data-repo="vibe-trading-lab" data-visibility="private">
-          <div class="project-head"><h3>交易想法试验场</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">vibe-trading-lab</span>
-          <p>用 Vibe-Trading 快速试一试新的交易想法，再挑出值得深入研究的方案。</p>
-        </article>
-        <article class="project" data-repo="quant-crypto-basis" data-visibility="public">
-          <div class="project-head"><h3>加密货币基差研究</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-crypto-basis</span>
-          <p>用历史行情比较比特币和以太坊的现货价与永续合约价，研究资金费率如何影响收益。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-crypto-basis">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="saber-market-bot" data-visibility="private">
-          <div class="project-head"><h3>QQ 行情助手</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">saber-market-bot</span>
-          <p>在 QQ 里查 A 股、ETF 和指数行情，看 K 线图，添加自选股和价格提醒。</p>
-        </article>
-        <article class="project" data-repo="quant-hk-equity" data-visibility="public">
-          <div class="project-head"><h3>港股回测</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">quant-hk-equity</span>
-          <p>按港股每手股数模拟买卖，回测时把交易费用和卖出资金到账时间也算进去。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/quant-hk-equity">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="quant-us-equity" data-visibility="private">
-          <div class="project-head"><h3>美股与 ETF 回测</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">quant-us-equity</span>
-          <p>用历史行情和公司公告，研究趋势、选股指标和财报披露对美股及 ETF 策略的影响。</p>
-        </article>
-        <article class="project" data-repo="quant-stat-arb" data-visibility="private">
-          <div class="project-head"><h3>股票配对交易</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">quant-stat-arb</span>
-          <p>找出价格长期联动的股票，看看价差拉大后能否回到原来的水平，再扣除交易和借券成本。</p>
-        </article>
-        <article class="project" data-repo="quant-options" data-visibility="private">
-          <div class="project-head"><h3>期权定价与回放</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">quant-options</span>
-          <p>计算期权的理论价格，比较不同市场情景下的变化，也能用历史行情重现当时的走势。</p>
-        </article>
-        <article class="project" data-repo="quant-swaps" data-visibility="private">
-          <div class="project-head"><h3>利率互换</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">quant-swaps</span>
-          <p>算出合约双方每期要收付的利息，看看利率变化会怎样影响合约价值。</p>
-        </article>
-        <article class="project" data-repo="quant-strategy-adapters" data-visibility="private">
-          <div class="project-head"><h3>期货趋势与美股年报策略</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">quant-strategy-adapters</span>
-          <p>把期货价格趋势和美股年报里的财务变化转成交易信号，交给现有工具回测。</p>
-        </article>
-        <article class="project" data-repo="quant-report-replication" data-visibility="private">
-          <div class="project-head"><h3>量化研报复现</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">quant-report-replication</span>
-          <p>把研报里的策略写成代码，重新跑一遍，再对照原文找出结果差在哪儿。</p>
-        </article>
-        <article class="project" data-repo="quant-research-framework-benchmark" data-visibility="private">
-          <div class="project-head"><h3>AI 复现研报对比实验</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">quant-research-framework-benchmark</span>
-          <p>用三款模型、四种方法重做同一篇研报里的实验，比较 36 次结果与原文的差距。</p>
-        </article>
-      </div>
-    </section>
-    <section id="ai" class="section" data-project-category="ai" aria-labelledby="ai-title">
-      <h2 id="ai-title">AI 与自动化 <span class="section-count">(9)</span></h2>
-      <div class="project-grid">
-        <article class="project" data-repo="React_TaskSolver" data-visibility="private">
-          <div class="project-head"><h3>TaskSolver</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">React_TaskSolver</span>
-          <p>写清目标和完成条件，让 Cursor 分几轮做完任务。随时能查进度，中断后也能接着做。</p>
-        </article>
-        <article class="project" data-repo="agent-toolkit" data-visibility="private">
-          <div class="project-head"><h3>AI 工具箱</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">agent-toolkit</span>
-          <p>让 Codex、Cursor 和 Antigravity 共用一套工作规则，按需安装技能、接入外部工具。</p>
-        </article>
-        <article class="project" data-repo="paper-repro-agent" data-visibility="private">
-          <div class="project-head"><h3>研报复现助手</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">paper-repro-agent</span>
-          <p>给出研报、数据和想弄清的问题，让 Codex 写代码、跑实验，再把结果整理成报告。</p>
-        </article>
-        <article class="project" data-repo="saberbot" data-visibility="private">
-          <div class="project-head"><h3>SaberBot · 琪露诺</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">saberbot</span>
-          <p>在 QQ 里和琪露诺聊天、查天气、读网页，也可以让她记一笔午饭钱，提醒你按时交材料。</p>
-        </article>
-        <article class="project" data-repo="gemini-web-gateway" data-visibility="private">
-          <div class="project-head"><h3>Gemini 网页版接口</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">gemini-web-gateway</span>
-          <p>让电脑上的其他应用调用 Gemini 网页版，查看会话状态，排查模型调用问题。</p>
-        </article>
-        <article class="project" data-repo="gemini-spark-command-bridge" data-visibility="private">
-          <div class="project-head"><h3>Gemini Spark 任务队列</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">gemini-spark-command-bridge</span>
-          <p>把调研、写初稿等请求排成队，供 Gemini Spark 读取任务并交回结果。</p>
-        </article>
-        <article class="project" data-repo="ai-control-plane" data-visibility="private">
-          <div class="project-head"><h3>AI 模型管理台</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">ai-control-plane</span>
-          <p>从同一个接口调用多种模型，管理工具权限，查看每个模型的响应速度、可用性和费用。</p>
-        </article>
-        <article class="project" data-repo="omni-media-operator" data-visibility="private">
-          <div class="project-head"><h3>多平台创作工作台</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">omni-media-operator</span>
-          <p>用同一份资料写公众号文章、小红书图文和短视频脚本，核对来源后交给编辑审核。</p>
-        </article>
-        <article class="project" data-repo="hermes-personal-hub" data-visibility="private">
-          <div class="project-head"><h3>个人 AI 助手</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">hermes-personal-hub</span>
-          <p>记下长期偏好和任务进度，需要时可以翻看以前是怎么处理类似问题的。</p>
-        </article>
-      </div>
-    </section>
-    <section id="games" class="section" data-project-category="games" aria-labelledby="games-title">
-      <h2 id="games-title">游戏与互动创作 <span class="section-count">(10)</span></h2>
-      <div class="project-grid">
-        <article class="project" data-repo="Capybara_HotSpring_Web" data-visibility="private">
-          <div class="project-head"><h3>水豚的温泉旅馆 · 网页版</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">Capybara_HotSpring_Web</span>
-          <p>在浏览器里经营一座林间温泉，接待小动物，攒金币扩建旅馆、布置小院。</p>
-        </article>
-        <article class="project" data-repo="Capybara_HotSpring_CrossPlatform" data-visibility="private">
-          <div class="project-head"><h3>水豚的温泉旅馆 · 跨平台版</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">Capybara_HotSpring_CrossPlatform</span>
-          <p>为电脑和手机开发同一款温泉经营游戏，让不同版本共用动物、汤池和装饰的配置。</p>
-        </article>
-        <article class="project" data-repo="station-zero-coop" data-visibility="private">
-          <div class="project-head"><h3>Station Zero · 空间站抢修</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">station-zero-coop</span>
-          <p>2～4 人共用一把键盘，分头抢修空间站的反应堆、供氧和导航系统。</p>
-        </article>
-        <article class="project" data-repo="relic-relay-fabric" data-visibility="private">
-          <div class="project-head"><h3>遗迹中继</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">relic-relay-fabric</span>
-          <p>在 Minecraft 里合作解谜。只有观察员看得见目标频率，队友得听口令，在 90 秒内调好四个节点。</p>
-        </article>
-        <article class="project" data-repo="EventForge" data-visibility="private">
-          <div class="project-head"><h3>EventForge</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">EventForge</span>
-          <p>给 Minecraft 的 Paper 服务器设计多人任务，让玩家前往指定地点、收集物品、领取奖励。</p>
-        </article>
-        <article class="project" data-repo="marching_bastions" data-visibility="private">
-          <div class="project-head"><h3>城线</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">marching_bastions</span>
-          <p>扩建城堡、招募军队，和 AI 争夺战线。战斗留下的壕沟和废墟会一直留在地图上。</p>
-        </article>
-        <article class="project" data-repo="Game_Opencv" data-visibility="private">
-          <div class="project-head"><h3>游戏日常任务助手</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">Game_Opencv</span>
-          <p>从游戏画面识别任务进度，自动安排多个区服的日常任务。</p>
-        </article>
-        <article class="project" data-repo="mc_building_gen" data-visibility="private">
-          <div class="project-head"><h3>Minecraft 建筑生成器</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">mc_building_gen</span>
-          <p>在浏览器里调整参数生成建筑，换个配色看效果，再导出建筑图纸。</p>
-        </article>
-        <article class="project" data-repo="mc_building_gen-private" data-visibility="private">
-          <div class="project-head"><h3>Minecraft 建筑生成器 · 开发版</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">mc_building_gen-private</span>
-          <p>用来试验建筑生成规则，预览参数变化后方块会怎样排列。</p>
-        </article>
-        <article class="project" data-repo="luanti-editor-private" data-visibility="private">
-          <div class="project-head"><h3>Luanti 世界编辑器</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">luanti-editor-private</span>
-          <p>在浏览器里边改地图边看 3D 效果，完成后导出 Luanti 可以直接打开的存档。</p>
-        </article>
-      </div>
-    </section>
-    <section id="learning" class="section" data-project-category="learning" aria-labelledby="learning-title">
-      <h2 id="learning-title">学习与竞赛 <span class="section-count">(10)</span></h2>
-      <div class="project-grid">
-        <article class="project" data-repo="academic-gnn-slides-v2" data-visibility="private">
-          <div class="project-head"><h3>图神经网络与推荐系统</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">academic-gnn-slides-v2</span>
-          <p>用课程幻灯片介绍图神经网络如何根据用户和物品之间的关系做推荐。</p>
-        </article>
-        <article class="project" data-repo="learnpath" data-visibility="private">
-          <div class="project-head"><h3>LearnPath</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">learnpath</span>
-          <p>把学习目标拆成知识点，排好每天要学的内容，边学边记笔记。也可以请 AI 帮忙规划路线。</p>
-          <div class="project-links"><a href="https://kurage.space/projects">看作品介绍</a></div>
-        </article>
-        <article class="project" data-repo="cloudforecast-topic2" data-visibility="private">
-          <div class="project-head"><h3>预测算法怎么选</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">cloudforecast-topic2</span>
-          <p>给定计算预算，为每组机器挑选合适的预测算法，保存方案供下次使用。</p>
-        </article>
-        <article class="project" data-repo="arc-prize-2026-kaggle" data-visibility="private">
-          <div class="project-head"><h3>ARC Prize 2026</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">arc-prize-2026-kaggle</span>
-          <p>参加两项推理挑战。一项要从示例里找出网格变化的规律，另一项要让 AI 边操作边摸清规则。</p>
-        </article>
-        <article class="project" data-repo="pokemon-tcg-kaggle" data-visibility="private">
-          <div class="project-head"><h3>宝可梦卡牌 AI 对战</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">pokemon-tcg-kaggle</span>
-          <p>记录参赛时试过的打法、最终选用的策略，以及赛后复盘。</p>
-        </article>
-        <article class="project" data-repo="quiz-collection" data-visibility="private">
-          <div class="project-head"><h3>练习题集</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">quiz-collection</span>
-          <p>计划把平时遇到的练习题、考试题和面试题整理在这里。</p>
-        </article>
-        <article class="project" data-repo="quant-interview-intelligence" data-visibility="private">
-          <div class="project-head"><h3>量化面试题库</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">quant-interview-intelligence</span>
-          <p>按岗位查找量化面试题和面经，记录哪些题练过、哪些还要复习。</p>
-        </article>
-        <article class="project" data-repo="gpt-english-speaking-journal" data-visibility="private">
-          <div class="project-head"><h3>英语口语日志</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">gpt-english-speaking-journal</span>
-          <p>每次和 AI 练完口语，记下容易说错的表达，留到下次接着练。</p>
-        </article>
-        <article class="project" data-repo="arc-agi2-cleanroom-research-20260827" data-visibility="private">
-          <div class="project-head"><h3>ARC-AGI-2 网格推理</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">arc-agi2-cleanroom-research-20260827</span>
-          <p>单独研究网格谜题的解法，保存每次尝试的代码和实验记录。</p>
-        </article>
-        <article class="project" data-repo="College-Essay" data-visibility="public">
-          <div class="project-head"><h3>香港与新加坡大学申请文书</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">College-Essay</span>
-          <p>整理本科和研究生申请的文书要求，从公开案例里看申请人怎样组织素材、讲述经历。</p>
-          <div class="project-links"><a href="https://github.com/PureSaber/College-Essay">查看仓库</a></div>
-        </article>
-      </div>
-    </section>
-    <section id="online" class="section" data-project-category="online" aria-labelledby="online-title">
-      <h2 id="online-title">网站与在线服务 <span class="section-count">(4)</span></h2>
-      <div class="project-grid">
-        <article class="project" data-repo="puresaber.github.io" data-visibility="public">
-          <div class="project-head"><h3>实用工具箱</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">puresaber.github.io</span>
-          <p>把我常用的开发工具、量化软件、学习资料和数据来源放在一起，输入关键词就能查找。</p>
-          <div class="project-links"><a href="../">打开工具箱</a><a href="https://github.com/PureSaber/puresaber.github.io">查看仓库</a></div>
-        </article>
-        <article class="project" data-repo="blog-game-style" data-visibility="private">
-          <div class="project-head"><h3>神楽湯 · 湯屋生活</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">blog-game-style</span>
-          <p>我的像素风温泉小屋，里面有生活随笔、游戏记录，还有从一个想法做出一款工具的故事。</p>
-          <div class="project-links"><a href="https://kurage.space/">访问博客</a></div>
-        </article>
-        <article class="project" data-repo="china-life-wiki" data-visibility="private">
-          <div class="project-head"><h3>生活清醒手册</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">china-life-wiki</span>
-          <p>聊聊日常消费里容易踩的坑，列出要逐项检查的细节，附上官方查证入口。</p>
-          <div class="project-links"><a href="https://china-life-wiki.vercel.app/">访问网站</a></div>
-        </article>
-        <article class="project" data-repo="account-center" data-visibility="public">
-          <div class="project-head"><h3>海月通行证</h3><span class="repo-tags"><span class="repo-tag repo-tag-public">公开</span></span></div>
-          <span class="repo-name">account-center</span>
-          <p>用一个账号登录多个应用，管理员可以邀请新用户、分配访问权限。我的博客也用了这套登录系统。</p>
-          <div class="project-links"><a href="https://id.kurage.space/">打开海月通行证</a><a href="https://github.com/PureSaber/account-center">查看仓库</a></div>
-        </article>
-      </div>
-    </section>
-    <section id="records" class="section" data-project-category="records" aria-labelledby="records-title">
-      <h2 id="records-title">个人记录与项目维护 <span class="section-count">(7)</span></h2>
-      <div class="project-grid">
-        <article class="project" data-repo="Saber" data-visibility="private">
-          <div class="project-head"><h3>早期 GitHub 主页</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">Saber</span>
-          <p>保存最早那版 GitHub 个人介绍。</p>
-        </article>
-        <article class="project" data-repo="cursor-chat-backup" data-visibility="private">
-          <div class="project-head"><h3>Cursor 对话备份</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">cursor-chat-backup</span>
-          <p>备份和 Cursor 的聊天记录，方便以后回看当时的讨论。</p>
-        </article>
-        <article class="project" data-repo="ops-notes" data-visibility="private">
-          <div class="project-head"><h3>服务运维笔记</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">ops-notes</span>
-          <p>记下各个服务怎么部署、平时怎么维护，以及遇到问题时的处理办法。</p>
-        </article>
-        <article class="project" data-repo="knowledge-vault" data-visibility="private">
-          <div class="project-head"><h3>学习与工作笔记</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">knowledge-vault</span>
-          <p>按主题整理学习、实习、工作和比赛中的笔记。</p>
-        </article>
-        <article class="project" data-repo="Saber-Resume" data-visibility="private">
-          <div class="project-head"><h3>简历</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">Saber-Resume</span>
-          <p>用 LaTeX 维护简历，改完内容就能自动生成 PDF。</p>
-        </article>
-        <article class="project" data-repo="github-profile-preview" data-visibility="private">
-          <div class="project-head"><h3>GitHub 主页预览</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">github-profile-preview</span>
-          <p>挑选要展示的内容，预览中英文版个人主页，再生成 README 文件。</p>
-        </article>
-        <article class="project" data-repo="private-bookmarks" data-visibility="private">
-          <div class="project-head"><h3>书签备份</h3><span class="repo-tags"><span class="repo-tag repo-tag-private">私有</span></span></div>
-          <span class="repo-name">private-bookmarks</span>
-          <p>保存平时收藏的网页链接，换设备时也能找回来。</p>
-        </article>
-      </div>
-    </section>
+    {%- endfor %}
     <p class="archive-link"><a href="https://github.com/PureSaber?tab=repositories">浏览全部公开仓库</a></p>
   </main>
 </body>
