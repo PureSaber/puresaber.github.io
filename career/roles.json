@@ -34,7 +34,7 @@
           "area": "量化研究与交易",
           "topic": "策略研究、CTA、回测验证",
           "priority": "核心",
-          "url": "/learn/quantitative-research/#topics",
+          "url": "/learn/quantitative-research/#backtesting",
           "what": "在明确的时间与成本口径下构建样本外检验。"
         },
         {
@@ -155,7 +155,7 @@
           "area": "量化研究与交易",
           "topic": "行情口径、交易执行、回测",
           "priority": "核心",
-          "url": "/learn/quantitative-research/#topics",
+          "url": "/learn/quantitative-research/#execution",
           "what": "理解撮合、滑点、合约换月、订单状态和成交链路。"
         },
         {
@@ -256,7 +256,7 @@
           "area": "量化研究与交易",
           "topic": "规则型指数与策略回测",
           "priority": "核心",
-          "url": "/learn/quantitative-research/#topics",
+          "url": "/learn/quantitative-research/#backtesting",
           "what": "定义可复现的成分选择、再平衡与成本口径。"
         },
         {
