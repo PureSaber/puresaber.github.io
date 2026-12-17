@@ -3,34 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="计算机科学与工程的十一大学习板块、学习顺序与课程资源。">
+  <meta name="description" content="围绕编程语言、算法、计算机系统、网络、数据库、分布式与工程部署，建立可落地的计算机核心能力体系。">
   <meta name="theme-color" content="#f6f5ef">
-  <title>计算机学习路线 · Kurage</title>
+  <title>计算机科学 · 学习路线 · Kurage</title>
   <link rel="icon" type="image/png" sizes="96x96" href="../../assets/site-toolbox-icon.png">
   <link rel="stylesheet" href="../../assets/sections.css">
-  <style>
-    .back-link { margin-bottom: .65rem; font-size: .9rem; }
-    .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .topic-number { color: var(--green); font-size: .83em; font-variant-numeric: tabular-nums; }
-    .project .english { font-size: .85rem; margin-top: .2rem; }
-    .project .goal { color: var(--ink); border-top: 1px solid var(--line); padding-top: .55rem; margin-top: .7rem; font-size: .93rem; }
-    .resource-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem 1.25rem; padding-left: 1.25rem; }
-    @media (max-width: 40rem) { .project-grid, .resource-links { grid-template-columns: minmax(0, 1fr); } }
-  </style>
+  <link rel="stylesheet" href="../../assets/learning-subject.css">
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
   <header class="masthead">
     <div class="wrap">
-      <p class="back-link"><a href="../">← 学习</a></p>
-      <h1>计算机学习路线</h1>
-      <p class="intro">Computer Science &amp; Engineering · 基础理论、工程技术与专业拓展</p>
+      <p class="subject-back"><a href="../">← 学习</a></p>
+      <p class="subject-eyebrow">LEARNING PATH</p>
+      <h1>计算机科学</h1>
+      <p class="intro" lang="en">Computer Science</p>
+      <p class="subject-lead">围绕编程语言、算法、计算机系统、网络、数据库、分布式与工程部署，建立可落地的计算机核心能力体系。</p>
       <nav class="site-nav" aria-label="站点导航">
         <ul>
           <li><a href="../../">首页</a></li>
           <li><a href="../../tools/">工具</a></li>
           <li><a href="../../resources/">资源</a></li>
-          <li><a href="../">学习</a></li>
+          <li><a href="../" aria-current="page">学习</a></li>
           <li><a href="../../projects/">项目与服务</a></li>
         </ul>
       </nav>
@@ -38,116 +32,112 @@
   </header>
   <main id="main" class="wrap">
     <nav class="section-links" aria-label="本页目录">
-      <a href="#foundation">基础理论</a>
-      <a href="#engineering">工程技术</a>
-      <a href="#specializations">专业拓展</a>
+      <a href="#topics">知识模块</a>
       <a href="#sequence">学习顺序</a>
       <a href="#resources">学习资源</a>
+      <a href="#related">相关学科</a>
     </nav>
-    <section id="foundation" class="section" aria-labelledby="foundation-title">
-      <h2 id="foundation-title">基础理论</h2>
-      <div class="project-grid">
-        <article class="project" id="math">
-          <h3><span class="topic-number">01</span> 数学与计算理论</h3>
-          <p class="english">Mathematics &amp; Theory of Computation</p>
-          <p>离散数学、线性代数、概率统计、数值计算、数学优化、形式语言、自动机、可计算性与计算复杂度。</p>
-          <p class="goal">理解计算的数学基础与理论边界。</p>
+    <section id="topics" class="section" aria-labelledby="topics-title">
+      <h2 id="topics-title">知识模块</h2>
+      <p class="subject-lead">从语言运行机制与底层系统出发，打通单机并发、网络存储、分布式服务与工程交付全链路。</p>
+      <div class="project-grid subject-grid">
+        <article class="project subject-topic" id="programming">
+          <h3><span class="topic-number">01</span>编程语言与运行机制</h3>
+          <p class="english" lang="en">Programming Languages &amp; Runtime</p>
+          <p class="description">Python、C++、TypeScript、Rust 核心特性、类型系统、内存管理（栈/堆/GC/所有权）、解释器与编译基础。</p>
+          <p class="goal"><strong>目标：</strong>能按场景选择语言，写出结构清晰的代码，并理解源码如何被编译或解释执行。</p>
         </article>
-        <article class="project" id="programming">
-          <h3><span class="topic-number">02</span> 编程语言与编程能力</h3>
-          <p class="english">Programming Languages</p>
-          <p>Python、C/C++、JavaScript、TypeScript、Rust；编程范式、类型系统、内存管理、编译器与解释器。</p>
-          <p class="goal">理解如何表达计算，以及语言如何运行。</p>
+        <article class="project subject-topic" id="algorithms">
+          <h3><span class="topic-number">02</span>数据结构与算法</h3>
+          <p class="english" lang="en">Data Structures &amp; Algorithms</p>
+          <p class="description">数组、链表、哈希表、树、堆、图、排序与搜索、动态规划、贪心、时间/空间复杂度分析与 NP 完备性直觉。</p>
+          <p class="goal"><strong>目标：</strong>能识别算法瓶颈，针对真实数据规模选出合适的数据结构与求解策略。</p>
         </article>
-        <article class="project" id="algorithms">
-          <h3><span class="topic-number">03</span> 数据结构与算法</h3>
-          <p class="english">Data Structures &amp; Algorithms</p>
-          <p>数组、链表、树、图、哈希表、排序、搜索、动态规划、贪心、时间与空间复杂度。</p>
-          <p class="goal">选择合适的数据结构与算法，高效求解。</p>
+        <article class="project subject-topic" id="systems">
+          <h3><span class="topic-number">03</span>计算机系统基础</h3>
+          <p class="english" lang="en">Computer Systems</p>
+          <p class="description">数据与机器级表示、汇编阅读、内存层次与缓存局部性、链接与加载、性能剖析（Profiler）。</p>
+          <p class="goal"><strong>目标：</strong>能从内存布局与缓存视角定位程序性能瓶颈，读懂栈帧与性能剖析报告。</p>
         </article>
-        <article class="project" id="systems">
-          <h3><span class="topic-number">04</span> 计算机系统</h3>
-          <p class="english">Computer Systems</p>
-          <p>数字逻辑、计算机组成、CPU/GPU、指令集、汇编、操作系统、进程、线程、内存与文件系统。</p>
-          <p class="goal">理解程序如何在计算机上执行。</p>
+        <article class="project subject-topic" id="os">
+          <h3><span class="topic-number">04</span>操作系统与并发编程</h3>
+          <p class="english" lang="en">Operating Systems &amp; Concurrency</p>
+          <p class="description">进程与线程、虚拟内存与分页、CPU 调度、锁与同步原语、死锁、I/O 多路复用（epoll/kqueue）与文件系统。</p>
+          <p class="goal"><strong>目标：</strong>能定位竞态条件、死锁与 I/O 阻塞问题，写出稳定的多线程与异步程序。</p>
         </article>
-      </div>
-    </section>
-    <section id="engineering" class="section" aria-labelledby="engineering-title">
-      <h2 id="engineering-title">工程技术</h2>
-      <div class="project-grid">
-        <article class="project" id="networks">
-          <h3><span class="topic-number">05</span> 网络与分布式系统</h3>
-          <p class="english">Networking &amp; Distributed Systems</p>
-          <p>TCP/IP、HTTP、DNS、WebSocket、RPC、负载均衡、消息队列、分布式一致性与系统设计。</p>
-          <p class="goal">理解计算机如何通信与协作。</p>
+        <article class="project subject-topic" id="networks">
+          <h3><span class="topic-number">05</span>计算机网络</h3>
+          <p class="english" lang="en">Computer Networks</p>
+          <p class="description">TCP/IP 协议栈、UDP、HTTP/HTTPS、TLS 握手、DNS、Socket 编程、拥塞控制与抓包排查（Wireshark/tcpdump）。</p>
+          <p class="goal"><strong>目标：</strong>能独立排查连接超时、丢包、跨域与证书问题，讲清一次请求从客户端到服务端的完整链路。</p>
         </article>
-        <article class="project" id="data">
-          <h3><span class="topic-number">06</span> 数据库与数据工程</h3>
-          <p class="english">Databases &amp; Data Engineering</p>
-          <p>SQL、关系型数据库、NoSQL、索引、事务、缓存、数据仓库、ETL、数据管道与流式计算。</p>
-          <p class="goal">组织、存储、处理和利用数据。</p>
+        <article class="project subject-topic" id="data">
+          <h3><span class="topic-number">06</span>数据库系统与数据存储</h3>
+          <p class="english" lang="en">Databases &amp; Data Storage</p>
+          <p class="description">关系模型与 SQL 优化、B+ 树与 LSM-Tree 索引、事务与隔离级别（ACID/MVCC）、锁机制、缓存（Redis）与分析型引擎（DuckDB）。</p>
+          <p class="goal"><strong>目标：</strong>能设计合理表结构、看懂执行计划优化慢查询，并理解不同存储引擎的读写权衡。</p>
         </article>
-        <article class="project" id="software">
-          <h3><span class="topic-number">07</span> 软件工程与开发架构</h3>
-          <p class="english">Software Engineering</p>
-          <p>Git、设计模式、软件架构、前端、后端、移动端、桌面开发、测试、代码审查与项目管理。</p>
-          <p class="goal">构建可维护、可协作的软件。</p>
+        <article class="project subject-topic" id="distributed">
+          <h3><span class="topic-number">07</span>分布式系统</h3>
+          <p class="english" lang="en">Distributed Systems</p>
+          <p class="description">RPC、负载均衡、数据分片与复制、一致性模型、共识算法（Raft）、消息队列、容错、幂等性与可观测性。</p>
+          <p class="goal"><strong>目标：</strong>理解网络分区与单点故障模式，能设计带重试、限流与降级的分布式服务。</p>
         </article>
-        <article class="project" id="infra">
-          <h3><span class="topic-number">08</span> 基础设施与运维</h3>
-          <p class="english">Infrastructure &amp; DevOps</p>
-          <p>Linux、Shell、服务器、Docker、Kubernetes、CI/CD、云计算、域名、部署、日志、监控与 SRE。</p>
-          <p class="goal">让软件可靠地部署与持续运行。</p>
+        <article class="project subject-topic" id="software">
+          <h3><span class="topic-number">08</span>软件工程与系统架构</h3>
+          <p class="english" lang="en">Software Engineering &amp; Architecture</p>
+          <p class="description">模块化与接口设计、前后端与 API 规范、自动化测试（单测/集成测试）、代码审查、重构与工程文档。</p>
+          <p class="goal"><strong>目标：</strong>能从零交付结构清晰、有测试兜底、他人接手成本低的中大型工程项目。</p>
         </article>
-      </div>
-    </section>
-    <section id="specializations" class="section" aria-labelledby="specializations-title">
-      <h2 id="specializations-title">专业拓展</h2>
-      <div class="project-grid">
-        <article class="project" id="ai">
-          <h3><span class="topic-number">09</span> 人工智能与机器学习</h3>
-          <p class="english">Artificial Intelligence &amp; Machine Learning</p>
-          <p>传统机器学习、深度学习、强化学习、NLP、计算机视觉、时序模型、Transformer、LLM、Agent 与 MLOps。</p>
-          <p class="goal">学习模型原理、训练、评估与应用。<a href="../machine-learning/">进入独立路线 →</a></p>
+        <article class="project subject-topic" id="infra">
+          <h3><span class="topic-number">09</span>Linux、工具链与基础设施</h3>
+          <p class="english" lang="en">Linux, Tooling &amp; Infrastructure</p>
+          <p class="description">Linux 命令行与 Shell、Git 协作流、Docker 容器化、CI/CD 自动化、反向代理（Nginx）、日志监控与基础云部署。</p>
+          <p class="goal"><strong>目标：</strong>能独立完成开发环境配置、自动化构建测试、容器部署与线上故障排查。</p>
         </article>
-        <article class="project" id="security">
-          <h3><span class="topic-number">10</span> 计算机安全</h3>
-          <p class="english">Cybersecurity</p>
-          <p>密码学、身份认证、权限管理、Web 安全、网络安全、供应链安全、隐私保护与安全开发。</p>
-          <p class="goal">理解并降低系统安全风险。</p>
-        </article>
-        <article class="project" id="graphics">
-          <h3><span class="topic-number">11</span> 图形学与交互计算</h3>
-          <p class="english">Computer Graphics &amp; Interactive Computing</p>
-          <p>图形学、渲染、游戏引擎、人机交互、UI/UX、物理模拟、三维建模与 AR/VR。</p>
-          <p class="goal">构建视觉与交互系统。</p>
+        <article class="project subject-topic" id="security">
+          <h3><span class="topic-number">10</span>计算机安全基础</h3>
+          <p class="english" lang="en">Security Fundamentals</p>
+          <p class="description">对称/非对称加密、哈希与签名、认证与授权（OAuth2/JWT/RBAC）、常见 Web 漏洞（注入/XSS/CSRF）、密钥管理与依赖安全。</p>
+          <p class="goal"><strong>目标：</strong>在日常开发和部署中守住安全底线，避免明文凭据、越权访问与常见注入风险。</p>
         </article>
       </div>
     </section>
     <section id="sequence" class="section route" aria-labelledby="sequence-title">
-      <h2 id="sequence-title">学习顺序</h2>
+      <h2 id="sequence-title">建议学习顺序</h2>
       <ol class="steps">
-        <li><strong>编程与基础工具：</strong> 编程、数据结构、离散数学；<a href="../#python">Python</a>、<a href="../#git">Git</a>、Linux、<a href="../#sql">SQL</a>。</li>
-        <li><strong>系统与应用：</strong> 操作系统、计算机组成、网络；前后端、API 与数据库。</li>
-        <li><strong>软件工程实践：</strong> 软件架构、数据库原理、测试、CI/CD 与完整项目。</li>
-        <li><strong>数据与智能系统：</strong> 分布式系统、机器学习、数据管道、AI 应用与云部署。</li>
-        <li><strong>高级专题：</strong> 高级算法、编译原理、安全、高性能计算或图形学；参与开源项目。</li>
+        <li><strong>语言、算法与基础工具：</strong>用 <a href="../#python">Python</a> 或 C++ 打通编程基础与高频数据结构算法，同步掌握 Linux、<a href="../#git">Git</a> 和 <a href="../#sql">SQL</a> 日常工作流。</li>
+        <li><strong>计算机系统与并发底层：</strong>结合 CS:APP 与 OSTEP 理解内存层次、缓存局部性、虚拟内存与多线程同步，建立底层性能直觉。</li>
+        <li><strong>网络与数据存储实战：</strong>从 Socket、HTTP 协议和关系型数据库入手，独立写出一个带持久化存储、缓存与清晰 API 的后端服务。</li>
+        <li><strong>软件工程与部署上线：</strong>为项目补齐单元测试、接口规范、Docker 容器化、CI/CD 流水线和基础日志监控，跑通完整工程交付。</li>
+        <li><strong>分布式与安全加固：</strong>深入复制、分片、共识、消息队列与常见安全攻防，再按个人主线衔接机器学习、硬件加速或量化系统开发。</li>
       </ol>
-      <p class="completion"><strong>综合实践：</strong> 开源项目、Web 应用、独立软件、游戏开发、AI 应用及量化系统。理论学习与项目实践并行。</p>
     </section>
     <section id="resources" class="section route" aria-labelledby="resources-title">
       <h2 id="resources-title">学习资源</h2>
-      <ul class="resource-links">
-        <li><a href="https://github.com/ossu/computer-science">OSSU Computer Science</a> · 本科知识体系</li>
-        <li><a href="https://teachyourselfcs.com/">Teach Yourself CS</a> · 核心理论</li>
-        <li><a href="https://roadmap.sh/">Roadmap.sh</a> · 工程学习路线</li>
-        <li><a href="https://cs50.harvard.edu/">CS50</a> · 计算机科学基础</li>
-        <li><a href="https://ocw.mit.edu/">MIT OpenCourseWare</a> · 大学课程</li>
-        <li><a href="https://missing.csail.mit.edu/">Missing Semester</a> · 开发工具</li>
-        <li><a href="https://neetcode.io/">NeetCode</a> · 数据结构与算法</li>
-        <li><a href="https://huggingface.co/learn">Hugging Face Learn</a> · AI 与大模型</li>
+      <ul class="subject-resource-list">
+        <li><span class="resource-type">入门·总览</span><a href="https://cs50.harvard.edu/x/" rel="noopener noreferrer" target="_blank">CS50 (Harvard)</a><small>总览 计算机通识：哈佛经典入门课，建立编程、内存与 Web 全局直觉</small></li>
+        <li><span class="resource-type">路线·书单</span><a href="https://teachyourselfcs.com/" rel="noopener noreferrer" target="_blank">Teach Yourself CS</a><small>总览 核心体系：精炼的 9 门计算机核心教材与阅读顺序参考</small></li>
+        <li><span class="resource-type">书籍·在线</span><a href="https://craftinginterpreters.com/" rel="noopener noreferrer" target="_blank">Crafting Interpreters</a><small>01 语言机制：免费在线全书，从零手写两套解释器吃透语言运行原理</small></li>
+        <li><span class="resource-type">练习·路线</span><a href="https://neetcode.io/" rel="noopener noreferrer" target="_blank">NeetCode</a><small>02 数据结构与算法：按题型与模式整理的算法练习路线与讲解</small></li>
+        <li><span class="resource-type">课程·实验</span><a href="https://csapp.cs.cmu.edu/" rel="noopener noreferrer" target="_blank">CMU 15-213 (CS:APP)</a><small>03 计算机系统：经典系统入门课，涵盖汇编、内存、缓存与底层实验</small></li>
+        <li><span class="resource-type">书籍·在线</span><a href="https://pages.cs.wisc.edu/~remzi/OSTEP/" rel="noopener noreferrer" target="_blank">OSTEP</a><small>04 操作系统：免费在线教材，系统讲透虚拟化、并发与持久化</small></li>
+        <li><span class="resource-type">教程·在线</span><a href="https://beej.us/guide/bgnet/" rel="noopener noreferrer" target="_blank">Beej's Guide to Network Programming</a><small>05 计算机网络：免费在线 Socket 与网络编程实战指南</small></li>
+        <li><span class="resource-type">课程·视频</span><a href="https://15445.courses.cs.cmu.edu/" rel="noopener noreferrer" target="_blank">CMU 15-445 (Database Systems)</a><small>06 数据库内核：公开视频、讲义与项目，覆盖存储、索引、事务与并发</small></li>
+        <li><span class="resource-type">课程·实验</span><a href="https://pdos.csail.mit.edu/6.824/" rel="noopener noreferrer" target="_blank">MIT 6.824 (Distributed Systems)</a><small>07 分布式系统：经典公开课与 Lab，覆盖 RPC、Raft 共识与分布式存储</small></li>
+        <li><span class="resource-type">指南·开源</span><a href="https://github.com/donnemartin/system-design-primer" rel="noopener noreferrer" target="_blank">The System Design Primer</a><small>07–08 工程架构：高可用、扩展性与常见系统设计模式开源指南</small></li>
+        <li><span class="resource-type">课程·视频</span><a href="https://missing.csail.mit.edu/" rel="noopener noreferrer" target="_blank">MIT Missing Semester</a><small>09 工程工具链：Shell、Git、调试、性能剖析与自动化工具实战课</small></li>
+        <li><span class="resource-type">实验·在线</span><a href="https://portswigger.net/web-security" rel="noopener noreferrer" target="_blank">PortSwigger Web Security Academy</a><small>10 安全基础：免费交互式安全实验室，覆盖鉴权与常见 Web 漏洞</small></li>
       </ul>
+    </section>
+    <section id="related" class="section route" aria-labelledby="related-title">
+      <h2 id="related-title">相关学科</h2>
+      <nav class="subject-related" aria-label="相关学习路线">
+        <a href="../mathematics-statistics/">数学与统计</a>
+        <a href="../hardware-acceleration/">计算机工程与硬件加速</a>
+        <a href="../machine-learning/">机器学习与人工智能</a>
+        <a href="../quantitative-research/">量化研究与交易</a>
+      </nav>
     </section>
   </main>
 </body>

@@ -1,6 +1,6 @@
 {
-  "last_reviewed": "2026-11-26",
-  "note": "结合典型岗位要求，整理核心技能与实践方向。",
+  "last_reviewed": "2026-12-17",
+  "note": "结合典型岗位要求，整理核心技能、面试刷题平台与实践方向。",
   "roles": [
     {
       "id": "quant-researcher",
@@ -50,6 +50,26 @@
           "priority": "进阶",
           "url": "/learn/english/#topics",
           "what": "阅读英文研究并清晰解释实验决策。"
+        }
+      ],
+      "practice": [
+        {
+          "name": "LeetQuant (.org)",
+          "tag": "体系课·推导·做市",
+          "url": "https://leetquant.org/",
+          "desc": "概率统计、随机微积分、LaTeX 数学推导作答与交互式做市（Market Making）模拟。"
+        },
+        {
+          "name": "LeetQuant (.tech)",
+          "tag": "题单·限时 OA",
+          "url": "https://www.leetquant.tech/",
+          "desc": "The Quant 75 必刷题单与机构限时 OA 模考（含倒计时与扣分规则）。"
+        },
+        {
+          "name": "LeetCode",
+          "tag": "编程·SQL",
+          "url": "https://leetcode.com/",
+          "desc": "Python 编程机考、基础算法与 SQL 数据查询专项练习。"
         }
       ],
       "questions": [
@@ -146,6 +166,20 @@
           "what": "正确测量系统性能并解释实验误差。"
         }
       ],
+      "practice": [
+        {
+          "name": "LeetCode",
+          "tag": "算法·SQL 机考",
+          "url": "https://leetcode.com/",
+          "desc": "数据结构与高频算法原题实战、周赛以及 SQL 数据查询专项练习。"
+        },
+        {
+          "name": "LeetQuant (.org)",
+          "tag": "量化开发·Python",
+          "url": "https://leetquant.org/",
+          "desc": "Quant Developer 轨道、浏览器内 Python 判题与基础量化概率逻辑。"
+        }
+      ],
       "questions": [
         {
           "category": "编程",
@@ -238,6 +272,20 @@
           "priority": "进阶",
           "url": "/learn/english/#topics",
           "what": "用英文解释策略规则、风险与产品限制。"
+        }
+      ],
+      "practice": [
+        {
+          "name": "LeetQuant (.org)",
+          "tag": "期权·概率推导",
+          "url": "https://leetquant.org/",
+          "desc": "期权与衍生品收益推导、随机过程练习以及交互式做市 PnL 模拟。"
+        },
+        {
+          "name": "LeetQuant (.tech)",
+          "tag": "题单·机构模考",
+          "url": "https://www.leetquant.tech/",
+          "desc": "The Quant 75 必刷清单与按机构分类的限时量化笔试训练。"
         }
       ],
       "questions": [
