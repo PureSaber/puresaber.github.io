@@ -141,7 +141,7 @@
           "area": "计算机科学",
           "topic": "操作系统、网络、并发",
           "priority": "核心",
-          "url": "/learn/computer-science/#systems",
+          "url": "/learn/computer-science/#os",
           "what": "理解多线程、内存、进程、TCP 与性能权衡。"
         },
         {
