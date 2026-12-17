@@ -291,6 +291,14 @@ categories:
     title: AI 复现研报对比实验
     visibility: private
     description: 用三款模型、四种方法重做同一篇研报里的实验，比较 36 次结果与原文的差距。
+  - repo: quant-cta
+    title: CTA 期货策略研究
+    visibility: private
+    description: 在 VX、上期所和印度指数期货上对比动量、突破、期限结构与跨期价差，做成本测试、品种归因和跨资产风险分析。
+  - repo: quant-crypto-research
+    title: 加密货币事件研究
+    visibility: private
+    description: 用 Binance 和 OKX 的公开历史行情，研究 BTC、ETH 等币种的资金费率、基差、动量、盘口深度和跨交易所价差。
 - id: ai
   title: AI 与自动化
   items:
