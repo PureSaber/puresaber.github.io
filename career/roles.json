@@ -41,7 +41,7 @@
           "area": "金融与投资",
           "topic": "期货、资产定价、风险敞口",
           "priority": "核心",
-          "url": "/learn/finance-investment/#topics",
+          "url": "/learn/finance-investment/#asset-pricing",
           "what": "说明策略收益可能来自什么风险和市场机制。"
         },
         {
@@ -242,7 +242,7 @@
           "area": "金融与投资",
           "topic": "衍生品、固定收益与投资组合",
           "priority": "核心",
-          "url": "/learn/finance-investment/#topics",
+          "url": "/learn/finance-investment/#derivatives",
           "what": "推导基础产品收益结构并比较风险敞口。"
         },
         {
