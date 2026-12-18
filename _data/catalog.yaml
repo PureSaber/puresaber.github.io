@@ -920,6 +920,13 @@ productivity:
   url: https://www.overleaf.com/
   summary: 在线编写、编译与协作编辑 LaTeX 文档。
   type: 在线排版工具
+- name: AxMath
+  platforms: [Windows]
+  icon: local-axmath.svg
+  url: https://www.amyxun.com/h-pd-6.html
+  summary: Windows 数学公式编辑器与科学计算器，支持 LaTeX 转换及 Word/WPS 嵌入排版。
+  type: 排版工具
+  alias: 公式编辑器 MathType LaTeX公式 数学公式
 - name: Microsoft Outlook
   family: microsoft-office
   anchor: outlook
