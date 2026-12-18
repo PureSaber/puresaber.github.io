@@ -1,0 +1,20 @@
+---
+layout: null
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>正在前往指南 · Kurage</title>
+<meta http-equiv="refresh" content="0;url={{ '/guides/ai-workflow/' | relative_url }}">
+<link rel="canonical" href="{{ '/guides/ai-workflow/' | absolute_url }}">
+<script>
+  const target = new URL({{ '/guides/ai-workflow/' | relative_url | jsonify }}, location.origin);
+  target.search = location.search;
+  target.hash = location.hash;
+  location.replace(target.href);
+</script>
+</head>
+<body><p>正在前往<a href="{{ '/guides/ai-workflow/' | relative_url }}">AI 工作流指南</a>。</p></body>
+</html>

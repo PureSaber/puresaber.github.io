@@ -721,6 +721,7 @@ modeling:
   summary: 跟踪训练指标、参数和模型实验。
   type: Web / Python SDK
 - name: MLflow
+  platforms: [Windows, macOS, Linux]
   icon: vendor-045.svg
   url: https://mlflow.org/
   summary: 记录模型实验并管理模型产物。
