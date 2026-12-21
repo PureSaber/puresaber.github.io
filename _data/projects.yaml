@@ -49,7 +49,7 @@ categories:
   - repo: Todo-Router
     title: 待办汇总
     visibility: private
-    description: 把邮件、Microsoft Planner 和表格里的任务汇总到 Microsoft To Do。
+    description: 把邮件、Microsoft Planner 和表格里的任务按规则汇总到 Microsoft To Do，带桌面端，并支持桥接给 Hermes 管理待办与日历。
   - repo: menu-manager
     title: 厨房助手
     visibility: private
