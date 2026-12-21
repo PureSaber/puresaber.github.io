@@ -60,6 +60,7 @@ resources:
     content-communities:
       title: 内容与社区
       groups:
+        podcasts: 播客与深度访谈
         community-media: 游戏与视频社区
     web-resources:
       title: 工具发现

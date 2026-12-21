@@ -1429,6 +1429,36 @@ language-reference:
   summary: 查询英文单词释义、发音、例句与英英解释。
   type: 英语词典
 
+podcasts:
+- name: Flirting with Models
+  alias: 量化播客 Corey Hoffstein 因子 CTA 波动率 组合构建
+  platforms: [Web]
+  icon: local-flirting-with-models.svg
+  url: https://www.flirtingwithmodels.com/
+  summary: Corey Hoffstein 主持，深度访谈一线 Quant PM 与研究员，聊因子、CTA、波动率、风控与组合构建，适合精听。
+  type: 量化播客
+- name: Odd Lots (Bloomberg)
+  alias: 彭博 宏观播客 通胀 利率 市场微观结构 供应链
+  platforms: [Web]
+  icon: local-odd-lots.svg
+  url: https://podcasts.apple.com/us/podcast/odd-lots/id1056200096
+  summary: 彭博出品，每期请一线实操者拆解通胀、利率、国债流动性、市场微结构与供应链等真实运行机制，建议按标题挑期听。
+  type: 宏观与金融播客
+- name: Dwarkesh Podcast
+  alias: AI播客 深度访谈 Dwarkesh Patel 大模型 经济史
+  platforms: [Web]
+  icon: local-dwarkesh-podcast.svg
+  url: https://www.dwarkesh.com/podcast
+  summary: 高信息密度长访谈，深度对谈 AI 核心研究者、经济学者与科技领袖，适合通勤拓宽前沿与宏观认知。
+  type: AI 与深度访谈
+- name: Latent Space
+  alias: AI工程 Agent 大模型 开发播客
+  platforms: [Web]
+  icon: local-latent-space.svg
+  url: https://latent.space/podcasts/
+  summary: 面向 AI 工程师的一线开发者技术访谈，聚焦 Agent、模型架构与工程取舍；建议只听技术访谈期，新闻周报类跳过。
+  type: AI 工程播客
+
 community-media:
 - name: NGA 玩家社区
   platforms: [Web]
