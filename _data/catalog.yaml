@@ -1438,7 +1438,7 @@ podcasts:
   summary: 涉及领域：量化研究、系统化策略与组合管理。Corey Hoffstein 主持，访谈一线 Quant PM 与研究员，涵盖特征工程、因子、CTA、波动率、风控与组合构建。
   usage:
     label: 优缺点与听法
-    example: 优点：量化圈公认最硬核，干货密度高且持续更新。缺点：门槛高、术语密、更新偏慢（约每月一期），适合精听。
+    example: 优点：一线量化实务密度高、讨论深入且持续更新。缺点：门槛高、术语密、更新偏慢（约每月一期），适合精听。
   type: 量化播客
 - name: Odd Lots (Bloomberg)
   alias: 彭博 宏观播客 通胀 利率 市场微观结构 供应链
@@ -1475,7 +1475,7 @@ podcasts:
   platforms: [Web]
   icon: local-macro-musings.svg
   url: https://www.mercatus.org/macro-musings
-  summary: 涉及领域：宏观经济学、央行机制与货币政策。David Beckworth 主持，常请名校教授与前美联储/BIS 官员聊 IS-LM 到 HANK 模型演进、准备金体系与资产负债表。
+  summary: 涉及领域：宏观经济学、央行机制与货币政策。David Beckworth 主持，常请名校教授与前美联储/BIS 官员聊宏观模型、通胀与利率传导、准备金体系与央行资产负债表。
   usage:
     label: 优缺点与听法
     example: 优点：概念严谨准确，和 QuantEcon 宏观主线高度契合。缺点：纯音频无图表、节奏偏学术且主持偏市场货币主义，娱乐性较低。
@@ -1485,7 +1485,7 @@ podcasts:
   platforms: [Web]
   icon: local-oxide-and-friends.svg
   url: https://oxide-and-friends.transistor.fm/episodes
-  summary: 涉及领域：计算机底层系统、OS、Rust 与硬件设计。聊真实系统故障排查、软硬件接口、Unsafe Rust 及自研 FPGA 网卡等工程议题。
+  summary: 涉及领域：计算机底层系统、OS、Rust 与硬件设计。聊真实系统故障排查、底层系统设计、软硬件接口、Rust 与固件/网络硬件工程。
   usage:
     label: 优缺点与听法
     example: 优点：工程真实感极强，对底层/QD 很有启发。缺点：属 Oxide 公司播客，偏 Rust 与非 Linux 生态并夹杂公司动态；只挑纯技术/硬件专题期听。
