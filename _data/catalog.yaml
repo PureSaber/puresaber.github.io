@@ -1435,29 +1435,81 @@ podcasts:
   platforms: [Web]
   icon: local-flirting-with-models.svg
   url: https://www.flirtingwithmodels.com/
-  summary: Corey Hoffstein 主持，深度访谈一线 Quant PM 与研究员，聊因子、CTA、波动率、风控与组合构建，适合精听。
+  summary: 涉及领域：量化研究、系统化策略与组合管理。Corey Hoffstein 主持，访谈一线 Quant PM 与研究员，涵盖特征工程、因子、CTA、波动率、风控与组合构建。
+  usage:
+    label: 优缺点与听法
+    example: 优点：量化圈公认最硬核，干货密度高且持续更新。缺点：门槛高、术语密、更新偏慢（约每月一期），适合精听。
   type: 量化播客
 - name: Odd Lots (Bloomberg)
   alias: 彭博 宏观播客 通胀 利率 市场微观结构 供应链
   platforms: [Web]
   icon: local-odd-lots.svg
   url: https://podcasts.apple.com/us/podcast/odd-lots/id1056200096
-  summary: 彭博出品，每期请一线实操者拆解通胀、利率、国债流动性、市场微结构与供应链等真实运行机制，建议按标题挑期听。
+  summary: 涉及领域：宏观市场、利率流动性与供应链。彭博出品，每期请一线实操者拆解通胀传导、国债流动性、市场微结构与行业运行机制。
+  usage:
+    label: 优缺点与听法
+    example: 优点：贴近真实市场管道，嘉宾一线感强。缺点：周更频繁、题材发散、主持风格偏温和；建议只按标题挑期听。
   type: 宏观与金融播客
 - name: Dwarkesh Podcast
   alias: AI播客 深度访谈 Dwarkesh Patel 大模型 经济史
   platforms: [Web]
   icon: local-dwarkesh-podcast.svg
   url: https://www.dwarkesh.com/podcast
-  summary: 高信息密度长访谈，深度对谈 AI 核心研究者、经济学者与科技领袖，适合通勤拓宽前沿与宏观认知。
+  summary: 涉及领域：AI 前沿、科技史与宏观认知。高信息密度长访谈，深度对谈 AI 核心研究者、经济学者与科技领袖。
+  usage:
+    label: 优缺点与听法
+    example: 优点：嘉宾规格高，主持人功课极深。缺点：单期动辄 1.5–3 小时，偏战略和大方向思考，不教具体写代码。
   type: AI 与深度访谈
 - name: Latent Space
   alias: AI工程 Agent 大模型 开发播客
   platforms: [Web]
   icon: local-latent-space.svg
   url: https://latent.space/podcasts/
-  summary: 面向 AI 工程师的一线开发者技术访谈，聚焦 Agent、模型架构与工程取舍；建议只听技术访谈期，新闻周报类跳过。
+  summary: 涉及领域：AI 工程、大模型应用与 Agent。访谈一线开发者与核心团队，聊架构取舍、工具调用与工程落地。
+  usage:
+    label: 优缺点与听法
+    example: 优点：能听到一线构建者的真实设计思路。缺点：硅谷创投味偏重且夹杂新闻汇总；只听技术访谈期，周报类跳过。
   type: AI 工程播客
+- name: Macro Musings
+  alias: 宏观经济学 央行 货币政策 David Beckworth HANK 准备金
+  platforms: [Web]
+  icon: local-macro-musings.svg
+  url: https://www.mercatus.org/macro-musings
+  summary: 涉及领域：宏观经济学、央行机制与货币政策。David Beckworth 主持，常请名校教授与前美联储/BIS 官员聊 IS-LM 到 HANK 模型演进、准备金体系与资产负债表。
+  usage:
+    label: 优缺点与听法
+    example: 优点：概念严谨准确，和 QuantEcon 宏观主线高度契合。缺点：纯音频无图表、节奏偏学术且主持偏市场货币主义，娱乐性较低。
+  type: 宏观与货币政策播客
+- name: Oxide and Friends
+  alias: 底层系统 硬件 FPGA Rust 网卡 操作系统
+  platforms: [Web]
+  icon: local-oxide-and-friends.svg
+  url: https://oxide-and-friends.transistor.fm/episodes
+  summary: 涉及领域：计算机底层系统、OS、Rust 与硬件设计。聊真实系统故障排查、软硬件接口、Unsafe Rust 及自研 FPGA 网卡等工程议题。
+  usage:
+    label: 优缺点与听法
+    example: 优点：工程真实感极强，对底层/QD 很有启发。缺点：属 Oxide 公司播客，偏 Rust 与非 Linux 生态并夹杂公司动态；只挑纯技术/硬件专题期听。
+  type: 系统与硬件播客
+- name: The Rational Reminder Podcast
+  alias: 实证金融 资产定价 因子投资 ETF Ben Felix
+  platforms: [Web]
+  icon: local-rational-reminder.svg
+  url: https://podcasts.apple.com/us/podcast/the-rational-reminder-podcast/id1426530582
+  summary: 涉及领域：实证资产定价、因子投资与 ETF 机制。围绕学术论文拆解风险溢价、主动与被动管理，并常邀金融学教授深度访谈。
+  usage:
+    label: 优缺点与听法
+    example: 优点：教授访谈含金量极高，和 Flirting with Models 互补。缺点：主持有明显因子倾斜立场且混有加拿大个人理财内容；只听教授访谈与市场机制期。
+  type: 实证金融播客
+- name: Top Traders Unplugged
+  alias: CTA 趋势跟踪 系统化宏观 仓位管理 波动率
+  platforms: [Web]
+  icon: local-top-traders-unplugged.svg
+  url: https://podcasts.apple.com/us/podcast/top-traders-unplugged/id888420325
+  summary: 涉及领域：CTA 趋势跟踪、系统化宏观与风控。访谈一线基金老兵，讨论仓位管理、波动率目标、流动性、凸性与机构研究。
+  usage:
+    label: 优缺点与听法
+    example: 优点：在趋势跟踪与 CTA 细分领域垂直度高。缺点：营销引流味较重且单一叙事偏向明显；不专研 CTA 时可优先听 Flirting with Models。
+  type: CTA 与系统化交易播客
 
 community-media:
 - name: NGA 玩家社区
