@@ -35,7 +35,7 @@ categories:
   - repo: daylist
     title: Daylist
     visibility: private
-    description: 把 Daylist 添加到手机主屏幕，离线也能记任务、附图片或 PDF。开启个人同步和云端提醒后，关掉网页也能收到提醒。
+    description: 从清单里勾选几件事，一起放进「我的一天」。手机和电脑上都能离线记待办，开启同步和云端提醒后，关掉网页也能收到通知。
     links:
     - label: 在线使用
       url: https://daylist-puresaber.vercel.app/
@@ -46,7 +46,7 @@ categories:
   - repo: menu-manager
     title: 厨房助手
     visibility: private
-    description: 安排每天吃什么，看看家里还缺哪些食材，列好采购清单，再跟着菜谱一步步做。
+    description: 家人一起点菜，排好一周的菜单。厨房助手会扣掉家里已有的食材，列出还要买什么，做饭时还能一步步看菜谱。
   - repo: senyuki
     title: 钱汤记
     visibility: private
@@ -85,7 +85,7 @@ categories:
   - repo: Remote-Controller
     title: 远控台
     visibility: private
-    description: 在 Windows 上查看同一个 Tailscale 网络里的设备，打开远程桌面或终端，也能传文件。
+    description: 在 Windows 上管理同一个 Tailscale 网络里的电脑。双击设备名就能打开远程桌面，也能打开终端，或把文件拖到设备名上发送。
   - repo: settlepay
     title: SettlePay
     visibility: private
@@ -96,7 +96,7 @@ categories:
   - repo: quant-studio
     title: 量化研究工作台
     visibility: public
-    description: 在本地网页里选数据、保存方案、跑实验，把结果和研究笔记放在一起。
+    description: 在本地网页里选一段历史行情，试试不同策略搭配起来表现如何。可以对比收益和风险，按周跟踪结果，记下自己的发现。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-studio
@@ -110,21 +110,21 @@ categories:
   - repo: a-share-multifactor
     title: A 股多因子选股
     visibility: public
-    description: 用多个指标给股票打分，再按分数分组，看看高分股和低分股后来表现如何。
+    description: 用多个指标给 A 股打分，看看高分股后来表现怎样。也能模拟同时持有股票和 ETF，比较限制持仓比例前后的收益和风险。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/a-share-multifactor
   - repo: quant-regime
     title: 市场状态识别
     visibility: public
-    description: 根据近期涨跌和波动，判断市场处于哪种状态，研究这时调整仓位会有什么效果。
+    description: 根据涨跌和波动判断市场状态，回看大涨大跌前出现过哪些预警，再查查哪些预警是虚惊一场。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-regime
   - repo: quant-timing
     title: 指数与风格择时
     visibility: public
-    description: 用历史行情比较几种加减仓规则，也能测试在大盘与小盘、价值与成长之间切换的效果。
+    description: 用历史行情比较几种做法，比如减仓、从大盘股换到小盘股，或保持原来的仓位。算上手续费，看看收益差多少。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-timing
@@ -138,7 +138,7 @@ categories:
   - repo: quant-portfolio
     title: 多策略组合
     visibility: public
-    description: 用模拟数据试算几种策略怎么分配资金、合起来持有哪些资产，以及调仓要花多少钱。
+    description: 把同一笔模拟资金分给几种策略。换几种分法，比较各自的收益和最大跌幅，逐周核对持仓和手续费。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-portfolio
@@ -194,7 +194,7 @@ categories:
   - repo: quant-risk-monitor
     title: 组合风险检查
     visibility: public
-    description: 看看不同策略有没有重复持有同一只股票，估算市场剧烈波动时可能缺多少资金。
+    description: 自己买的股票，手里的 ETF 是不是也买了？合并几个模拟账户的持仓，算出每只股票实际占了多少，遇到大跌可能亏多少。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-risk-monitor
@@ -222,7 +222,7 @@ categories:
   - repo: quant-factors
     title: 量化因子库
     visibility: public
-    description: 让不同策略用同一套方法计算动量、波动等指标，方便比较结果。
+    description: 用同一套方法算出股票最近涨了多少、价格波动有多大，再看这些指标和之后的涨跌有什么关系。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-factors
@@ -263,7 +263,7 @@ categories:
   - repo: quant-stat-arb
     title: 股票配对交易
     visibility: private
-    description: 找出价格长期联动的股票，看看价差拉大后能否回到原来的水平，再扣除交易和借券成本。
+    description: 找两只平时涨跌同步的股票，看看价差拉大后还能不能缩小。如果两只股票的走势开始分化，哪些信号能提前看出来？
   - repo: quant-options
     title: 期权定价与回放
     visibility: private
@@ -279,11 +279,11 @@ categories:
   - repo: quant-report-replication
     title: 量化研报复现
     visibility: private
-    description: 把研报里的策略写成代码，重新跑一遍，再对照原文找出结果差在哪儿。
+    description: 挑一篇研报，照着原文的规则重做实验，看看结果差在哪儿。有些策略还能查到研报发表后的表现。
   - repo: quant-research-framework-benchmark
     title: AI 复现研报对比实验
     visibility: private
-    description: 用三款模型、四种方法重做同一篇研报里的实验，比较 36 次结果与原文的差距。
+    description: 让不同的 AI 重做同一篇研报里的实验，比较谁的结果更接近原文。还可以看它们如何根据结果决定下一步查什么。
   - repo: quant-cta
     title: CTA 期货策略研究
     visibility: private
@@ -292,6 +292,10 @@ categories:
     title: 加密货币事件研究
     visibility: private
     description: 用 Binance 和 OKX 的公开历史行情，研究 BTC、ETH 等币种的资金费率、基差、动量、盘口深度和跨交易所价差。
+  - repo: quant-crunchdao
+    title: DataCrunch 预测比赛
+    visibility: private
+    description: 用不同时期的历史数据测试预测模型，生成参赛代码，再对比各个版本在 DataCrunch 比赛中的得分。
 - id: ai
   title: AI 与自动化
   items:
@@ -306,7 +310,7 @@ categories:
   - repo: paper-repro-agent
     title: 研报复现助手
     visibility: private
-    description: 给出研报、数据和想弄清的问题，让 Codex 写代码、跑实验，再把结果整理成报告。
+    description: 给 Codex 一篇研报、数据和你想弄清的问题，它会写代码、跑实验，再对照原文写报告。选标准或深入模式，还会单独复核结果。
   - repo: saberbot
     title: SaberBot · 琪露诺
     visibility: private
@@ -358,6 +362,13 @@ categories:
     title: 城线
     visibility: private
     description: 扩建城堡、招募军队，和 AI 争夺战线。战斗留下的壕沟和废墟会一直留在地图上。
+  - repo: wt-guide
+    title: 战争雷霆陆战弱点速查
+    visibility: public
+    description: 玩《战争雷霆》陆战时，输入坦克的名字或外号，查装甲弱点、看同类车型的图解。等开局时还能用闪卡考考自己。
+    links:
+    - label: 查看仓库
+      url: https://github.com/PureSaber/wt-guide
   - repo: Game_Opencv
     title: 游戏日常任务助手
     visibility: private
@@ -384,8 +395,10 @@ categories:
   - repo: learnpath
     title: LearnPath
     visibility: private
-    description: 把学习目标拆成知识点，排好每天要学的内容，边学边记笔记。也可以请 AI 帮忙规划路线。
+    description: 自己选好学习路线，或请 AI 帮忙规划，再按每天能学的时间安排任务。用海月通行证登录后，网页版和 Windows 版能同步计划和打卡记录。
     links:
+    - label: 在线使用
+      url: https://learnpath-mu.vercel.app/
     - label: 看作品介绍
       url: https://kurage.space/projects
   - repo: cloudforecast-topic2
@@ -419,7 +432,7 @@ categories:
   - repo: College-Essay
     title: 香港与新加坡大学申请文书
     visibility: public
-    description: 整理本科和研究生申请的文书要求，从公开案例里看申请人怎样组织素材、讲述经历。
+    description: 查香港和新加坡五所大学的本科和研究生文书要求，对比各专业要交的材料，再看录取案例里的申请人怎么写自己的经历。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/College-Essay
@@ -445,14 +458,14 @@ categories:
   - repo: china-life-wiki
     title: 生活清醒手册
     visibility: private
-    description: 聊聊日常消费里容易踩的坑，列出要逐项检查的细节，附上官方查证入口。
+    description: 退租时怎么要回押金？试用期要不要交社保？买保险要看哪些条款？按清单逐项核对，还能直接去官方渠道查证。
     links:
     - label: 访问网站
       url: https://china-life-wiki.vercel.app/
   - repo: account-center
     title: 海月通行证
     visibility: public
-    description: 用一个账号登录多个应用，管理员可以邀请新用户、分配访问权限。我的博客也用了这套登录系统。
+    description: 用同一个账号登录博客和 LearnPath，随时查看或取消应用授权。管理员可以邀请新用户、分配权限。
     links:
     - label: 打开海月通行证
       url: https://id.kurage.space/
