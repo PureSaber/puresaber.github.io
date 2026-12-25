@@ -35,7 +35,7 @@ categories:
   - repo: daylist
     title: Daylist
     visibility: private
-    description: 从清单里勾选几件事，一起放进「我的一天」。手机和电脑上都能离线记待办，开启同步和云端提醒后，关掉网页也能收到通知。
+    description: 从清单里挑出今天要做的事，放进「我的一天」。手机和电脑都能离线用，开启同步和云端提醒后，关掉网页也能收到通知。
     links:
     - label: 在线使用
       url: https://daylist-puresaber.vercel.app/
@@ -46,7 +46,7 @@ categories:
   - repo: menu-manager
     title: 厨房助手
     visibility: private
-    description: 家人一起点菜，排好一周的菜单。厨房助手会扣掉家里已有的食材，列出还要买什么，做饭时还能一步步看菜谱。
+    description: 把家人点的菜排进一周的菜单，厨房助手会对照家里的存货，列出还缺哪些食材。
   - repo: senyuki
     title: 钱汤记
     visibility: private
@@ -85,7 +85,7 @@ categories:
   - repo: Remote-Controller
     title: 远控台
     visibility: private
-    description: 在 Windows 上管理同一个 Tailscale 网络里的电脑。双击设备名就能打开远程桌面，也能打开终端，或把文件拖到设备名上发送。
+    description: 在 Windows 上连接同一 Tailscale 网络里的电脑，打开远程桌面或终端。传文件时，把文件拖到设备名上再点「发送」。
   - repo: settlepay
     title: SettlePay
     visibility: private
@@ -96,7 +96,7 @@ categories:
   - repo: quant-studio
     title: 量化研究工作台
     visibility: public
-    description: 在本地网页里选一段历史行情，试试不同策略搭配起来表现如何。可以对比收益和风险，按周跟踪结果，记下自己的发现。
+    description: 在本地网页里选数据、跑回测，并排比较几次实验的结果，记下改了哪些参数、效果怎样。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-studio
@@ -117,14 +117,14 @@ categories:
   - repo: quant-regime
     title: 市场状态识别
     visibility: public
-    description: 根据涨跌和波动判断市场状态，回看大涨大跌前出现过哪些预警，再查查哪些预警是虚惊一场。
+    description: 根据涨跌和波动判断市场状态，用历史行情检验大跌预警，统计误报和漏报的次数。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-regime
   - repo: quant-timing
     title: 指数与风格择时
     visibility: public
-    description: 用历史行情比较几种做法，比如减仓、从大盘股换到小盘股，或保持原来的仓位。算上手续费，看看收益差多少。
+    description: 用历史行情算出减仓避开了多少亏损、错过了多少上涨，以及来回交易花了多少手续费。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-timing
@@ -138,7 +138,7 @@ categories:
   - repo: quant-portfolio
     title: 多策略组合
     visibility: public
-    description: 把同一笔模拟资金分给几种策略。换几种分法，比较各自的收益和最大跌幅，逐周核对持仓和手续费。
+    description: 把模拟资金按不同的比例分给几种策略，比较总收益和最大回撤。最大回撤指账户从高点到低点最多跌了多少。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-portfolio
@@ -194,7 +194,7 @@ categories:
   - repo: quant-risk-monitor
     title: 组合风险检查
     visibility: public
-    description: 自己买的股票，手里的 ETF 是不是也买了？合并几个模拟账户的持仓，算出每只股票实际占了多少，遇到大跌可能亏多少。
+    description: 合并几个模拟账户，算出每只股票占总资产的比例。通过 ETF 间接持有的部分也算在内。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-risk-monitor
@@ -222,7 +222,7 @@ categories:
   - repo: quant-factors
     title: 量化因子库
     visibility: public
-    description: 用同一套方法算出股票最近涨了多少、价格波动有多大，再看这些指标和之后的涨跌有什么关系。
+    description: 让不同策略共用一套公式计算涨幅、波动率等指标，检验这些指标和后续股价变化的关系。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-factors
@@ -263,7 +263,7 @@ categories:
   - repo: quant-stat-arb
     title: 股票配对交易
     visibility: private
-    description: 找两只平时涨跌同步的股票，看看价差拉大后还能不能缩小。如果两只股票的走势开始分化，哪些信号能提前看出来？
+    description: 用历史股价找出走势相近的两只股票，研究它们的价差何时会缩小，什么情况下会继续扩大。
   - repo: quant-options
     title: 期权定价与回放
     visibility: private
@@ -283,7 +283,7 @@ categories:
   - repo: quant-research-framework-benchmark
     title: AI 复现研报对比实验
     visibility: private
-    description: 让不同的 AI 重做同一篇研报里的实验，比较谁的结果更接近原文。还可以看它们如何根据结果决定下一步查什么。
+    description: 比较不同 AI 模型和研究方法复现同一篇研报时的误差。另一组实验记录 AI 如何决定接下来验证什么。
   - repo: quant-cta
     title: CTA 期货策略研究
     visibility: private
@@ -310,7 +310,7 @@ categories:
   - repo: paper-repro-agent
     title: 研报复现助手
     visibility: private
-    description: 给 Codex 一篇研报、数据和你想弄清的问题，它会写代码、跑实验，再对照原文写报告。选标准或深入模式，还会单独复核结果。
+    description: 给 Codex 一篇研报和配套数据，它会写代码、跑实验，把结果和原文逐项对照。标准和深入模式还多一道独立复核。
   - repo: saberbot
     title: SaberBot · 琪露诺
     visibility: private
@@ -395,7 +395,7 @@ categories:
   - repo: learnpath
     title: LearnPath
     visibility: private
-    description: 自己选好学习路线，或请 AI 帮忙规划，再按每天能学的时间安排任务。用海月通行证登录后，网页版和 Windows 版能同步计划和打卡记录。
+    description: 填好每天能学多久，LearnPath 就按知识点的先后顺序排出学习计划。登录后，网页版和 Windows 版能同步计划和打卡记录。
     links:
     - label: 在线使用
       url: https://learnpath-mu.vercel.app/
@@ -432,7 +432,7 @@ categories:
   - repo: College-Essay
     title: 香港与新加坡大学申请文书
     visibility: public
-    description: 查香港和新加坡五所大学的本科和研究生文书要求，对比各专业要交的材料，再看录取案例里的申请人怎么写自己的经历。
+    description: 整理五所大学的本科和研究生文书要求，结合公开录取案例，讲解个人陈述和研究计划怎么写。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/College-Essay
@@ -458,7 +458,7 @@ categories:
   - repo: china-life-wiki
     title: 生活清醒手册
     visibility: private
-    description: 退租时怎么要回押金？试用期要不要交社保？买保险要看哪些条款？按清单逐项核对，还能直接去官方渠道查证。
+    description: 整理租房、求职、社保、保险和日常消费中容易踩的坑，附上核对清单和官方查询入口。
     links:
     - label: 访问网站
       url: https://china-life-wiki.vercel.app/
