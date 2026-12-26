@@ -39,6 +39,10 @@ categories:
     links:
     - label: 在线使用
       url: https://daylist-puresaber.vercel.app/
+  - repo: daylist-wallpaper
+    title: Daylist Wallpaper（规划中）
+    visibility: private
+    description: 计划把 Daylist 的「我的一天」放到安卓和 iPhone 锁屏上，方便随手记下新任务、勾选已完成的事，并同步到电脑。
   - repo: Todo-Router
     title: 待办汇总
     visibility: private
