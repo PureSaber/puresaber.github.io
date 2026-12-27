@@ -40,9 +40,9 @@ categories:
     - label: 在线使用
       url: https://daylist-puresaber.vercel.app/
   - repo: daylist-wallpaper
-    title: Daylist Wallpaper（规划中）
+    title: Daylist Wallpaper
     visibility: private
-    description: 计划把 Daylist 的「我的一天」放到安卓和 iPhone 锁屏上，方便随手记下新任务、勾选已完成的事，并同步到电脑。
+    description: 把 Daylist 的「我的一天」放到锁屏或桌面壁纸上。安卓测试版支持在通知里勾选任务，iPhone 测试版需签名安装，用快捷指令更新壁纸。
   - repo: Todo-Router
     title: 待办汇总
     visibility: private
@@ -234,10 +234,6 @@ categories:
     title: 量化项目维护
     visibility: private
     description: 一次检查多个量化仓库，核对发布清单，记录哪些项目需要修复。
-  - repo: research-workspace
-    title: 跨品种期货套利
-    visibility: private
-    description: 把不同品种的期货配成一组，自动运行套利实验，比较不同方案的结果。
   - repo: vibe-trading-lab
     title: 交易想法试验场
     visibility: private
@@ -284,10 +280,6 @@ categories:
     title: 量化研报复现
     visibility: private
     description: 挑一篇研报，照着原文的规则重做实验，看看结果差在哪儿。有些策略还能查到研报发表后的表现。
-  - repo: quant-research-framework-benchmark
-    title: AI 复现研报对比实验
-    visibility: private
-    description: 比较不同 AI 模型和研究方法复现同一篇研报时的误差。另一组实验记录 AI 如何决定接下来验证什么。
   - repo: quant-cta
     title: CTA 期货策略研究
     visibility: private
