@@ -5,7 +5,7 @@ categories:
   - repo: vault-unified
     title: Vault Unified
     visibility: public
-    description: 把密码加密保存在 Windows 电脑上，自动备份，登录网站时还能帮你填好账号和密码。
+    description: 在 Windows 本机加密保存密码。可开启自动加密备份，安装浏览器扩展后可填写登录信息。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/vault-unified
@@ -28,7 +28,7 @@ categories:
   - repo: flash_card_Ebbinghaus
     title: 主动回忆背单词
     visibility: private
-    description: 根据单词的掌握程度，安排下次复习。可以练拼写、听写和例句填空，离线也能学。
+    description: 根据掌握程度安排复习，练拼写、听写和例句填空。提前加载的词表可以离线复习，听写需备好音频。
     links:
     - label: 看作品介绍
       url: https://kurage.space/projects
@@ -62,19 +62,19 @@ categories:
   - repo: travel-monitor
     title: 机票与酒店比价
     visibility: private
-    description: 比较机票和酒店报价，查看历史价格，给关注的航班和酒店设置价格提醒。
+    description: 用命令行或 AI 助手比较机票和酒店报价、查历史价格、设置提醒。开发版仍在验证部分渠道的持续监控。
   - repo: folio
     title: Folio 漫画阅读器
     visibility: private
-    description: 把不同网站的漫画放在同一个书架上，在电脑上追更、阅读，接着上次的进度往下看。
+    description: 在 Windows 上把多个网站和本地导入的漫画放进同一书架，追更、阅读，接着上次的进度往下看。
   - repo: tencent-multi-instance
     title: 腾讯手游助手双开
     visibility: private
-    description: 在 Windows 上同时打开两个游戏账号，分别管理各自的窗口。
+    description: 在 Windows 上用腾讯手游助手和 Sandboxie-Plus 分别管理两个微信小游戏账号的窗口，已在《我是大主公》中验证。
   - repo: autoglm-checkins
     title: 每日签到
     visibility: private
-    description: 用 AutoGLM 在电脑上安排手机应用的每日签到，自动跳过已完成的任务并记录结果。
+    description: 在电脑上用 AutoGLM 安排手机签到，跳过当天已确认的任务并记录结果。默认演示，真机签到仍待验证。
   - repo: career-opportunity-radar
     title: 求职雷达
     visibility: private
@@ -85,7 +85,7 @@ categories:
   - repo: clash-verge-rev-migration
     title: Clash Verge Rev 配置迁移
     visibility: private
-    description: 换电脑时，把原来的 Clash Verge Rev 设置迁到新机器上。
+    description: 换 Windows 电脑时，按版本说明恢复已有的 Clash Verge Rev 配置和分流规则。
   - repo: Remote-Controller
     title: 远控台
     visibility: private
@@ -205,7 +205,7 @@ categories:
   - repo: quant-agent
     title: AI 回测助手
     visibility: public
-    description: 回测结束后，自动找出异常数据和指标，写成实验笔记。还可以让 AI 帮忙解释结果。
+    description: 对 A 股多因子或期货价差的回测结果运行检查，自动整理异常和实验笔记，也能请 AI 解释结果。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-agent
@@ -241,14 +241,14 @@ categories:
   - repo: quant-crypto-basis
     title: 加密货币基差研究
     visibility: public
-    description: 用历史行情比较比特币和以太坊的现货价与永续合约价，研究资金费率如何影响收益。
+    description: 用比特币和以太坊的离线样例回放现货与永续合约交易，观察价差、资金费率和保证金对账户的影响。
     links:
     - label: 查看仓库
       url: https://github.com/PureSaber/quant-crypto-basis
   - repo: saber-market-bot
     title: QQ 行情助手
     visibility: private
-    description: 在 QQ 里查 A 股、ETF 和指数行情，看 K 线图，添加自选股和价格提醒。
+    description: 给 QQ 机器人接入 A 股、ETF 和指数行情查询、K 线图、自选股与价格提醒。真实消息收发仍需联调验证。
   - repo: quant-hk-equity
     title: 港股回测
     visibility: public
@@ -265,17 +265,17 @@ categories:
     visibility: private
     description: 用历史股价找出走势相近的两只股票，研究它们的价差何时会缩小，什么情况下会继续扩大。
   - repo: quant-options
-    title: 期权定价与回放
+    title: 期权与可转债研究
     visibility: private
-    description: 计算期权的理论价格，比较不同市场情景下的变化，也能用历史行情重现当时的走势。
+    description: 给期权定价，比较不同情景下的盈亏并回放历史交易。也能研究可转债的转股溢价和赎回条款。
   - repo: quant-swaps
     title: 利率互换
     visibility: private
     description: 算出合约双方每期要收付的利息，看看利率变化会怎样影响合约价值。
   - repo: quant-strategy-adapters
-    title: 期货趋势与美股年报策略
+    title: 期货策略与美股年报研究
     visibility: private
-    description: 把期货价格趋势和美股年报里的财务变化转成交易信号，交给现有工具回测。
+    description: 研究期货趋势、跨品种价差和美股年报中的财务变化，用历史数据检验交易信号。
   - repo: quant-report-replication
     title: 量化研报复现
     visibility: private
@@ -285,9 +285,9 @@ categories:
     visibility: private
     description: 在 VX、上期所和印度指数期货上对比动量、突破、期限结构与跨期价差，做成本测试、品种归因和跨资产风险分析。
   - repo: quant-crypto-research
-    title: 加密货币事件研究
+    title: 加密货币行情与策略研究
     visibility: private
-    description: 用 Binance 和 OKX 的公开历史行情，研究 BTC、ETH 等币种的资金费率、基差、动量、盘口深度和跨交易所价差。
+    description: 用公开行情研究加密货币的资金费率、基差和跨交易所价差，也比较连续持仓和多币种组合的交易成本与表现。
   - repo: quant-crunchdao
     title: DataCrunch 预测比赛
     visibility: private
@@ -314,11 +314,11 @@ categories:
   - repo: gemini-web-gateway
     title: Gemini 网页版接口
     visibility: private
-    description: 让电脑上的其他应用调用 Gemini 网页版，查看会话状态，排查模型调用问题。
+    description: 在自己的电脑上把 Gemini 网页版接给其他应用，查看登录会话和模型调用情况。预览版适合个人低频使用。
   - repo: gemini-spark-command-bridge
     title: Gemini Spark 任务队列
     visibility: private
-    description: 把调研、写初稿等请求排成队，供 Gemini Spark 读取任务并交回结果。
+    description: 先在 Gemini Spark 建立任务并授权连接，再让它从队列中领取调研、起草等请求并交回结果。
   - repo: ai-control-plane
     title: AI 模型管理台
     visibility: private
@@ -351,13 +351,13 @@ categories:
     visibility: private
     description: 在 Minecraft 里合作解谜。只有观察员看得见目标频率，队友得听口令，在 90 秒内调好四个节点。
   - repo: EventForge
-    title: EventForge
+    title: EventForge 多人任务插件原型
     visibility: private
-    description: 给 Minecraft 的 Paper 服务器设计多人任务，让玩家前往指定地点、收集物品、领取奖励。
+    description: 为 Minecraft 的 Paper 26.2 服务器配置多人任务，让玩家到达指定地点、收集物品或与方块互动后领取奖励。
   - repo: marching_bastions
-    title: 城线
+    title: 城线（已暂停）
     visibility: private
-    description: 扩建城堡、招募军队，和 AI 争夺战线。战斗留下的壕沟和废墟会一直留在地图上。
+    description: 在浏览器里扩建城堡、招募军队，和 AI 争夺战线。战斗中的壕沟与废墟会留在本局地图上。
   - repo: wt-guide
     title: 战争雷霆陆战弱点速查
     visibility: public
@@ -366,9 +366,9 @@ categories:
     - label: 查看仓库
       url: https://github.com/PureSaber/wt-guide
   - repo: Game_Opencv
-    title: 游戏日常任务助手
+    title: 《我是大主公》日常任务助手
     visibility: private
-    description: 从游戏画面识别任务进度，自动安排多个区服的日常任务。
+    description: 识别《我是大主公》的游戏画面，按账号和区服执行日常巡检，记录各自的进度。
   - repo: mc_building_gen
     title: Minecraft 建筑生成器
     visibility: private
@@ -381,9 +381,9 @@ categories:
   title: 学习与竞赛
   items:
   - repo: academic-gnn-slides-v2
-    title: 图神经网络与推荐系统
+    title: 用图神经网络推荐学术论文
     visibility: private
-    description: 用课程幻灯片介绍图神经网络如何根据用户和物品之间的关系做推荐。
+    description: 用课程幻灯片展示如何结合作者合作关系、论文引用和语义信息，为研究者推荐学术论文。
   - repo: learnpath
     title: LearnPath
     visibility: private
@@ -400,7 +400,7 @@ categories:
   - repo: arc-prize-2026-kaggle
     title: ARC Prize 2026
     visibility: private
-    description: 参加两项推理挑战。一项要从示例里找出网格变化的规律，另一项要让 AI 边操作边摸清规则。
+    description: 记录 ARC Prize 2026 的两项参赛探索，一项从示例推断网格变换规则，另一项让 AI 在互动中摸索规则。
   - repo: pokemon-tcg-kaggle
     title: 宝可梦卡牌 AI 对战
     visibility: private
@@ -410,9 +410,9 @@ categories:
     visibility: private
     description: 计划把平时遇到的练习题、考试题和面试题整理在这里。
   - repo: quant-interview-intelligence
-    title: 量化面试题库
+    title: 量化面试资料整理
     visibility: private
-    description: 按岗位查找量化面试题和面经，记录哪些题练过、哪些还要复习。
+    description: 整理量化面试题与面经的来源链接、岗位标签和个人摘要，校验记录并标记相似题目。
   - repo: gpt-english-speaking-journal
     title: 英语口语日志
     visibility: private
@@ -457,7 +457,7 @@ categories:
   - repo: account-center
     title: 海月通行证
     visibility: public
-    description: 用同一个账号登录博客和 LearnPath，随时查看或取消应用授权。管理员可以邀请新用户、分配权限。
+    description: 受邀用户可用同一账号登录博客和 LearnPath，查看或撤销应用授权。平台所有者能邀请成员、分配应用权限。
     links:
     - label: 打开海月通行证
       url: https://id.kurage.space/
@@ -487,9 +487,9 @@ categories:
     visibility: private
     description: 用 LaTeX 维护简历，改完内容就能自动生成 PDF。
   - repo: github-profile-preview
-    title: GitHub 主页预览
+    title: GitHub 主页预览与模板
     visibility: private
-    description: 挑选要展示的内容，预览中英文版个人主页，再生成 README 文件。
+    description: 预览中英文个人主页，浏览可参考的组件，复制现成的 README 模板再按需修改。
   - repo: private-bookmarks
     title: 书签备份
     visibility: private
