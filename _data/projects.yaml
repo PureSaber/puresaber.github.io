@@ -302,7 +302,7 @@ categories:
   - repo: agent-toolkit
     title: AI 工具箱
     visibility: private
-    description: 让 Codex、Cursor 和 Antigravity 共用一套工作规则，按需安装技能、接入外部工具。
+    description: 让 Codex、Cursor 和 Antigravity 共用工作规则，按需安装技能。接手项目时查进度，交付时留下验收结果和下一步。
   - repo: paper-repro-agent
     title: 研报复现助手
     visibility: private
@@ -481,7 +481,7 @@ categories:
   - repo: ops-notes
     title: 服务运维笔记
     visibility: private
-    description: 记下各个服务怎么部署、平时怎么维护，以及遇到问题时的处理办法。
+    description: 记录服务部署和排障方法，每周自动巡检代码仓库，按项目群汇总交付进度和维护优先级。
   - repo: knowledge-vault
     title: 学习与工作笔记
     visibility: private
