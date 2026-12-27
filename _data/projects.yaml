@@ -373,10 +373,6 @@ categories:
     title: Minecraft 建筑生成器
     visibility: private
     description: 在浏览器里调整参数生成建筑，换个配色看效果，再导出建筑图纸。
-  - repo: mc_building_gen-private
-    title: Minecraft 建筑生成器 · 开发版
-    visibility: private
-    description: 用来试验建筑生成规则，预览参数变化后方块会怎样排列。
   - repo: luanti-editor-private
     title: Luanti 世界编辑器
     visibility: private
