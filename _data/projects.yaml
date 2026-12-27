@@ -235,9 +235,9 @@ categories:
     visibility: private
     description: 一次检查多个量化仓库，核对发布清单，记录哪些项目需要修复。
   - repo: vibe-trading-lab
-    title: 交易想法试验场
+    title: 交易想法试验场（已暂停）
     visibility: private
-    description: 用 Vibe-Trading 快速试一试新的交易想法，再挑出值得深入研究的方案。
+    description: 用 Vibe-Trading 初筛股票因子，记录哪些想法值得在独立的研究环境中进一步回测。
   - repo: quant-crypto-basis
     title: 加密货币基差研究
     visibility: public
