@@ -93,7 +93,7 @@ categories:
   - repo: settlepay
     title: SettlePay
     visibility: private
-    description: 演示商户如何用稳定币收款、对账、退款和结算。配套的资金管理工具可锁定报价、跟踪币价波动风险，并用历史行情模拟合并对冲。
+    description: 演示商户用稳定币收款、归集资金、对账、退款和结算，支持风险地址隔离与独立 Go 策略签名，已在本地链和测试网只读校验。配套的资金管理工具可锁定报价、跟踪币价波动风险，并用历史行情模拟合并对冲。
 - id: quant-research
   title: 量化研究与交易工程
   items:
@@ -292,6 +292,10 @@ categories:
     title: DataCrunch 预测比赛
     visibility: private
     description: 用多段历史数据测试预测模型，生成 DataCrunch 参赛代码。目前暂停新模型开发，继续跟踪已提交版本的比赛成绩。
+  - repo: clearbasis
+    title: ClearBasis
+    visibility: private
+    description: 结合 Rust 链上日志解析与跨场所回放，模拟 Base 链上 Uniswap v3 与 OKX、Hyperliquid 永续合约的双向套利和清算成本。使用已保存的公开历史区块离线回放，不接实盘下单。
 - id: ai
   title: AI 与自动化
   items:
