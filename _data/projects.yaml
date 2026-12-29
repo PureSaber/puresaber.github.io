@@ -291,7 +291,7 @@ categories:
   - repo: quant-crunchdao
     title: DataCrunch 预测比赛
     visibility: private
-    description: 用多段历史数据测试预测模型，生成 DataCrunch 参赛代码。目前暂停新模型开发，继续跟踪已提交版本的比赛成绩。
+    description: 用历史数据比较不同预测模型，生成 DataCrunch 参赛代码，并持续跟踪已提交版本的比赛成绩。
   - repo: clearbasis
     title: ClearBasis
     visibility: private
