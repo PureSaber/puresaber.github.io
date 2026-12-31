@@ -312,7 +312,7 @@ function initializeCatalogView(sidebar) {
   } catch {
     // The directory still works when storage is blocked.
   }
-  showView(savedView === "list" ? "list" : "cards");
+  showView(savedView === "cards" ? "cards" : "list");
 
   for (const button of buttons) {
     button.addEventListener("click", () => {

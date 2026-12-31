@@ -110,6 +110,7 @@ function resultCard({ entry, label, target, summary, mcp }) {
   const details = document.createElement("div");
   details.className = "card-details";
   const categoryLink = document.createElement("a");
+  categoryLink.className = "path";
   categoryLink.href = target;
   categoryLink.textContent = label;
   details.append(categoryLink);
@@ -121,8 +122,25 @@ function resultCard({ entry, label, target, summary, mcp }) {
     badge.textContent = `${mcpBadge.label} ↗`;
     details.append(badge);
   }
-  card.append(title, description, details);
+  card.append(title, description, details, favoriteButton(link));
   return card;
+}
+
+function getIndex() {
+  indexRequest ??= loadIndex().catch(error => {
+    indexRequest = undefined;
+    throw error;
+  });
+  return indexRequest;
+}
+
+const folders = document.querySelector(".folders");
+const back = document.getElementById("back");
+function showResults(active) {
+  main.classList.toggle("searching", active);
+  folders.hidden = active;
+  back.hidden = !active;
+  main.querySelector("h1").textContent = active ? "搜索结果" : "工具箱";
 }
 
 async function searchCatalog() {
@@ -133,15 +151,12 @@ async function searchCatalog() {
   results.replaceChildren();
   results.hidden = true;
   status.textContent = "";
+  showResults(terms.length > 0);
   if (terms.length === 0) return;
 
   status.textContent = "正在搜索…";
   try {
-    indexRequest ??= loadIndex().catch((error) => {
-      indexRequest = undefined;
-      throw error;
-    });
-    const entries = await indexRequest;
+    const entries = await getIndex();
     if (query.value !== value) return;
     const rank = ({ entry }) => {
       const name = normalize(plainText(entry.name));
@@ -154,17 +169,201 @@ async function searchCatalog() {
     results.hidden = matches.length === 0;
     status.textContent = matches.length ? `找到 ${matches.length} 项` : "没有匹配的条目";
   } catch {
-    if (query.value === value) status.textContent = "搜索暂时不可用，可以直接打开相应目录。";
+    if (query.value !== value) return;
+    showResults(false);
+    status.textContent = "搜索暂时不可用，可以直接打开相应目录。";
   }
 }
 
-query.addEventListener("input", searchCatalog);
-clear.addEventListener("click", () => {
+const panel = document.getElementById("panel");
+const items = document.getElementById("items");
+const note = document.getElementById("collection-status");
+const erase = document.getElementById("erase");
+const another = document.getElementById("another");
+const remember = document.getElementById("remember");
+const labels = new Map([
+  ["settings", "个性化设置"], ["about", "关于Kurage"], ["favorites", "收藏夹"],
+  ["recent", "最近访问"], ["random", "随机发现"],
+]);
+let selection = "";
+let lastPick;
+let favorites = new Set(ocean.read("favorites", []));
+
+function paintStar(button) {
+  const saved = favorites.has(button.dataset.url);
+  button.setAttribute("aria-pressed", String(saved));
+  button.textContent = saved ? "" : "☆";
+  button.title = (saved ? "取消收藏" : "收藏") + button.dataset.name;
+  button.setAttribute("aria-label", button.title);
+}
+
+function favoriteButton(link) {
+  const button = document.createElement("button");
+  button.className = "pin";
+  button.dataset.url = link.href;
+  button.dataset.name = link.textContent;
+  paintStar(button);
+  button.onclick = () => {
+    favorites = new Set(ocean.read("favorites", []));
+    if (!favorites.delete(link.href)) favorites.add(link.href);
+    ocean.save("favorites", [...favorites]);
+    document.querySelectorAll(".pin").forEach(paintStar);
+    if (selection === "favorites" && panel.open) {
+      const row = button.closest("li");
+      const target = row.nextElementSibling || row.previousElementSibling;
+      row.remove();
+      if (!target) {
+        erase.hidden = true;
+        note.textContent = "点击搜索结果旁的星星，把常用工具放在这里。";
+      }
+      (target?.querySelector(".pin") || panel.querySelector(".close-panel")).focus();
+    }
+  };
+  return button;
+}
+
+// Resolve stored keys against the current catalog. Never use a stored value as a link.
+function folderItems() {
+  return [...folders.querySelectorAll("a")].map(link => ({
+    entry: { name: link.textContent.trim(), url: link.href, icon_url: link.querySelector("img").src },
+    summary: "站内文件夹", target: main.baseURI, label: "工具箱",
+  }));
+}
+
+let collectionVersion = 0;
+async function populate() {
+  const version = ++collectionVersion;
+  const random = selection === "random";
+  const saved = selection === "favorites";
+  const keys = random ? [] : ocean.read(selection, []);
+  items.replaceChildren();
+  another.hidden = !random;
+  erase.hidden = !keys.length;
+  erase.textContent = saved ? "清空收藏夹" : "清除访问记录";
+  note.textContent = "正在读取…";
+  let entries = [];
+  let failed = false;
+  try {
+    if (random || keys.length) entries = await getIndex();
+  } catch { failed = true; }
+  if (version !== collectionVersion) return;
+  note.textContent = "";
+  if (random) {
+    const choices = entries.filter(item => item !== lastPick);
+    if (choices.length) {
+      lastPick = choices[Math.floor(Math.random() * choices.length)];
+      items.append(resultCard(lastPick));
+    } else note.textContent = "暂时无法读取工具，稍后再试。";
+    return;
+  }
+  const byUrl = new Map();
+  for (const item of [...folderItems(), ...entries]) {
+    byUrl.set(new URL(item.entry.url, location.href).href, item);
+  }
+  for (const key of keys) {
+    const item = byUrl.get(key);
+    if (!item) continue;
+    const card = resultCard(item);
+    if (!saved) {
+      const remove = document.createElement("button");
+      remove.className = "remove";
+      remove.textContent = "移除";
+      remove.setAttribute("aria-label", "移除记录 " + item.entry.name);
+      remove.onclick = () => {
+        ocean.save("recent", ocean.read("recent", []).filter(value => value !== key));
+        populate();
+        panel.querySelector(".close-panel").focus();
+      };
+      card.append(remove);
+    }
+    items.append(card);
+  }
+  if (failed) note.textContent = "部分条目暂时无法加载。";
+  else if (!items.children.length) note.textContent = saved ?
+    "点击搜索结果旁的星星，把常用工具放在这里。" : "这里会显示最近打开的文件夹和工具。";
+}
+
+function openPanel(name) {
+  if (!labels.has(name)) return;
+  selection = name;
+  remember.checked = ocean.read("remember", true);
+  document.getElementById("panel-name").textContent = labels.get(name);
+  document.getElementById("session-only").hidden = ocean.persistent;
+  const section = ["settings", "about"].includes(name) ? name : "collection";
+  for (const element of panel.querySelectorAll("section")) element.hidden = element.id !== section;
+  if (section === "collection") populate();
+  panel.showModal();
+  panel.scrollTop = 0;
+}
+for (const link of document.querySelectorAll('.taskbar a[href*="?panel="]')) {
+  link.onclick = event => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    ocean.displayMenu(false, !link.classList.contains("gear"));
+    openPanel(new URL(link.href).searchParams.get("panel"));
+  };
+}
+panel.querySelector(".close-panel").onclick = () => panel.close();
+panel.onclose = () => { selection = ""; collectionVersion++; };
+panel.onclick = event => {
+  if (event.target !== panel) return;
+  const rect = panel.getBoundingClientRect();
+  if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) panel.close();
+};
+remember.onchange = () => ocean.save("remember", remember.checked);
+another.onclick = populate;
+erase.onclick = () => {
+  if (!confirm("确定要" + erase.textContent + "吗？")) return;
+  ocean.save(selection, []);
+  if (selection === "favorites") {
+    favorites.clear();
+    document.querySelectorAll(".pin").forEach(paintStar);
+  }
+  populate();
+  panel.querySelector(".close-panel").focus();
+};
+function resetQuery() {
   query.value = "";
   searchCatalog();
-  query.focus();
+  window.scrollTo(0, 0);
+}
+document.addEventListener("keydown", event => {
+  if (event.defaultPrevented || event.isComposing || panel.open || event.metaKey || event.ctrlKey || event.altKey) return;
+  if (event.key === "/" && document.activeElement !== query) {
+    event.preventDefault();
+    query.focus();
+    query.select();
+  }
+  if (event.key === "Escape" && query.value) {
+    event.preventDefault();
+    resetQuery();
+    query.focus();
+  }
 });
+query.addEventListener("input", event => { if (!event.isComposing) searchCatalog(); });
+query.addEventListener("compositionend", searchCatalog);
+clear.onclick = () => { resetQuery(); query.focus(); };
+back.onclick = () => { resetQuery(); main.focus(); };
+document.querySelector(".task").onclick = event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  event.preventDefault();
+  resetQuery();
+  main.focus();
+};
 window.addEventListener("hashchange", followLegacyLink);
+window.addEventListener("pageshow", event => {
+  if (event.persisted) {
+    favorites = new Set(ocean.read("favorites", []));
+    document.querySelectorAll(".pin").forEach(paintStar);
+    if (panel.open && selection === "recent") populate();
+  }
+});
 followLegacyLink();
 search.hidden = false;
 searchCatalog();
+const initial = new URL(location.href);
+if (labels.has(initial.searchParams.get("panel"))) {
+  openPanel(initial.searchParams.get("panel"));
+  initial.searchParams.delete("panel");
+  history.replaceState(null, "", initial);
+}

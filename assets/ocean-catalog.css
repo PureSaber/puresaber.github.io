@@ -1,0 +1,108 @@
+.ocean.directory {
+  --green:#193b87; --muted:#38425a; --line:#b7bbc4; --card:white;
+  --sidebar-width:clamp(220px,20vw,340px); --sidebar-rail:52px;
+  padding-inline:0;
+}
+.directory-window {
+  width:min(84vw,1530px); margin-inline:auto; margin-bottom:5svh; display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+}
+.directory .reef {left:95.5%;top:17svh}
+.directory #jelly {width:clamp(70px,6.4vw,122px)}
+.directory .fish {display:none}
+.directory .caption,.directory .catalog-controls,.directory .masthead {grid-column:1/-1}
+.directory .catalog-controls {display:flex;gap:2%;align-items:start;padding:1vw 2%;border-bottom:var(--rule)}
+.go-home,.directory .search-row :is(input,button,select),.directory #tool-platform,.directory #tool-mcp {
+  border:2px solid var(--ink);border-radius:0;background:#fffdf6;
+  font-weight:600;font-size:clamp(15px,1.26vw,22px);min-height:44px;color:var(--ink);
+}
+.go-home {display:flex;align-items:center;justify-content:center;gap:.7em;padding:0 1.4em;white-space:nowrap;text-decoration:none}
+.go-home:before {content:'';background:url(./kurage/icons/back.png) center/contain;width:1em;height:1em;image-rendering:pixelated}
+.directory .catalog-search {flex:1;min-width:0}
+.directory .catalog-search label {position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px}
+.directory .search-row {margin:0;max-width:none;gap:1.3vw}
+.directory .search-row input {background:white url(./kurage/icons/search.png) no-repeat .8em center/1.1em;padding-left:2.5em}
+.directory .search-row select {min-width:0;padding:0 .6em}
+.directory .search-status {margin:0;font-weight:500;font-size:.87rem}
+.directory .search-status:not(:empty) {margin-top:.25rem}
+.directory .site-sidebar {
+  position:sticky;inset:auto;top:0;align-self:start;max-height:calc(100dvh - var(--bar));grid-column:1;grid-row:3;
+  background:var(--paper);border-right:none;
+}
+.directory .sidebar-header {min-height:3.4rem;padding-block:.3rem}
+.directory .sidebar-toggle {border:2px solid;border-radius:0;color:var(--ink);background:var(--paper)}
+.directory .sidebar-nav {font-size:clamp(15px,1.16vw,21px);padding-inline:.5rem}
+.directory .sidebar-section {display:none}
+.directory .sidebar-nav summary {
+  display:flex;align-items:center;gap:.6em;min-height:3em;list-style:none;
+  font-weight:bold;border-radius:0;color:var(--ink);border:0;
+}
+.directory .sidebar-nav summary::before {
+  content:"";flex:none;width:1.5em;height:1.5em;image-rendering:pixelated;
+  background:url(./kurage/icons/folder.png) center/contain;
+}
+.directory .sidebar-nav summary::-webkit-details-marker {display:none}
+.directory .sidebar-nav details[data-active]>summary {background:var(--select);color:white}
+.directory .sidebar-nav li li a {font-size:.92em;border-radius:0}
+.directory .sidebar-nav li li a[aria-current] {background:#ffed9c}
+.directory .sidebar-nav :focus-visible {outline:2px solid #ce5127;outline-offset:-2px}
+.directory main {
+  grid-column:2;grid-row:3;min-width:0;padding:1.3rem 2.4%;background:white;
+  border-left:var(--rule);min-height:52svh;line-height:1.55;
+}
+.directory:not(.has-sidebar) main {grid-column:1/-1}
+.directory .catalog-section {padding:0}
+.directory .catalog-heading h2 {font-size:1.25rem}
+.directory .catalog-category {margin-top:1rem}
+.directory .catalog-category h3 {font-size:clamp(20px,1.9vw,32px)}
+.directory .catalog-group h4 {font-size:clamp(17px,1.42vw,25px);color:var(--ink)}
+.directory .catalog-view,.directory .catalog-view button,.directory .resources>li,.directory .masthead a {border-radius:0}
+.directory .catalog-view button[aria-pressed=true] {background:#ffe778;color:var(--ink)}
+.directory .catalog-view button {padding:5px}
+.directory .resources h5 a,.directory .resources h6 a {color:var(--ink);text-decoration:none}
+.directory .resources h5 a:hover,.directory .resources h6 a:hover {text-decoration:underline}
+.directory .catalog-section[data-view=list] .resources>li {padding-block:1rem}
+.directory .catalog-section[data-view=list] .resources>li:not(.family-ecosystem,.family-shortcut) {--list-icon-space:2.7rem}
+.directory .catalog-section[data-view=list] .catalog-card-heading .tool-icon {width:28px;height:28px;top:1.1rem}
+.directory .masthead {border-top:var(--rule);border-bottom:0;padding:1rem}
+.directory .masthead nav {margin:0}
+.directory .masthead nav ul {justify-content:center}
+.directory .taskbar .gear {margin-left:auto}
+@media(max-width:1100px){
+  .directory-window {width:94vw}
+  .directory .reef {top:5svh;left:90%}
+}
+@media(max-width:44rem){
+  .directory {--sidebar-rail:46px}
+  .directory .ocean-brand {height:75px}
+  .directory .reef {top:32px;left:84%}
+  .directory #jelly {width:64px}
+  .directory .catalog-controls {flex-direction:column;gap:8px;padding:10px}
+  .directory .catalog-search {width:100%}
+  .directory .search-row {gap:6px}
+  .directory .search-row:has(#tool-platform) input {flex-basis:70%}
+  .directory .catalog-view button {width:44px;height:44px}
+  .directory .search-row select {flex:1 1 42%}
+  .directory .go-home {padding:0 .7rem}
+  .directory .site-sidebar {width:var(--sidebar-rail);height:max-content}
+  .directory:not([data-sidebar-collapsed]) .site-sidebar {width:var(--sidebar-rail);box-shadow:none}
+  .directory:not([data-sidebar-collapsed]) .sidebar-nav {
+    position:absolute;left:0;top:100%;width:min(76vw,290px);max-height:calc(100dvh - var(--bar) - 60px);
+    background:var(--paper);border:var(--rule);box-shadow:4px 4px var(--ink);
+  }
+  .directory .sidebar-header {padding:0;justify-content:center}
+  .directory .sidebar-toggle {width:44px;height:44px}
+  .directory #sidebar-title {display:none}
+  .directory .sidebar-nav a {min-height:44px}
+  .directory main {padding:.8rem}
+  .directory .catalog-section[data-view=list] .resources>li:not(.family-ecosystem,.family-shortcut) {
+    grid-template-columns:minmax(0,1fr);
+    grid-template-areas:"name" "summary" "type" "platforms" "linux" "usage" "extensions";
+    padding-inline:0;
+  }
+  .directory .catalog-section[data-view=list] .catalog-card-heading .tool-icon {position:static;vertical-align:middle;width:18px;height:18px;margin-right:6px}
+  .directory .catalog-section[data-view=list] li>.card-details {text-align:left;justify-content:start}
+  .directory .catalog-card-heading {flex-wrap:wrap}
+  .directory .catalog-heading h2 {font-size:1rem}
+  .directory .catalog-heading {flex-wrap:wrap}
+}
