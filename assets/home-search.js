@@ -145,6 +145,9 @@ function showResults(active) {
 
 async function searchCatalog() {
   const value = query.value;
+  if (history.state?.catalogQuery && history.state.catalogQuery !== value) {
+    history.replaceState(null, "");
+  }
   const terms = normalize(value).trim().split(/\s+/).filter(Boolean);
   const phrase = terms.join(" ");
   clear.hidden = value === "";
@@ -336,6 +339,11 @@ document.addEventListener("keydown", event => {
 });
 query.addEventListener("input", event => { if (!event.isComposing) searchCatalog(); });
 query.addEventListener("compositionend", searchCatalog);
+// The browser can rebuild the desktop on Back without restoring the search field.
+results.addEventListener("click", event => {
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  if (event.target.closest("a")) history.replaceState({ catalogQuery: query.value }, "");
+});
 clear.onclick = () => { resetQuery(); query.focus(); };
 back.onclick = () => { resetQuery(); main.focus(); };
 document.querySelector(".task").onclick = event => {
@@ -354,6 +362,7 @@ window.addEventListener("pageshow", event => {
 });
 followLegacyLink();
 search.hidden = false;
+if (history.state?.catalogQuery) query.value = history.state.catalogQuery;
 searchCatalog();
 const initial = new URL(location.href);
 if (labels.has(initial.searchParams.get("panel"))) {
