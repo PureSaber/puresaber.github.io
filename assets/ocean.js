@@ -41,8 +41,7 @@ const ocean = (() => {
   const start = get("start");
   const menu = get("start-menu");
   const links = [...menu.querySelectorAll("a")];
-  const gear = document.querySelector(".gear");
-  start.hidden = gear.hidden = false;
+  start.hidden = false;
   function displayMenu(open, focus = true) {
     start.setAttribute("aria-expanded", String(open));
     menu.hidden = !open;
@@ -113,11 +112,9 @@ const ocean = (() => {
     const enabled = read("motion", true) && !reduce.matches;
     document.body.classList.toggle("still", !enabled);
     pet.disabled = !enabled;
-    if (motion) {
-      motion.disabled = reduce.matches;
-      motion.checked = enabled;
-      get("system-motion").hidden = !reduce.matches;
-    }
+    motion.hidden = reduce.matches;
+    motion.title = enabled ? "暂停动画" : "播放动画";
+    motion.setAttribute("aria-label", motion.title);
     play("idle");
   }
   const clips = {
@@ -127,7 +124,7 @@ const ocean = (() => {
     click: { row: 3, count: 8, ms: 100 },
   };
   pet.onclick = () => play("click");
-  motion?.addEventListener("change", () => { save("motion", motion.checked); updateMotion(); });
+  motion.onclick = () => { save("motion", pet.disabled); updateMotion(); };
   reduce.addEventListener("change", updateMotion);
   document.addEventListener("visibilitychange", updateMotion);
   window.addEventListener("pageshow", updateMotion);

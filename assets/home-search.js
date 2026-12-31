@@ -179,14 +179,11 @@ const panel = document.getElementById("panel");
 const items = document.getElementById("items");
 const note = document.getElementById("collection-status");
 const erase = document.getElementById("erase");
-const another = document.getElementById("another");
 const remember = document.getElementById("remember");
 const labels = new Map([
-  ["settings", "个性化设置"], ["about", "关于Kurage"], ["favorites", "收藏夹"],
-  ["recent", "最近访问"], ["random", "随机发现"],
+  ["about", "关于Kurage"], ["favorites", "收藏夹"], ["recent", "最近访问"],
 ]);
 let selection = "";
-let lastPick;
 let favorites = new Set(ocean.read("favorites", []));
 
 function paintStar(button) {
@@ -233,29 +230,21 @@ function folderItems() {
 let collectionVersion = 0;
 async function populate() {
   const version = ++collectionVersion;
-  const random = selection === "random";
   const saved = selection === "favorites";
-  const keys = random ? [] : ocean.read(selection, []);
+  const keys = ocean.read(selection, []);
   items.replaceChildren();
-  another.hidden = !random;
+  remember.hidden = saved;
+  if (!saved) updateRecording();
   erase.hidden = !keys.length;
   erase.textContent = saved ? "清空收藏夹" : "清除访问记录";
   note.textContent = "正在读取…";
   let entries = [];
   let failed = false;
   try {
-    if (random || keys.length) entries = await getIndex();
+    if (keys.length) entries = await getIndex();
   } catch { failed = true; }
   if (version !== collectionVersion) return;
   note.textContent = "";
-  if (random) {
-    const choices = entries.filter(item => item !== lastPick);
-    if (choices.length) {
-      lastPick = choices[Math.floor(Math.random() * choices.length)];
-      items.append(resultCard(lastPick));
-    } else note.textContent = "暂时无法读取工具，稍后再试。";
-    return;
-  }
   const byUrl = new Map();
   for (const item of [...folderItems(), ...entries]) {
     byUrl.set(new URL(item.entry.url, location.href).href, item);
@@ -280,16 +269,23 @@ async function populate() {
   }
   if (failed) note.textContent = "部分条目暂时无法加载。";
   else if (!items.children.length) note.textContent = saved ?
-    "点击搜索结果旁的星星，把常用工具放在这里。" : "这里会显示最近打开的文件夹和工具。";
+    "点击搜索结果旁的星星，把常用工具放在这里。" : "暂无访问记录。";
 }
+
+function updateRecording() {
+  remember.textContent = ocean.read("remember", true) ? "暂停记录" : "继续记录";
+}
+remember.onclick = () => {
+  ocean.save("remember", !ocean.read("remember", true));
+  updateRecording();
+};
 
 function openPanel(name) {
   if (!labels.has(name)) return;
   selection = name;
-  remember.checked = ocean.read("remember", true);
   document.getElementById("panel-name").textContent = labels.get(name);
   document.getElementById("session-only").hidden = ocean.persistent;
-  const section = ["settings", "about"].includes(name) ? name : "collection";
+  const section = name === "about" ? "about" : "collection";
   for (const element of panel.querySelectorAll("section")) element.hidden = element.id !== section;
   if (section === "collection") populate();
   panel.showModal();
@@ -299,7 +295,7 @@ for (const link of document.querySelectorAll('.taskbar a[href*="?panel="]')) {
   link.onclick = event => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    ocean.displayMenu(false, !link.classList.contains("gear"));
+    ocean.displayMenu(false);
     openPanel(new URL(link.href).searchParams.get("panel"));
   };
 }
@@ -310,8 +306,6 @@ panel.onclick = event => {
   const rect = panel.getBoundingClientRect();
   if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) panel.close();
 };
-remember.onchange = () => ocean.save("remember", remember.checked);
-another.onclick = populate;
 erase.onclick = () => {
   if (!confirm("确定要" + erase.textContent + "吗？")) return;
   ocean.save(selection, []);

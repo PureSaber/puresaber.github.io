@@ -67,7 +67,6 @@
 .directory .masthead {border-top:var(--rule);border-bottom:0;padding:1rem}
 .directory .masthead nav {margin:0}
 .directory .masthead nav ul {justify-content:center}
-.directory .taskbar .gear {margin-left:auto}
 @media(max-width:1100px){
   .directory-window {width:94vw}
   .directory .reef {top:5svh;left:90%}

@@ -6,15 +6,17 @@
   <nav id="start-menu" aria-label="开始菜单" hidden>
     <a href="{{ '/' | relative_url }}?panel=favorites"><img src="{{ art }}icons/star.png" alt="">收藏夹</a>
     <a href="{{ '/' | relative_url }}?panel=recent"><img src="{{ art }}icons/clock.png" alt="">最近访问</a>
-    <a href="{{ '/' | relative_url }}?panel=random"><img src="{{ art }}icons/dice.png" alt="">随机发现</a>
     <hr>
-    <a href="{{ '/' | relative_url }}?panel=settings"><img src="{{ art }}icons/palette.png" alt="">个性化设置</a>
     <a href="{{ '/' | relative_url }}?panel=about"><img src="{{ art }}icons/jelly.png" alt="">关于Kurage</a>
-    <hr>
     <a href="https://github.com/PureSaber"><img src="{{ '/mobile/icons/github.webp' | relative_url }}" alt="">我的GitHub<img class="out" src="{{ art }}icons/external.png" alt="外部网站"></a>
   </nav>
   <a class="task" href="{{ '/' | relative_url }}"><img src="{{ art }}icons/folder.png" width="16" height="16" alt="">工具箱</a>
   {% if page.catalog %}<a class="task current" href="#main">{{ catalog.title }}</a>{% endif %}
-  <a class="gear" href="{{ '/' | relative_url }}?panel=settings" aria-label="个性化设置" hidden><img src="{{ art }}icons/settings.png" width="16" height="16" alt=""></a>
+  <button type="button" id="motion" hidden>
+    <svg viewBox="0 0 16 16" width="24" height="24" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
+      <path class="pause" d="M3 2h4v12H3zM9 2h4v12H9z"/>
+      <path class="play" d="M3 1h2v1h2v2h3v2h3v1h2v2h-2v1h-3v2H7v2H5v1H3z"/>
+    </svg>
+  </button>
   <time id="clock"></time>
 </footer>

@@ -50,12 +50,6 @@ folders:
   <dialog class="window" id="panel" aria-labelledby="panel-name">
     <div class="caption"><h2 id="panel-name"></h2><button type="button" class="close-panel" aria-label="关闭">×</button></div>
     <div class="panel-body">
-      <section id="settings" hidden>
-        <label><input id="motion" type="checkbox">播放水母和小鱼动画</label>
-        <p id="system-motion" hidden>系统已开启减少动态效果，桌宠将保持静止。</p>
-        <label><input id="remember" type="checkbox">记录最近访问</label>
-        <p>收藏和设置仅保存在当前浏览器。关闭记录后，已有记录仍可从最近访问中清除。</p>
-      </section>
       <section id="about" hidden>
         <img width="96" height="96" src="{{ '/assets/kurage/favicon.png' | relative_url }}" alt="">
         <h3>Kurage · 我的实用工具箱</h3>
@@ -65,10 +59,10 @@ folders:
       <section id="collection" hidden>
         <p role="status" id="collection-status"></p>
         <ul id="items" class="result-list"></ul>
-        <button id="another" hidden>再换一个</button>
+        <button id="remember" hidden></button>
         <button id="erase" hidden></button>
+        <p id="session-only" hidden>离开此页后，浏览器不会保留更改。</p>
       </section>
-      <p id="session-only" hidden>浏览器禁用了本地存储，更改仅在当前页面有效。</p>
     </div>
   </dialog>
 </body>
