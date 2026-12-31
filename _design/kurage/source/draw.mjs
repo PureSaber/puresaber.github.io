@@ -59,87 +59,146 @@ class Art {
   }
 }
 const folders={
-  tools(a) {
+  tools(a){
     for(let i=0;i<12;i++){
-      a.box(11+i,21-i,6,3,'s')
-      a.box(11+i,20-i,5,3,'a')
-      a.box(11+i,20-i,2,1,'l')
+      a.box(14+i,20-i,5,3,'s')
+      a.box(14+i,19-i,4,3,'a')
+      a.box(14+i,19-i,2,1,'W')
     }
-    a.stamp(19,5,[
-      '....aa.......','..ala........','.ala.......a.','.la.......aa.',
-      'ala......aas.','aaa.....aas..','aaaa..aaaas..','aaaaaaaaaas..',
-      '.aaaaaaaas...','..aaaaass....','...asss......'])
+    a.stamp(21,4,[
+      '...laaa......','..lWl........','.lWl.......a.','.Wl.......aa.',
+      'Wlaa.....aas.','llaaa...aaas.','alaaaaaaass..','aalaaaaass...',
+      '.aaaaaass....','..aasss......'])
   },
-  mobile(a) {
-    a.box(13,6,15,20,'l');a.box(14,5,13,22,'l')
-    a.box(14,7,13,18,'n');a.box(15,8,11,16,'b')
-    a.box(18,7,5,2,'n');a.box(15,16,11,7,'B')
-    for(let i=0;i<3;i++)a.line(25,10+i,15,20+i,'t')
-    a.line(25,10,15,20,'c');a.line(25,15,19,21,'t')
-    a.box(27,8,1,14,'a')
-  },
-  components(a) {
-    a.stamp(10,4,[
-     '........bbbb......','.......bcbbbb.....','.......bbbbbb.....',
-     '........bbbb......','..bbbbbbbbbbbbbbb.','.bccccccbbbbbbbbbb',
-     '.bcbbbbbbbbbbbbbbb','.bcbbbbbbbbbbbbbbb','.bcbbbbbbbbbbbbbb.',
-     '....bbbbbbbbbbbbb.','.....bbbbbbbbbbbb.',
-     '.....bbbbbbbbbbbbb','....bbbbbbbbbbbbbb','.bbbbbbb...bbbbbbB',
-     '.bbbbbb.....bbbbBB','.bbbbbb.....bbbBBB','.bbbbBB.....BBBBBB',
-     '..BBBBB.....BBBBB.'])
-    a.stamp(27,12,['..bb..','.bbbb.','bbbbbb','bbbbbb','.bbbB.','..BB..'])
-    a.box(26,13,3,4,'b')
-  },
-  resources(a) {
-    a.box(8,9,25,14,'R');a.box(9,8,23,14,'r')
-    for(const sign of [-1,1]){
-      for(let i=1;i<=10;i++) {
-        const x=20+i*sign, top=6+(i<2?2:i<4?1:0)
-        a.box(x,top,1,13,sign===1?'l':'W')
-        for(const dy of [3,6,9]) if(i>1 && i<9) a.dot(x,top+dy,'s')
-        a.dot(x,top+13,'a')
+  mobile(a){
+    for(let x=15;x<=28;x++){
+      const y=7-Math.floor((x-15)*.29)
+      a.box(x,y+Number(x===15||x===28),1,17,x===28?'s':'n')
+      if(x>15 && x<28)a.dot(x,y,'l')
+      if(x>16 && x<27){
+        a.box(x,y+3,1,11,'B')
+        a.box(x,y+3,1,5,'b')
+        a.dot(x,y+2,x>=20&&x<=23?'n':'b')
       }
     }
-    a.box(20,8,1,13,'k');a.box(27,6,2,6,'r');a.dot(28,11,'l')
+    a.line(17,14,25,6,'c');a.line(17,15,26,6,'t');a.line(22,12,26,8,'b')
+    a.box(15,9,1,11,'s');a.line(17,10,18,9,'W')
   },
-  learn(a) {
-    a.box(12,12,16,7,'n');a.box(13,18,14,2,'m')
-    a.box(30,11,1,8,'g');a.box(29,16,3,4,'y')
-    a.box(29,19,3,2,'g')
-    a.spans(20,6,[3,9,15,21,27,25,19,13,7,3],'k')
-    a.spans(20,5,[3,9,15,21,27,25,19,13,7,3],'m')
-    a.line(8,9,18,5,'d');a.line(20,9,30,10,'g');a.box(19,8,3,2,'y')
+  components(a){
+    a.stamp(11,4,[
+      '.......ccc............',
+      '......cbbbB...........',
+      '......cbbbB...........',
+      '......tbbbB...........',
+      '........bB....cc......',
+      '........bBccccbbB.....',
+      '..cccccccbbbbbbbB..cc.',
+      '.cbbbbbbbbbbbbbbB.cbbB',
+      '.bbbbbBbbbbbbbbbbbttbB',
+      '.BBB..bbbbbbbbbbB.bBB.',
+      '......bbbbbbbbbbB.....',
+      '.....bbbb...bbBB......',
+      '.bbbbbbb.....B........',
+      '.bbbbbbb..............',
+      '.bbbbbBB..............',
+      '..BBB.................'])
   },
-  projects(a) {
-    a.stamp(8,14,['....rrr','...rrrr','..rrrR.','.rrRR..','rRR....'])
-    a.stamp(21,17,['..rrr','..rrr','.rrR.','.rR..','rR...','R....'])
-    a.stamp(11,16,['...ooo','..oyo.','.oyo..','oyo...'])
-    a.stamp(13,4,[
-      '............rrrrr','..........rrrrrrr','........WrrrrrrrR',
+  resources(a){
+    for(let x=10;x<=32;x++){
+      const spine=Math.abs(x-21),top=5+Math.round((32-x)*.23)+(spine<2?2:spine<5?1:0)
+      a.box(x,top+1,1,15,'R')
+      if(x===10||x===32){a.box(x,top+1,1,13,'r');continue}
+      a.box(x,top,1,13,x===21?'s':x===22?'l':'W')
+      if(spine>1 && spine<9)for(const line of [3,6,9])a.dot(x,top+line,'s')
+    }
+    a.box(27,5,2,6,'r');a.dot(28,10,'W')
+  },
+  learn(a){
+    a.box(14,11,16,8,'n');a.box(15,14,8,4,'m')
+    a.spans(22,5,[3,9,15,21,27,27,23,17,11,5],'k')
+    a.spans(22,4,[3,9,15,21,27,25,19,13,7,3],'m')
+    a.line(10,8,20,4,'t');a.line(21,8,30,10,'g');a.box(20,7,3,2,'y')
+  },
+  projects(a){
+    a.stamp(12,11,['....rrr','...rrrr','..rrrR.','.rrRR..','rRR....'])
+    a.stamp(24,14,['..rrr','..rrr','.rrR.','.rR..','rR...','R....'])
+    a.stamp(13,14,['...ooo','..oyo.','.oyo..','oyo...'])
+    a.stamp(16,4,[
+      '............rrrrr','..........rppprrr','........WrrrrrrrR',
       '.......WWWrrrrrrR','......WWWWWrrrrRR','.....WWWWWWWrrrR.',
-      '....WWWWbbWWWrR..','...WWWWbctbWWl...','..WWWWWbtbBWll...',
+      '....WWWBBbWWWrR..','...WWWWBctbWWl...','..WWWWWBbbBWll...',
       '.WWWWWWWBBlll....','lWWWWWWWWlll.....','alWWWWWWlll......',
       '.alWWWWlll.......','..alWllll........','...allll.........','....aal..........'])
   }
 }
+// The accordion spine and bottom hinge stay fixed while the cover opens.
 function folder(draw,selected){
   const a=new Art(40),back=new Art(40),front=new Art(40),symbol=new Art(40)
-  back.box(5,13,11,2,'Y');back.box(4,14,13,3,'Y')
-  back.box(3,15,15,18,'Y');back.box(3,17,32,17,'g')
-  back.box(4,16,30,1,'Y');back.box(5,16,11,1,'y')
-  back.box(3,16,1,17,'i');back.box(4,18,30,15,'y')
-  back.box(5,19,30,15,'G')
-  a.paste(back,0,0,1,'k')
-  draw(symbol)
-  a.paste(symbol,0,(selected?-2:0)-(draw===folders.components?1:0),1,'k')
-  const top=selected?24:21
-  for(let y=top;y<=34;y++){
-    const slide=Math.round((34-y)*(selected?0.35:0.14))
-    const x=4+slide, len=y===34?29:31
-    front.box(x,y,len,1,y===top?'i':y<top+3?'Y':y>32?'g':'y')
-    front.dot(x,y,'Y');front.dot(x+len-1,y,'g')
+  for(let x=4;x<=26;x++){
+    const tab=x>=6 && x<=18 ? 3-Number(x===6 || x===18) : 0
+    const top=15-Math.floor((x-4)*.38)-tab
+    back.box(x,top,1,31-top,'g')
+    back.dot(x,top,'Y')
+    back.dot(x,top+1,'y')
   }
+  back.box(4,14,1,16,'Y')
+  a.paste(back,0,0,1,'k')
+
+  // Paper dividers, with the folds turning towards the viewer at the left.
+  for(let i=0;i<2;i++){
+    const x0=6+i*4, y0=16+i*2
+    const leaf=new Art(40)
+    for(let dx=0;dx<24;dx++){
+      const top=y0-Math.floor(dx*.36)
+      leaf.box(x0+dx,top,1,15,'i')
+      leaf.box(x0+dx,top,1,2,'W')
+      leaf.dot(x0+dx,top+3,'a')
+    }
+    a.paste(leaf,0,0,1,'k')
+  }
+  draw(symbol)
+  a.paste(symbol,0,selected?-2:0,1,'k')
+  for(let x=4;x<=13;x++){
+    const top=15+Math.floor((x-4)*.55), bottom=30+Math.floor((x-4)*.6)
+    const c='YygGyggGyg'[x-4]
+    a.box(x,top,1,bottom-top+1,c)
+    a.dot(x,top-1,'k')
+    if(c!=='G')a.dot(x,top,'Y')
+    a.dot(x,bottom,'G');a.dot(x,bottom-1,'g')
+    a.dot(x,bottom+1,'k')
+  }
+  a.box(3,15,1,16,'k')
+  a.box(12,20,1,16,'k')
+  const opening=selected?5:2, height=selected?12:16
+  for(let i=0;i<opening;i++){
+    const y=20+Math.floor(i*.65)
+    a.box(13+i,y,1,36-y,i%3===1?'G':'g')
+    a.dot(13+i,y-1,'k')
+  }
+  // Parallel stepped diagonals define a single perspective across all six sprites.
+  for(let row=0;row<height;row++){
+    const offset=Math.round(opening*(1-row/(height-1)))
+    for(let col=0;col<=20;col++){
+      const x=13+offset+col, y=36-height+row-Math.floor(col*.36)
+      let c=row===0?'i':row===1?'Y':row>=height-3?'g':'y'
+      if(row>1 && col+row>height+10)c='g'
+      if(col===0)c='Y'
+      if(col===20 || row===height-1)c='g'
+      if(row===height-1 && col>15)c='G'
+      if((row===1 && col<7) || (row>=2 && row<6 && col<6-row))c='W'
+      front.dot(x,y,c)
+    }
+  }
+  a.paste(front,0,1,1,'k')
   a.paste(front,0,0,1,'k')
+  // The tassel hangs in front of the folder rim.
+  if(draw===folders.learn){
+    const tassel=new Art(40)
+    tassel.box(30,10,1,7,'y')
+    tassel.box(29,15,3,4,'g')
+    tassel.box(29,15,1,3,'Y')
+    a.paste(tassel,0,selected?-2:0,1,'k')
+  }
   if(selected) a.stamp(1,2,['..G..','..y..','GyWyG','..y..','..G..'])
   return a
 }
@@ -152,6 +211,7 @@ const pairs=Object.entries(folders).map(([name,draw])=>[false,true].map(active=>
   return a
 }))
 
+if(process.argv.includes('--folders-only')) process.exit(0)
 // Menu, tray, and inline symbols drawn on a 16px grid.
 const signs={
   star:[
