@@ -394,7 +394,7 @@ categories:
     description: 从数学、编程到量化金融，13 条学习路线涵盖 442 节课，配有教材章节、视频和习题。填好每天能学多久，LearnPath 就会安排学习和复习计划，网页版与 Windows 版同步进度。
     links:
     - label: 在线使用
-      url: https://learnpath-mu.vercel.app/
+      url: https://learn.kurage.space/
     - label: 看作品介绍
       url: https://kurage.space/projects
   - repo: cloudforecast-topic2
