@@ -1,0 +1,30 @@
+{
+  "width": 48,
+  "height": 40,
+  "clips": {
+    "idle": {
+      "row": 0,
+      "count": 8,
+      "ms": 280,
+      "loop": true
+    },
+    "blink": {
+      "row": 1,
+      "count": 5,
+      "ms": 70,
+      "loop": false
+    },
+    "bubbles": {
+      "row": 2,
+      "count": 13,
+      "ms": 120,
+      "loop": false
+    },
+    "click": {
+      "row": 3,
+      "count": 8,
+      "ms": 100,
+      "loop": false
+    }
+  }
+}

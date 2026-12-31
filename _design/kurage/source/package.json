@@ -1,0 +1,7 @@
+{
+  "name": "kurage-pixel-art",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "node draw.mjs" },
+  "dependencies": { "pngjs": "7.0.0", "gifenc": "1.0.3" }
+}

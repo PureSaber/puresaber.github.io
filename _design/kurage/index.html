@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kurage · 海洋版素材册</title>
+<link rel="icon" href="../../assets/kurage/favicon.png">
+<style>
+*{box-sizing:border-box}
+:root{color:#10111d;background:#fff8de;font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif;--edge:2px solid #10111d}
+body{max-width:1140px;margin:auto;padding:20px clamp(12px,3vw,40px) 48px}
+header,nav,.bar,footer,.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between;padding:10px 0 18px}
+h1,h2,p{margin:0}h1{font-size:22px;display:flex;align-items:center;gap:12px}h2{font-size:19px}a{color:#153c83;font-weight:600}
+img,#pet{image-rendering:pixelated}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:var(--edge);background:#fffdf6;min-height:44px;padding:6px 12px;box-shadow:2px 2px #10111d}
+button:focus-visible,a:focus-visible{outline:3px solid #ef594d;outline-offset:3px}
+button:active,button[aria-pressed=true]{background:#ffe778;box-shadow:none;transform:translate(1px,1px)}
+section{border:var(--edge);background:#fffdf6;box-shadow:4px 4px #10111d;margin-bottom:22px}
+.bar{justify-content:space-between;padding:12px 18px;border-bottom:var(--edge)}
+.bar h2{flex:auto;display:flex;align-items:center;gap:18px}
+.bar h2:after{content:"";flex:1;height:12px;background:repeating-linear-gradient(#10111d 0 1px,transparent 1px 4px)}
+.sea{display:grid;place-items:center;background:#2cd4d8 url(../../assets/kurage/ocean/desktop.webp) center bottom/cover;height:clamp(245px,26vw,320px)}
+#pet{background:transparent url(../../assets/kurage/pet/jellyfish.png) 0 0/2496px 640px no-repeat;width:192px;height:160px;border:0;box-shadow:none;padding:0;margin:0 0 60px 24px;transform:none}
+.actions{padding:14px 18px;border-top:var(--edge);justify-content:center}
+.art{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;padding:16px}
+.art button{display:grid;justify-items:center;gap:5px;font-weight:600;padding:6px 0 12px;box-shadow:none;border:2px solid transparent;background:transparent;transform:none}
+.art button[aria-pressed=true]{border-color:currentColor;background:#ffe77840}
+.art img{width:120px}
+.icons{border-top:1px dashed;display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:18px;padding:18px}
+.dark{background:#1c3456;color:white}
+.note{padding:12px 18px;border-top:var(--edge);font-size:14px}
+small{font-size:14px}
+@media(max-width:910px){.art{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:580px){
+  header{align-items:start}h1{font-size:19px}.art{grid-template-columns:repeat(2,1fr);padding:10px;gap:4px}
+  .actions{display:grid;grid-template-columns:repeat(3,1fr)}
+  .art img{width:80px}.bar,.actions{padding:10px;gap:8px}.icons{justify-content:center}
+  .sea{background-image:url(../../assets/kurage/ocean/mobile.webp);background-position:50% 93%}
+  button{font-size:14px;padding:5px 9px}
+}
+</style>
+<header><h1><img width="32" height="32" alt="" src="../../assets/kurage/favicon.png">Kurage　海洋版素材册</h1><nav><a href="phase-1/01-classic.png">经典原稿</a><a href="phase-1/02-ocean.png">海洋原稿</a></nav></header>
+<section>
+<div class="bar"><h2>01　小水母</h2><small>试着点一下水母</small></div>
+<div class="sea"><button id="pet" aria-label="轻触水母"></button></div>
+<div class="actions" id="clips">
+<button data-name="idle">漂浮</button><button data-name="blink">眨眼</button><button data-name="bubbles">吐泡泡</button><button data-name="click">点击反馈</button>
+<button id="stop">暂停</button><button id="step">逐帧</button>
+</div>
+</section>
+<section>
+<div class="bar"><h2>02　文件夹与图标</h2><button id="theme" aria-pressed="false">深色底</button></div>
+<div id="samples"><div class="art"></div><div class="icons"></div></div>
+<p class="note">点文件夹切换开合状态。深色底下，返回和外链箭头改用浅色版本。</p>
+</section>
+<footer><nav><a href="review/atlas.png">原尺寸与4倍对照</a><a href="review/poses.png">动作分解</a><a href="../../assets/kurage/ocean/desktop.webp">桌面背景</a><a href="../../assets/kurage/ocean/mobile.webp">手机背景</a></nav><small>第二阶段　/　素材评审</small></footer>
+<script>
+const root='../../assets/kurage/'
+const pet=document.querySelector('#pet')
+const stop=document.querySelector('#stop')
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const controls=document.querySelectorAll('[data-name]')
+const clips={idle:[0,8,280],blink:[1,5,70],bubbles:[2,13,120],click:[3,8,100]}
+let timer,paused=false,active='idle',cursor=0
+function draw(){
+  const [row,count,ms]=clips[active]
+  pet.style.backgroundPosition=(-192*cursor)+'px '+(-160*row)+'px'
+  if(paused || document.hidden)return
+  timer=setTimeout(()=>{
+    cursor++
+    if(cursor===count)play('idle')
+    else draw()
+  },ms)
+}
+function render(){
+  clearTimeout(timer)
+  stop.textContent=reduced.matches?'静态预览':paused?'播放':'暂停'
+  for(const b of controls)b.setAttribute('aria-pressed',b.dataset.name===active)
+  draw()
+}
+function play(name){
+  active=name
+  cursor=0
+  if(reduced.matches) {
+    paused=true
+    cursor={idle:0,blink:2,bubbles:7,click:4}[name]
+  }
+  render()
+}
+function setMotion(){
+  paused=reduced.matches
+  stop.disabled=reduced.matches
+  play('idle')
+}
+reduced.addEventListener('change',setMotion)
+document.addEventListener('visibilitychange',render)
+pet.onclick=()=>{paused=false;play('click')}
+for(const button of controls)button.onclick=()=>{paused=false;play(button.dataset.name)}
+stop.onclick=()=>{paused=!paused;render()}
+document.querySelector('#step').onclick=()=>{
+  paused=true
+  cursor=(cursor+1)%clips[active][1]
+  render()
+}
+setMotion()
+const samples=document.querySelector('#samples')
+const art=samples.querySelector('.art')
+const theme=document.querySelector('#theme')
+for(const [name,label] of Object.entries({tools:'工具',mobile:'手机应用',components:'扩展与组件',resources:'资源',learn:'学习',projects:'项目与服务'})){
+  const button=document.createElement('button')
+  const img=new Image()
+  img.alt=''
+  button.append(img,label)
+  let open=false
+  function update(){
+    button.setAttribute('aria-pressed',open)
+    img.src=root+'folders/'+name+(open?'-open':'')+'.png'
+  }
+  button.onclick=()=>{open=!open;update()}
+  update()
+  art.append(button)
+}
+const icons=samples.querySelector('.icons')
+function showIcons(dark){
+  icons.replaceChildren()
+  for(const [name,label] of Object.entries({star:'收藏',clock:'最近访问',dice:'随机发现',palette:'个性化',folder:'工具箱',settings:'设置',search:'搜索',external:'外链',back:'返回',fish:'小鱼',jelly:'站标'})){
+    const img=new Image(32,32)
+    img.src=root+'icons/'+name+(dark && ['back','external'].includes(name)?'-light':'')+'.png'
+    img.alt=img.title=label
+    icons.append(img)
+  }
+}
+theme.onclick=()=>{
+  const dark=samples.classList.toggle('dark')
+  theme.setAttribute('aria-pressed',dark)
+  showIcons(dark)
+}
+showIcons(false)
+</script>
+</html>
